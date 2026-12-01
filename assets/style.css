@@ -2552,3 +2552,207 @@ body.presenting .function-lab .function-notes {
     font-size: 21px;
   }
 }
+
+/* Focused, keyboard-accessible visual workspace. */
+.icon-button,
+#expand-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 8px;
+}
+#contrast-toggle {
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+body.visual-expanded {
+  overflow: hidden;
+}
+.stage-column.expanded-visual {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2000 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  background: #fff;
+  display: flex !important;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.expanded-visual .stage-top,
+.expanded-visual .metrics,
+.expanded-visual .formula-panel,
+.expanded-visual .export-toolbar,
+.expanded-visual .graph-summary {
+  display: none !important;
+}
+.stage-column.expanded-visual .stage {
+  flex: 1 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  position: relative;
+  overflow: hidden;
+}
+.stage-column.expanded-visual .stage svg {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  display: block;
+}
+.expanded-visual .plot-toolbar {
+  flex: none;
+  background: #fff;
+}
+.expanded-visual .stage-tools {
+  right: 20px;
+  bottom: 24px;
+  z-index: 5;
+}
+.expanded-visual .stage-tools button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.expanded-visual .graph-gesture {
+  bottom: 8px;
+}
+.high-contrast {
+  --ink: #fff;
+  --muted: #fff;
+  --forest: #ffed00;
+  --lime: #ffed00;
+  --paper: #000;
+  --line: #fff;
+  color-scheme: dark;
+}
+.high-contrast body,
+.high-contrast .header,
+.high-contrast footer,
+.high-contrast .controls,
+.high-contrast .workspace,
+.high-contrast .stage-column,
+.high-contrast .formula-panel,
+.high-contrast .metrics,
+.high-contrast .topic-card,
+.high-contrast .card-body,
+.high-contrast .teacher-strip,
+.high-contrast .insight,
+.high-contrast .teacher-notes,
+.high-contrast .plot-toolbar,
+.high-contrast .graph-summary,
+.high-contrast .export-toolbar,
+.high-contrast dialog,
+.high-contrast .expression-row,
+.high-contrast .main-equation,
+.high-contrast .mobile-controls,
+.high-contrast .plot-palette {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+.high-contrast :is(button, input, select, textarea) {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+  accent-color: #ffed00;
+}
+.high-contrast
+  :is(
+    p,
+    small,
+    label,
+    .small,
+    .control-title,
+    .breadcrumb,
+    .brand,
+    .footer-brand,
+    .symbolic-formula,
+    .formula-panel,
+    .metric,
+    .graph-summary,
+    .point-row
+  ) {
+  color: #fff;
+}
+.high-contrast a {
+  color: #ffed00;
+}
+.high-contrast button:hover,
+.high-contrast button[aria-pressed="true"],
+.high-contrast button.selected,
+.high-contrast .primary,
+.high-contrast .cta {
+  background: #ffed00;
+  color: #000;
+  border-color: #ffed00;
+}
+.high-contrast .parameter label b,
+.high-contrast .pill {
+  background: #ffed00;
+  color: #000;
+}
+.high-contrast :is(input, textarea)::placeholder {
+  color: #ddd;
+}
+.high-contrast :focus-visible {
+  outline-color: #00ffff;
+}
+.high-contrast ::selection {
+  background: #ffed00;
+  color: #000;
+}
+.high-contrast .stage {
+  background: #fff;
+  color: #000;
+  background-image: none;
+}
+.high-contrast .stage :is(.view-label, .stage-note, .graph-gesture) {
+  color: #000;
+}
+.high-contrast .stage svg {
+  filter: contrast(1.65);
+}
+.high-contrast .plot-curve-chip {
+  border: 1px solid #fff;
+}
+.high-contrast .muted {
+  opacity: 1;
+  text-decoration: line-through;
+}
+@media (max-width: 600px) {
+  .header {
+    gap: 10px;
+  }
+  .header #teacher-guide {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 8px;
+  }
+  .header #contrast-toggle {
+    margin-left: 0;
+  }
+  .expanded-visual .stage-tools {
+    right: 10px;
+    bottom: 34px;
+  }
+  .expanded-visual .stage-note {
+    bottom: 10px;
+  }
+}
+
+.stage #expand-stage svg {
+  width: 20px !important;
+  height: 20px !important;
+  min-height: 0 !important;
+  display: block;
+  filter: none;
+}

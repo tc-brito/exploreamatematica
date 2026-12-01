@@ -1,3 +1,4 @@
+import { initContrast } from "./view-tools.js";
 import { defaultGeometry, sanitizeGeometry } from "./geometry-model.js";
 import { defaultFunctions, sanitizeFunctions } from "./function-math.js";
 import { mountGeometry } from "./geometry-lab.js";
@@ -333,6 +334,7 @@ function geometry() {
     common,
     render,
     downloadSVG,
+    toast,
     state,
   });
 }
@@ -1003,5 +1005,6 @@ window.addEventListener("hashchange", () => {
   window.scrollTo(0, 0);
   $("#main").focus({ preventScroll: true });
 });
+initContrast();
 restore();
 render();

@@ -1,8 +1,15 @@
+import {
+  expandButton,
+  bindExpandedView,
+  downloadSolidPNG,
+} from "./view-tools.js";
 import { geometryFormula } from "./solid-formulas.js";
 import { solidMetrics } from "./math.js";
 import {
   SOLID_NAMES,
   isFrustum,
+  sectionMetrics,
+  netMeasurements,
   frustumMetrics,
   frustumNet,
   CAMERA_VIEWS,
@@ -32,7 +39,7 @@ export function mountGeometry(ctx) {
       shell,
       common,
       render,
-      downloadSVG,
+      toast,
       state,
     } = ctx,
     s = state.geometry,
@@ -51,7 +58,17 @@ export function mountGeometry(ctx) {
           truncated ? "frustum" : "whole",
         )
       : ""
-  }${select("camera-view", "Vista do sólido", [...Object.entries(CAMERA_VIEWS).map(([key, v]) => [key, v.label]), ["custom", "Rotação livre"]], s.camera)}<div class="control-section"><h2>Dimensões · unidades de comprimento</h2>${range("dim-a", curved ? (truncated ? "Raio da base maior (R)" : "Raio (r)") : s.type === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!["cubo", "esfera"].includes(s.type) ? range("dim-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${truncated ? range("dim-top", s.type === "cone" ? "Raio da base menor (r)" : "Lado da base menor (b)", s.top, 0.1, s.a, 0.1) : ""}${s.type === "prisma" ? range("dim-b", "Largura da base (b)", s.b, 0.5, 20, 0.1) : ""}</div><div class="control-section"><h2>Explore a estrutura</h2><div class="segmented">${[["solid", "Sólido 3D"], ["net", "Planificação"], ["exploded", "Vista explodida"], ...(curved ? [["revolution", "Revolução"]] : [])].map(([v, l]) => `<button data-view="${v}" aria-pressed="${s.view === v}" ${s.type === "esfera" && ["net", "exploded"].includes(v) ? 'disabled title="A esfera não tem planificação plana exata"' : ""} class="${s.view === v ? "selected" : ""}">${l}</button>`).join("")}</div>${s.view === "net" ? `<div class="dynamic-control">${range("opening", "Abertura da planificação", s.opening, 0, 100, 1, "%")}<div class="range-ends"><span>Fechado</span><span>Aberto</span></div><p class="small">Arraste o controle para abrir e fechar o sólido. As dimensões das faces são preservadas.</p></div>` : ""}${s.type === "esfera" ? '<p class="small">A esfera não admite planificação exata sem deformação.</p>' : ""}</div>`;
+  }${select("camera-view", "Vista do sólido", [...Object.entries(CAMERA_VIEWS).map(([key, v]) => [key, v.label]), ["custom", "Rotação livre"]], s.camera)}<div class="control-section"><h2>Dimensões · unidades de comprimento</h2>${range("dim-a", curved ? (truncated ? "Raio da base maior (R)" : "Raio (r)") : s.type === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!["cubo", "esfera"].includes(s.type) ? range("dim-h", "Altura (h)", s.h, truncated ? 0.01 : 0.5, 20, truncated ? 0.01 : 0.1) : ""}${truncated ? range("dim-top", s.type === "cone" ? "Raio da base menor (r)" : "Lado da base menor (b)", s.top, 0.01, s.a, 0.01) : ""}${s.type === "prisma" ? range("dim-b", "Largura da base (b)", s.b, 0.5, 20, 0.1) : ""}</div><div class="control-section"><h2>Explore a estrutura</h2><div class="segmented">${[["solid", "Sólido 3D"], ["net", "Planificação"], ["exploded", "Vista explodida"], ...(["cone", "piramide"].includes(s.type) ? [["section", "Corte paralelo"]] : []), ...(curved ? [["revolution", "Revolução"]] : [])].map(([v, l]) => `<button data-view="${v}" aria-pressed="${s.view === v}" ${s.type === "esfera" && ["net", "exploded"].includes(v) ? 'disabled title="A esfera não tem planificação plana exata"' : ""} class="${s.view === v ? "selected" : ""}">${l}</button>`).join("")}</div>${s.view === "net" ? `<div class="dynamic-control">${range("opening", "Abertura da planificação", s.opening, 0, 100, 1, "%")}<div class="range-ends"><span>Fechado</span><span>Aberto</span></div><p class="small">Arraste o controle para abrir e fechar o sólido. As dimensões das faces são preservadas.</p></div>` : ""}${s.type === "esfera" ? '<p class="small">A esfera não admite planificação exata sem deformação.</p>' : ""}</div>`;
+  if (s.view === "section")
+    controls += `<div class="control-section"><h2>Corte paralelo à base</h2>${range("cut-level", "Altura do corte (% da altura original)", s.cut, 5, 95, 1, "%")}${range("cut-gap", "Afastar parte retirada", s.separation, 0, 100, 1, "%")}${select(
+      "section-camera",
+      "Observar o corte",
+      [
+        ["perspective", "Perspectiva 3D"],
+        ["front", "Vista frontal"],
+      ],
+      s.camera === "front" ? "front" : "perspective",
+    )}<div class="inline-actions"><button id="animate-cut" aria-pressed="false">Animar corte</button><button id="join-cut">Reunir partes</button></div><button id="study-frustum" class="wide-button">Estudar este tronco</button><p class="small">A altura é medida a partir da base. O plano permanece paralelo à base; a parte retirada conserva a forma e o tamanho.</p></div>`;
   if (s.view === "revolution")
     controls += `<div class="control-section"><h2>Gerar por revolução</h2>${select(
       "rotation-axis",
@@ -73,14 +90,14 @@ export function mountGeometry(ctx) {
       ],
       s.part,
     )}${s.part === "cap" ? range("cap-height", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : s.part === "wedge" ? range("wedge-angle", "Ângulo da cunha (θ)", s.wedge, 1, 360, 1, "°") : ""}</div>`;
-  controls += `<div class="control-section"><h2>Elementos visíveis</h2>${check("faces", curved ? "Superfícies" : "Faces", s.faces)}${!curved ? check("edges", "Arestas", s.edges) + check("vertices", "Vértices", s.vertices) : ""}${normal ? check("measure", "Medidas", s.measure) : ""}${normal && ["cone", "cilindro", "piramide"].includes(s.type) ? check("guide", s.type === "piramide" ? "Apótema lateral (ℓ)" : "Geratriz (g)", s.guide) : ""}</div>`;
+  controls += `<div class="control-section"><h2>Elementos visíveis</h2>${check("faces", curved ? "Destacar superfícies" : "Destacar faces", s.faces)}${!curved ? check("edges", "Arestas", s.edges) + check("vertices", "Vértices", s.vertices) : ""}${normal || ["net", "section"].includes(s.view) ? check("measure", "Medidas", s.measure) : ""}${normal && ["cone", "cilindro", "piramide"].includes(s.type) ? check("guide", s.type === "piramide" ? "Apótema lateral (ℓ)" : "Geratriz (g)", s.guide) : ""}</div>`;
   if (s.type === "piramide" && normal)
     controls += `<div class="control-section"><h2>Construções auxiliares</h2>${check("diagonal", "Diagonal da base", s.diagonal)}${!truncated ? check("triangleApothem", "Triângulo do apótema lateral", s.triangleApothem) : ""}${!truncated ? check("triangleEdge", "Triângulo da aresta lateral", s.triangleEdge) : ""}${!truncated ? '<p class="small">Os dois triângulos têm ângulo reto no centro da base.</p>' : '<p class="small">As bases são quadrados paralelos e semelhantes.</p>'}</div>`;
   $("#main").innerHTML = shell(
     "Geometria espacial",
     "Abra, construa e investigue os sólidos em movimento.",
     controls,
-    `<div class="stage-top"><strong id="solid-name"></strong><span class="pill">${s.view === "net" ? "PLANIFICAÇÃO DINÂMICA" : s.view === "revolution" ? "SÓLIDO DE REVOLUÇÃO" : "LABORATÓRIO INTERATIVO"}</span></div><div class="stage geometry-stage"><span class="view-label" id="view-label"></span><svg id="solid" viewBox="0 0 800 500" role="img" aria-label="Sólido geométrico" tabindex="0"></svg><span class="stage-note">Arraste para girar · Role para dar zoom</span><div class="stage-tools"><button id="zoom-out" aria-label="Diminuir sólido">−</button><button id="camera-reset" aria-label="Restaurar câmera">↺</button><button id="zoom-in" aria-label="Ampliar sólido">+</button><button id="export" aria-label="Baixar figura SVG">↓</button></div></div><div class="metrics" id="solid-metrics"></div><div class="formula-panel" id="solid-formulas"></div>`,
+    `<div class="stage-top"><strong id="solid-name"></strong><span class="pill">${s.view === "net" ? "PLANIFICAÇÃO DINÂMICA" : s.view === "revolution" ? "SÓLIDO DE REVOLUÇÃO" : "LABORATÓRIO INTERATIVO"}</span></div><div class="stage geometry-stage"><span class="view-label" id="view-label"></span><svg id="solid" viewBox="0 0 800 500" role="img" aria-label="Sólido geométrico" tabindex="0"></svg><span class="stage-note">Arraste para girar · Role para dar zoom</span><div class="stage-tools"><button id="zoom-out" aria-label="Diminuir sólido">−</button><button id="camera-reset" aria-label="Restaurar câmera">↺</button><button id="zoom-in" aria-label="Ampliar sólido">+</button>${expandButton()}<button id="export" aria-label="Baixar figura PNG" title="Baixar PNG">↓</button></div></div><div class="metrics" id="solid-metrics"></div><div class="formula-panel" id="solid-formulas"></div>`,
   );
   $("#lab-controls").classList.add("extended-controls");
   const bind = (id, key, suffix = "", after) => {
@@ -120,6 +137,7 @@ export function mountGeometry(ctx) {
   if ($("#solid-part"))
     $("#solid-part").onchange = (e) => {
       s.frustum = e.target.value === "frustum";
+      if (s.view === "section") s.view = "solid";
       s.top = Math.min(s.top, s.a);
       render();
     };
@@ -138,6 +156,8 @@ export function mountGeometry(ctx) {
       $("#cap-height-out").textContent = fmt(s.capHeight);
     }
   });
+  bind("cut-level", "cut", "%");
+  bind("cut-gap", "separation", "%", () => stopCut());
   bind("dim-h", "h");
   bind("dim-b", "b");
   bind("opening", "opening", "%");
@@ -163,6 +183,10 @@ export function mountGeometry(ctx) {
     (el) =>
       (el.onclick = () => {
         s.view = el.dataset.view;
+        if (s.view === "section") {
+          s.frustum = false;
+          s.separation = 0;
+        }
         render();
       }),
   );
@@ -203,7 +227,79 @@ export function mountGeometry(ctx) {
     s.zoom = 1;
     draw();
   };
-  $("#export").onclick = () => downloadSVG("solid", "geometria-" + s.type);
+  $("#export").onclick = async () => {
+    try {
+      await downloadSolidPNG($("#solid"), "geometria-" + s.type);
+      toast("PNG exportado com fundo transparente.");
+    } catch (error) {
+      toast(error.message);
+    }
+  };
+  const removeExpanded = bindExpandedView(
+    $(".stage-column"),
+    $("#expand-stage"),
+  );
+  let cutRaf = 0,
+    cutTime = 0,
+    cutStart = 0;
+  function stopCut() {
+    cancelAnimationFrame(cutRaf);
+    cutRaf = 0;
+    if ($("#animate-cut")) {
+      $("#animate-cut").textContent = "Animar corte";
+      $("#animate-cut").setAttribute("aria-pressed", "false");
+    }
+  }
+  const updateCut = () => {
+    $("#cut-gap").value = s.separation;
+    $("#cut-gap-out").textContent = fmt(s.separation) + "%";
+    draw();
+  };
+  const frameCut = (time) => {
+    if (!cutTime) cutTime = time;
+    const t = Math.min(1, (time - cutTime) / 3000);
+    s.separation = cutStart + (100 - cutStart) * (t * t * (3 - 2 * t));
+    updateCut();
+    if (t < 1) cutRaf = requestAnimationFrame(frameCut);
+    else stopCut();
+  };
+  if ($("#animate-cut")) {
+    $("#animate-cut").onclick = () => {
+      if (cutRaf) {
+        stopCut();
+        return;
+      }
+      if (s.separation >= 99) s.separation = 0;
+      cutStart = s.separation;
+      cutTime = 0;
+      $("#animate-cut").textContent = "Pausar corte";
+      $("#animate-cut").setAttribute("aria-pressed", "true");
+      cutRaf = requestAnimationFrame(frameCut);
+    };
+    $("#join-cut").onclick = () => {
+      stopCut();
+      s.separation = 0;
+      updateCut();
+    };
+    $("#study-frustum").onclick = () => {
+      const m = sectionMetrics(s);
+      s.top = m.top;
+      s.h = m.height;
+      s.frustum = true;
+      s.view = "solid";
+      render();
+    };
+    $("#section-camera").onchange = (e) => {
+      s.camera = e.target.value;
+      Object.assign(s, CAMERA_VIEWS[s.camera]);
+      $("#camera-view").value = s.camera;
+      draw();
+    };
+  }
+  const visibilityCut = () => {
+    if (document.hidden) stopCut();
+  };
+  document.addEventListener("visibilitychange", visibilityCut);
   const el = $("#solid");
   const wheelZoom = (e) => {
     e.preventDefault();
@@ -246,9 +342,12 @@ export function mountGeometry(ctx) {
     draw();
   };
   function draw() {
-    const m = truncated
-        ? frustumMetrics(s.type, s.a, s.top, s.h)
-        : solidMetrics(s.type, s.a, s.h, s.b),
+    const cut = s.view === "section" ? sectionMetrics(s) : null;
+    const m = cut
+        ? cut.trunk
+        : truncated
+          ? frustumMetrics(s.type, s.a, s.top, s.h)
+          : solidMetrics(s.type, s.a, s.h, s.b),
       cap = capMetrics(s.a, s.capHeight),
       wedge = wedgeMetrics(s.a, s.wedge);
     $("#solid-name").textContent =
@@ -269,8 +368,16 @@ export function mountGeometry(ctx) {
     const viewName = CAMERA_VIEWS[s.camera]?.label || "Rotação livre";
     $("#view-label").textContent =
       viewName + " · " + $("#view-label").textContent;
-    let detail = geometryFormula(s);
-    if (s.view === "revolution") {
+    let detail = geometryFormula(cut ? { ...s, frustum: true } : s);
+    if (cut) {
+      $("#solid-metrics").innerHTML =
+        metric("Volume original", fmt(cut.original.volume) + " u.v.") +
+        metric("Volume do tronco", fmt(cut.trunk.volume) + " u.v.") +
+        metric("Volume retirado", fmt(cut.removed.volume) + " u.v.");
+      detail += `<p>Altura do tronco: ${fmt(cut.height)}. ${s.type === "cone" ? "Raio" : "Lado"} da base menor: ${fmt(cut.top)}. Volume original = volume do tronco + volume retirado. As fórmulas acima descrevem o tronco.</p>`;
+      $("#view-label").textContent =
+        viewName + " · Corte a " + fmt(s.cut) + "% da altura original";
+    } else if (s.view === "revolution") {
       $("#solid-metrics").innerHTML =
         metric("Área do sólido completo", fmt(m.area) + " u.a.") +
         metric(
@@ -337,7 +444,12 @@ export function mountGeometry(ctx) {
   }
   draw();
   common();
-  return () => el.removeEventListener("wheel", wheelZoom);
+  return () => {
+    el.removeEventListener("wheel", wheelZoom);
+    stopCut();
+    removeExpanded();
+    document.removeEventListener("visibilitychange", visibilityCut);
+  };
 }
 function renderScene(s, svg, fmt) {
   let { faces, poly } = solidScene(s),
@@ -349,15 +461,7 @@ function renderScene(s, svg, fmt) {
     truncated = isFrustum(s);
   // Use a stable framing across the complete unfolding sequence.
   if (s.view === "net") {
-    let open = truncated
-      ? frustumNet(s.type, s.a, s.top, s.h, 1)
-      : s.type === "piramide"
-        ? pyramidNet(s.a, s.h, 1)
-        : s.type === "cilindro"
-          ? cylinderNet(s.a, s.h, 1)
-          : s.type === "cone"
-            ? coneNet(s.a, s.h, 1)
-            : cuboidNet(s.a, H, s.type === "cubo" ? s.a : s.b, 1);
+    let open = solidScene({ ...s, opening: 100 }).faces;
     frame = frame.concat(open.flatMap((f) => f.points));
   }
   const line = (
@@ -371,6 +475,41 @@ function renderScene(s, svg, fmt) {
   ) => annotations.push({ kind: "line", p, q, label, color, dash, dx, dy });
   const tri = (points, color) =>
     annotations.push({ kind: "triangle", points, color });
+  if (s.view === "net" && s.measure)
+    annotations.push(...netMeasurements(s, faces, fmt));
+  if (s.view === "section") {
+    const cut = sectionMetrics(s),
+      y = -s.h / 2 + cut.height,
+      w = s.a * (s.type === "cone" ? 1.2 : 0.7);
+    annotations.push({
+      kind: "triangle",
+      points: [
+        [-w, y, -w],
+        [w, y, -w],
+        [w, y, w],
+        [-w, y, w],
+      ],
+      color: "#a55c18",
+    });
+    frame.push([-w, -s.h / 2, -w], [w, s.h / 2 + (s.a + s.h) * 0.25, w]);
+    if (s.measure) {
+      line(
+        [0, -s.h / 2, 0],
+        [0, y, 0],
+        `h = ${fmt(cut.height)}`,
+        "#7452a1",
+        true,
+        -55,
+        0,
+      );
+      line(
+        [0, y, 0],
+        [cut.top / (s.type === "cone" ? 1 : 2), y, 0],
+        `${s.type === "cone" ? "r" : "b/2"} = ${fmt(cut.top / (s.type === "cone" ? 1 : 2))}`,
+        "#285d85",
+      );
+    }
+  }
   if (s.view === "revolution") {
     const profile = revolutionProfile(s.type, s.a, s.h, truncated ? s.top : 0),
       points = profile.map((p) =>
@@ -585,17 +724,26 @@ function renderScene(s, svg, fmt) {
       .sort((a, b) => a.z - b.z),
     html = "";
   for (const f of ordered) {
-    let fill = f.smooth
-        ? `hsl(94 25% ${Math.max(48, Math.min(82, 68 + f.z * 2))}%)`
-        : f.color,
-      stroke = s.faces
-        ? f.smooth
-          ? fill
-          : poly && !s.edges
-            ? "none"
-            : "#55744f"
-        : "#6a8364";
-    html += `<polygon points="${pts(f.points)}" fill="${s.faces ? fill : "none"}" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
+    const shade = Math.max(48, Math.min(82, 68 + f.z * 2));
+    const fill = f.cutSurface
+      ? "#f0c681"
+      : f.removed
+        ? "#cfdfcc"
+        : s.faces
+          ? f.smooth
+            ? `hsl(94 25% ${shade}%)`
+            : f.color
+          : `hsl(110 14% ${shade}%)`;
+    const stroke = f.cutSurface
+      ? "#8a4b24"
+      : f.removed
+        ? "#54704e"
+        : poly && s.edges
+          ? "#385431"
+          : f.smooth
+            ? fill
+            : "none";
+    html += `<polygon points="${pts(f.points)}" fill="${fill}" fill-opacity="${f.removed ? 0.6 : 1}" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
     if (poly && s.vertices)
       for (const p of f.points) {
         const [x, y] = proj(p);
@@ -607,7 +755,10 @@ function renderScene(s, svg, fmt) {
       html += `<polygon points="${pts(a.points)}" fill="${a.color}" fill-opacity="${a.kind === "profile" ? 0.35 : 0.22}" stroke="${a.color}" stroke-width="2.3"/>`;
     else if (a.kind === "right")
       html += `<polyline points="${pts(a.points)}" fill="none" stroke="${a.color}" stroke-width="2"/>`;
-    else {
+    else if (a.kind === "pathmeasure") {
+      const [x, y] = proj(a.points[Math.floor(a.points.length / 2)]);
+      html += `<polyline points="${pts(a.points)}" fill="none" stroke="${a.color}" stroke-width="2"/><text x="${x + a.dx}" y="${y + a.dy}" text-anchor="middle" font-family="sans-serif" font-size="17" fill="${a.color}" stroke="#fff" stroke-width="4" paint-order="stroke">${a.label}</text>`;
+    } else {
       const [x, y] = proj(a.p),
         [u, v] = proj(a.q);
       if (Math.hypot(u - x, v - y) < 3) continue;

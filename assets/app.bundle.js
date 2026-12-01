@@ -1,4 +1,133 @@
 (() => {
+  // assets/view-tools.js
+  var expandIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>`;
+  var collapseIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></svg>`;
+  var expandButton = () => `<button id="expand-stage" title="Expandir visualiza\xE7\xE3o" aria-label="Expandir visualiza\xE7\xE3o" aria-pressed="false">${expandIcon}</button>`;
+  function bindExpandedView(target, button) {
+    let active = false, previous = null;
+    const finish = () => {
+      active = false;
+      target.classList.remove("expanded-visual");
+      document.body.classList.remove("visual-expanded");
+      button.innerHTML = expandIcon;
+      button.title = "Expandir visualiza\xE7\xE3o";
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-pressed", "false");
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
+    const close = async () => {
+      if (document.fullscreenElement === target)
+        await document.exitFullscreen().catch(() => {
+        });
+      finish();
+    };
+    button.onclick = async () => {
+      if (active) {
+        await close();
+        return;
+      }
+      previous = document.activeElement;
+      active = true;
+      target.classList.add("expanded-visual");
+      document.body.classList.add("visual-expanded");
+      button.innerHTML = collapseIcon;
+      button.title = "Recolher visualiza\xE7\xE3o (Esc)";
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-pressed", "true");
+      button.focus({ preventScroll: true });
+      try {
+        if (target.requestFullscreen) await target.requestFullscreen();
+      } catch {
+      }
+    };
+    const changed = () => {
+      if (active && !document.fullscreenElement) finish();
+    };
+    const key = (e) => {
+      if (!active) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        close();
+      }
+      if (e.key === "Tab") {
+        const items = [
+          ...target.querySelectorAll('button:not([disabled]),[tabindex="0"]')
+        ].filter((el) => el.getClientRects().length);
+        const first = items[0], last = items.at(-1);
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener("fullscreenchange", changed);
+    document.addEventListener("keydown", key, true);
+    return () => {
+      document.removeEventListener("fullscreenchange", changed);
+      document.removeEventListener("keydown", key, true);
+      if (active) close();
+    };
+  }
+  function initContrast() {
+    const button = document.querySelector("#contrast-toggle");
+    const set = (enabled) => {
+      document.documentElement.classList.toggle("high-contrast", enabled);
+      button.setAttribute("aria-pressed", String(enabled));
+      button.title = enabled ? "Desativar alto contraste" : "Ativar alto contraste";
+      button.setAttribute("aria-label", button.title);
+      try {
+        localStorage.setItem("explore-high-contrast", String(enabled));
+      } catch {
+      }
+    };
+    let saved = false;
+    try {
+      saved = localStorage.getItem("explore-high-contrast") === "true";
+    } catch {
+    }
+    set(saved);
+    button.onclick = () => set(!document.documentElement.classList.contains("high-contrast"));
+  }
+  async function downloadSolidPNG(svg, filename) {
+    const copy = svg.cloneNode(true);
+    copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    copy.setAttribute("width", "2400");
+    copy.setAttribute("height", "1500");
+    const url = URL.createObjectURL(
+      new Blob([new XMLSerializer().serializeToString(copy)], {
+        type: "image/svg+xml;charset=utf-8"
+      })
+    );
+    try {
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(Error("N\xE3o foi poss\xEDvel exportar a figura."));
+        img.src = url;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = 2400;
+      canvas.height = 1500;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const blob = await new Promise(
+        (resolve) => canvas.toBlob(resolve, "image/png")
+      );
+      if (!blob) throw Error("N\xE3o foi poss\xEDvel gerar o PNG.");
+      const out = URL.createObjectURL(blob), link = document.createElement("a");
+      link.href = out;
+      link.download = filename + ".png";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(out), 1e4);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   // assets/math.js
   var choose = (n2, k) => {
     if (k < 0 || k > n2) return 0;
@@ -215,6 +344,7 @@
     "#e1e9cf"
   ];
   var add = (a, b) => a.map((v2, i) => v2 + b[i]);
+  var mix = (a, b, t) => a.map((v2, i) => v2 + (b[i] - v2) * t);
   var norm = (v2) => Math.hypot(...v2);
   var scale = (v2, k) => v2.map((x) => x * k);
   var CAMERA_VIEWS = {
@@ -230,7 +360,7 @@
     let { rx, ry } = s;
     if (s.view === "net" && s.camera === "perspective") {
       const t = s.opening / 100;
-      rx = s.type === "cilindro" ? rx * (1 - t) : rx * (1 - t) + Math.PI / 2 * t;
+      rx = rx * (1 - t) + Math.PI / 2 * t;
       ry *= 1 - t;
     }
     return { rx, ry };
@@ -243,10 +373,10 @@
       b: 3,
       frustum: false,
       top: 2,
-      faces: true,
-      edges: true,
+      faces: false,
+      edges: false,
       vertices: false,
-      measure: true,
+      measure: false,
       guide: false,
       diagonal: false,
       triangleApothem: false,
@@ -254,6 +384,8 @@
       view: "solid",
       camera: "perspective",
       opening: 0,
+      cut: 60,
+      separation: 0,
       revolution: 0,
       axis: "y",
       part: "whole",
@@ -499,7 +631,8 @@
   function solidScene(s) {
     let faces, poly = ["cubo", "prisma", "piramide"].includes(s.type), a = s.a, h = s.type === "cubo" ? a : s.h, b = s.type === "cubo" ? a : s.b;
     const truncated = isFrustum(s);
-    if (s.view === "net") {
+    if (s.view === "section") faces = sectionScene(s);
+    else if (s.view === "net") {
       const t = s.opening / 100;
       faces = truncated ? frustumNet(s.type, a, s.top, h, t) : s.type === "piramide" ? pyramidNet(a, h, t) : s.type === "cilindro" ? cylinderNet(a, h, t) : s.type === "cone" ? coneNet(a, h, t) : cuboidNet(a, h, b, t);
     } else if (s.view === "revolution")
@@ -526,6 +659,17 @@
         )
       );
     }
+    if (s.view === "net" && (s.type === "cilindro" || truncated && s.type === "cone" && Math.abs(s.a - s.top) < 1e-6)) {
+      const q = Math.PI / 2 * s.opening / 100;
+      faces = faces.map((f) => ({
+        ...f,
+        points: f.points.map(([x, y, z]) => [
+          x,
+          y * Math.cos(q) - z * Math.sin(q),
+          y * Math.sin(q) + z * Math.cos(q)
+        ])
+      }));
+    }
     if (s.view === "exploded") {
       faces = faces.map((f, i) => {
         let c = f.points.reduce(
@@ -551,7 +695,7 @@
       s.camera = "perspective";
     if (raw.camera === void 0 && (raw.rx !== void 0 || raw.ry !== void 0))
       s.camera = "custom";
-    if (!["solid", "net", "exploded", "revolution"].includes(s.view))
+    if (!["solid", "net", "exploded", "revolution", "section"].includes(s.view))
       s.view = "solid";
     if (s.view === "revolution" && !["cilindro", "cone", "esfera"].includes(s.type))
       s.view = "solid";
@@ -560,9 +704,13 @@
     if (!["whole", "cap", "wedge"].includes(s.part)) s.part = "whole";
     if (!["x", "y"].includes(s.axis)) s.axis = "y";
     clamp("a", 0.5, 20);
-    clamp("h", 0.5, 20);
+    clamp("h", isFrustum(s) ? 0.01 : 0.5, 20);
     clamp("b", 0.5, 20);
-    clamp("top", 0.1, s.a);
+    clamp("top", 0.01, s.a);
+    if (s.view === "section" && !["cone", "piramide"].includes(s.type))
+      s.view = "solid";
+    clamp("cut", 5, 95);
+    clamp("separation", 0, 100);
     clamp("opening", 0, 100);
     clamp("revolution", 0, 360);
     clamp("capHeight", 0.05, 2 * s.a);
@@ -680,6 +828,108 @@
       )
     );
     return out;
+  }
+  function sectionMetrics(s) {
+    const height = s.h * s.cut / 100, top = s.a * (1 - s.cut / 100), upperHeight = s.h - height;
+    const original = solidMetrics(s.type, s.a, s.h, s.b), trunk = frustumMetrics(s.type, s.a, top, height), removed = solidMetrics(s.type, top, upperHeight, s.b);
+    return { height, top, upperHeight, original, trunk, removed };
+  }
+  function sectionScene(s) {
+    const m = sectionMetrics(s), cutY = -s.h / 2 + m.height, gap = (s.a + s.h) * 0.25 * s.separation / 100;
+    const lower = frustumMesh(s.type, s.a, m.top, m.height).map((f, i) => ({
+      ...f,
+      cutSurface: i === 1,
+      points: f.points.map((p) => add(p, [0, -s.h / 2 + m.height / 2, 0]))
+    }));
+    const upper = mesh(s.type, m.top, m.upperHeight, s.b);
+    return lower.concat(
+      upper.faces.map(
+        (indices, i) => face(
+          indices.map(
+            (k) => add(upper.vertices[k], [0, cutY + m.upperHeight / 2 + gap, 0])
+          ),
+          i,
+          { removed: true, smooth: !upper.poly && indices.length <= 4 }
+        )
+      )
+    );
+  }
+  function netMeasurements(s, faces, fmt2) {
+    const result = [], line = (p, q, label, dx = 10, dy = -12) => result.push({
+      kind: "line",
+      p,
+      q,
+      label,
+      color: "#203831",
+      dash: false,
+      dx,
+      dy
+    });
+    const midpoint = (p, q) => mix(p, q, 0.5), center = (f) => f.points.reduce(
+      (sum2, p) => add(sum2, scale(p, 1 / f.points.length)),
+      [0, 0, 0]
+    );
+    const curved = ["cone", "cilindro"].includes(s.type), truncated = isFrustum(s);
+    if (!curved) {
+      const base = faces[0].points;
+      line(base[0], base[1], `a = ${fmt2(s.a)}`, 0, 22);
+      if (s.type === "prisma") line(base[1], base[2], `b = ${fmt2(s.b)}`, 14, 0);
+      const side = faces[1].points;
+      if (s.type === "piramide") {
+        const top = truncated ? midpoint(side[2], side[3]) : side[2];
+        line(
+          midpoint(side[0], side[1]),
+          top,
+          `\u2113 = ${fmt2(Math.hypot(s.h, (s.a - (truncated ? s.top : 0)) / 2))}`,
+          12,
+          0
+        );
+        if (truncated) line(side[2], side[3], `b = ${fmt2(s.top)}`, 0, -14);
+      } else
+        line(
+          side[1],
+          side[2],
+          `${s.type === "cubo" ? "a" : "h"} = ${fmt2(s.type === "cubo" ? s.a : s.h)}`,
+          14,
+          0
+        );
+    } else {
+      const panels = faces.filter((f) => f.smooth), disks = faces.filter((f) => !f.smooth), first = panels[0].points;
+      if (s.type === "cone" && !truncated) {
+        const mid = panels[Math.floor(panels.length / 2)].points;
+        line(mid[0], mid[1], `g = ${fmt2(Math.hypot(s.a, s.h))}`, 14, 0);
+      } else
+        line(
+          first[0],
+          first[3],
+          `${s.type === "cilindro" ? "h" : "g"} = ${fmt2(s.type === "cilindro" ? s.h : Math.hypot(s.a - s.top, s.h))}`,
+          0,
+          -14
+        );
+      for (let i = 0; i < disks.length; i++) {
+        const d = disks[i], r = truncated && i === 1 ? s.top : s.a;
+        line(
+          center(d),
+          d.points[Math.floor(d.points.length / 4)],
+          `${truncated ? i === 0 ? "R" : "r" : "r"} = ${fmt2(r)}`,
+          0,
+          -12
+        );
+      }
+      const points = panels.map(
+        (f) => f.points[s.type === "cone" && !truncated ? 1 : 0]
+      );
+      points.push(panels.at(-1).points[s.type === "cone" && !truncated ? 2 : 1]);
+      result.push({
+        kind: "pathmeasure",
+        points,
+        label: `${truncated ? "2\u03C0R" : "2\u03C0r"} = ${fmt2(2 * s.a)}\u03C0`,
+        color: "#203831",
+        dx: 0,
+        dy: 24
+      });
+    }
+    return result;
   }
 
   // assets/function-math.js
@@ -1305,7 +1555,7 @@
       shell: shell2,
       common: common2,
       render: render2,
-      downloadSVG: downloadSVG2,
+      toast: toast2,
       state: state2
     } = ctx, s = state2.geometry, curved = ["cilindro", "cone", "esfera"].includes(s.type), normal = s.view === "solid", truncated = isFrustum(s);
     let controls = `<div class="control-title">Seu s\xF3lido <span>\u25C7</span></div>${select2("shape", "Escolha o s\xF3lido", Object.entries(SOLID_NAMES), s.type)}${["cone", "piramide"].includes(s.type) ? select2(
@@ -1316,7 +1566,17 @@
         ["frustum", "Tronco"]
       ],
       truncated ? "frustum" : "whole"
-    ) : ""}${select2("camera-view", "Vista do s\xF3lido", [...Object.entries(CAMERA_VIEWS).map(([key, v2]) => [key, v2.label]), ["custom", "Rota\xE7\xE3o livre"]], s.camera)}<div class="control-section"><h2>Dimens\xF5es \xB7 unidades de comprimento</h2>${range2("dim-a", curved ? truncated ? "Raio da base maior (R)" : "Raio (r)" : s.type === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!["cubo", "esfera"].includes(s.type) ? range2("dim-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${truncated ? range2("dim-top", s.type === "cone" ? "Raio da base menor (r)" : "Lado da base menor (b)", s.top, 0.1, s.a, 0.1) : ""}${s.type === "prisma" ? range2("dim-b", "Largura da base (b)", s.b, 0.5, 20, 0.1) : ""}</div><div class="control-section"><h2>Explore a estrutura</h2><div class="segmented">${[["solid", "S\xF3lido 3D"], ["net", "Planifica\xE7\xE3o"], ["exploded", "Vista explodida"], ...curved ? [["revolution", "Revolu\xE7\xE3o"]] : []].map(([v2, l]) => `<button data-view="${v2}" aria-pressed="${s.view === v2}" ${s.type === "esfera" && ["net", "exploded"].includes(v2) ? 'disabled title="A esfera n\xE3o tem planifica\xE7\xE3o plana exata"' : ""} class="${s.view === v2 ? "selected" : ""}">${l}</button>`).join("")}</div>${s.view === "net" ? `<div class="dynamic-control">${range2("opening", "Abertura da planifica\xE7\xE3o", s.opening, 0, 100, 1, "%")}<div class="range-ends"><span>Fechado</span><span>Aberto</span></div><p class="small">Arraste o controle para abrir e fechar o s\xF3lido. As dimens\xF5es das faces s\xE3o preservadas.</p></div>` : ""}${s.type === "esfera" ? '<p class="small">A esfera n\xE3o admite planifica\xE7\xE3o exata sem deforma\xE7\xE3o.</p>' : ""}</div>`;
+    ) : ""}${select2("camera-view", "Vista do s\xF3lido", [...Object.entries(CAMERA_VIEWS).map(([key, v2]) => [key, v2.label]), ["custom", "Rota\xE7\xE3o livre"]], s.camera)}<div class="control-section"><h2>Dimens\xF5es \xB7 unidades de comprimento</h2>${range2("dim-a", curved ? truncated ? "Raio da base maior (R)" : "Raio (r)" : s.type === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!["cubo", "esfera"].includes(s.type) ? range2("dim-h", "Altura (h)", s.h, truncated ? 0.01 : 0.5, 20, truncated ? 0.01 : 0.1) : ""}${truncated ? range2("dim-top", s.type === "cone" ? "Raio da base menor (r)" : "Lado da base menor (b)", s.top, 0.01, s.a, 0.01) : ""}${s.type === "prisma" ? range2("dim-b", "Largura da base (b)", s.b, 0.5, 20, 0.1) : ""}</div><div class="control-section"><h2>Explore a estrutura</h2><div class="segmented">${[["solid", "S\xF3lido 3D"], ["net", "Planifica\xE7\xE3o"], ["exploded", "Vista explodida"], ...["cone", "piramide"].includes(s.type) ? [["section", "Corte paralelo"]] : [], ...curved ? [["revolution", "Revolu\xE7\xE3o"]] : []].map(([v2, l]) => `<button data-view="${v2}" aria-pressed="${s.view === v2}" ${s.type === "esfera" && ["net", "exploded"].includes(v2) ? 'disabled title="A esfera n\xE3o tem planifica\xE7\xE3o plana exata"' : ""} class="${s.view === v2 ? "selected" : ""}">${l}</button>`).join("")}</div>${s.view === "net" ? `<div class="dynamic-control">${range2("opening", "Abertura da planifica\xE7\xE3o", s.opening, 0, 100, 1, "%")}<div class="range-ends"><span>Fechado</span><span>Aberto</span></div><p class="small">Arraste o controle para abrir e fechar o s\xF3lido. As dimens\xF5es das faces s\xE3o preservadas.</p></div>` : ""}${s.type === "esfera" ? '<p class="small">A esfera n\xE3o admite planifica\xE7\xE3o exata sem deforma\xE7\xE3o.</p>' : ""}</div>`;
+    if (s.view === "section")
+      controls += `<div class="control-section"><h2>Corte paralelo \xE0 base</h2>${range2("cut-level", "Altura do corte (% da altura original)", s.cut, 5, 95, 1, "%")}${range2("cut-gap", "Afastar parte retirada", s.separation, 0, 100, 1, "%")}${select2(
+        "section-camera",
+        "Observar o corte",
+        [
+          ["perspective", "Perspectiva 3D"],
+          ["front", "Vista frontal"]
+        ],
+        s.camera === "front" ? "front" : "perspective"
+      )}<div class="inline-actions"><button id="animate-cut" aria-pressed="false">Animar corte</button><button id="join-cut">Reunir partes</button></div><button id="study-frustum" class="wide-button">Estudar este tronco</button><p class="small">A altura \xE9 medida a partir da base. O plano permanece paralelo \xE0 base; a parte retirada conserva a forma e o tamanho.</p></div>`;
     if (s.view === "revolution")
       controls += `<div class="control-section"><h2>Gerar por revolu\xE7\xE3o</h2>${select2(
         "rotation-axis",
@@ -1338,14 +1598,14 @@
         ],
         s.part
       )}${s.part === "cap" ? range2("cap-height", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : s.part === "wedge" ? range2("wedge-angle", "\xC2ngulo da cunha (\u03B8)", s.wedge, 1, 360, 1, "\xB0") : ""}</div>`;
-    controls += `<div class="control-section"><h2>Elementos vis\xEDveis</h2>${check2("faces", curved ? "Superf\xEDcies" : "Faces", s.faces)}${!curved ? check2("edges", "Arestas", s.edges) + check2("vertices", "V\xE9rtices", s.vertices) : ""}${normal ? check2("measure", "Medidas", s.measure) : ""}${normal && ["cone", "cilindro", "piramide"].includes(s.type) ? check2("guide", s.type === "piramide" ? "Ap\xF3tema lateral (\u2113)" : "Geratriz (g)", s.guide) : ""}</div>`;
+    controls += `<div class="control-section"><h2>Elementos vis\xEDveis</h2>${check2("faces", curved ? "Destacar superf\xEDcies" : "Destacar faces", s.faces)}${!curved ? check2("edges", "Arestas", s.edges) + check2("vertices", "V\xE9rtices", s.vertices) : ""}${normal || ["net", "section"].includes(s.view) ? check2("measure", "Medidas", s.measure) : ""}${normal && ["cone", "cilindro", "piramide"].includes(s.type) ? check2("guide", s.type === "piramide" ? "Ap\xF3tema lateral (\u2113)" : "Geratriz (g)", s.guide) : ""}</div>`;
     if (s.type === "piramide" && normal)
       controls += `<div class="control-section"><h2>Constru\xE7\xF5es auxiliares</h2>${check2("diagonal", "Diagonal da base", s.diagonal)}${!truncated ? check2("triangleApothem", "Tri\xE2ngulo do ap\xF3tema lateral", s.triangleApothem) : ""}${!truncated ? check2("triangleEdge", "Tri\xE2ngulo da aresta lateral", s.triangleEdge) : ""}${!truncated ? '<p class="small">Os dois tri\xE2ngulos t\xEAm \xE2ngulo reto no centro da base.</p>' : '<p class="small">As bases s\xE3o quadrados paralelos e semelhantes.</p>'}</div>`;
     $2("#main").innerHTML = shell2(
       "Geometria espacial",
       "Abra, construa e investigue os s\xF3lidos em movimento.",
       controls,
-      `<div class="stage-top"><strong id="solid-name"></strong><span class="pill">${s.view === "net" ? "PLANIFICA\xC7\xC3O DIN\xC2MICA" : s.view === "revolution" ? "S\xD3LIDO DE REVOLU\xC7\xC3O" : "LABORAT\xD3RIO INTERATIVO"}</span></div><div class="stage geometry-stage"><span class="view-label" id="view-label"></span><svg id="solid" viewBox="0 0 800 500" role="img" aria-label="S\xF3lido geom\xE9trico" tabindex="0"></svg><span class="stage-note">Arraste para girar \xB7 Role para dar zoom</span><div class="stage-tools"><button id="zoom-out" aria-label="Diminuir s\xF3lido">\u2212</button><button id="camera-reset" aria-label="Restaurar c\xE2mera">\u21BA</button><button id="zoom-in" aria-label="Ampliar s\xF3lido">+</button><button id="export" aria-label="Baixar figura SVG">\u2193</button></div></div><div class="metrics" id="solid-metrics"></div><div class="formula-panel" id="solid-formulas"></div>`
+      `<div class="stage-top"><strong id="solid-name"></strong><span class="pill">${s.view === "net" ? "PLANIFICA\xC7\xC3O DIN\xC2MICA" : s.view === "revolution" ? "S\xD3LIDO DE REVOLU\xC7\xC3O" : "LABORAT\xD3RIO INTERATIVO"}</span></div><div class="stage geometry-stage"><span class="view-label" id="view-label"></span><svg id="solid" viewBox="0 0 800 500" role="img" aria-label="S\xF3lido geom\xE9trico" tabindex="0"></svg><span class="stage-note">Arraste para girar \xB7 Role para dar zoom</span><div class="stage-tools"><button id="zoom-out" aria-label="Diminuir s\xF3lido">\u2212</button><button id="camera-reset" aria-label="Restaurar c\xE2mera">\u21BA</button><button id="zoom-in" aria-label="Ampliar s\xF3lido">+</button>${expandButton()}<button id="export" aria-label="Baixar figura PNG" title="Baixar PNG">\u2193</button></div></div><div class="metrics" id="solid-metrics"></div><div class="formula-panel" id="solid-formulas"></div>`
     );
     $2("#lab-controls").classList.add("extended-controls");
     const bind = (id, key, suffix = "", after) => {
@@ -1385,6 +1645,7 @@
     if ($2("#solid-part"))
       $2("#solid-part").onchange = (e) => {
         s.frustum = e.target.value === "frustum";
+        if (s.view === "section") s.view = "solid";
         s.top = Math.min(s.top, s.a);
         render2();
       };
@@ -1403,6 +1664,8 @@
         $2("#cap-height-out").textContent = fmt2(s.capHeight);
       }
     });
+    bind("cut-level", "cut", "%");
+    bind("cut-gap", "separation", "%", () => stopCut());
     bind("dim-h", "h");
     bind("dim-b", "b");
     bind("opening", "opening", "%");
@@ -1427,6 +1690,10 @@
     document.querySelectorAll("[data-view]").forEach(
       (el2) => el2.onclick = () => {
         s.view = el2.dataset.view;
+        if (s.view === "section") {
+          s.frustum = false;
+          s.separation = 0;
+        }
         render2();
       }
     );
@@ -1467,7 +1734,77 @@
       s.zoom = 1;
       draw();
     };
-    $2("#export").onclick = () => downloadSVG2("solid", "geometria-" + s.type);
+    $2("#export").onclick = async () => {
+      try {
+        await downloadSolidPNG($2("#solid"), "geometria-" + s.type);
+        toast2("PNG exportado com fundo transparente.");
+      } catch (error) {
+        toast2(error.message);
+      }
+    };
+    const removeExpanded = bindExpandedView(
+      $2(".stage-column"),
+      $2("#expand-stage")
+    );
+    let cutRaf = 0, cutTime = 0, cutStart = 0;
+    function stopCut() {
+      cancelAnimationFrame(cutRaf);
+      cutRaf = 0;
+      if ($2("#animate-cut")) {
+        $2("#animate-cut").textContent = "Animar corte";
+        $2("#animate-cut").setAttribute("aria-pressed", "false");
+      }
+    }
+    const updateCut = () => {
+      $2("#cut-gap").value = s.separation;
+      $2("#cut-gap-out").textContent = fmt2(s.separation) + "%";
+      draw();
+    };
+    const frameCut = (time) => {
+      if (!cutTime) cutTime = time;
+      const t = Math.min(1, (time - cutTime) / 3e3);
+      s.separation = cutStart + (100 - cutStart) * (t * t * (3 - 2 * t));
+      updateCut();
+      if (t < 1) cutRaf = requestAnimationFrame(frameCut);
+      else stopCut();
+    };
+    if ($2("#animate-cut")) {
+      $2("#animate-cut").onclick = () => {
+        if (cutRaf) {
+          stopCut();
+          return;
+        }
+        if (s.separation >= 99) s.separation = 0;
+        cutStart = s.separation;
+        cutTime = 0;
+        $2("#animate-cut").textContent = "Pausar corte";
+        $2("#animate-cut").setAttribute("aria-pressed", "true");
+        cutRaf = requestAnimationFrame(frameCut);
+      };
+      $2("#join-cut").onclick = () => {
+        stopCut();
+        s.separation = 0;
+        updateCut();
+      };
+      $2("#study-frustum").onclick = () => {
+        const m = sectionMetrics(s);
+        s.top = m.top;
+        s.h = m.height;
+        s.frustum = true;
+        s.view = "solid";
+        render2();
+      };
+      $2("#section-camera").onchange = (e) => {
+        s.camera = e.target.value;
+        Object.assign(s, CAMERA_VIEWS[s.camera]);
+        $2("#camera-view").value = s.camera;
+        draw();
+      };
+    }
+    const visibilityCut = () => {
+      if (document.hidden) stopCut();
+    };
+    document.addEventListener("visibilitychange", visibilityCut);
     const el = $2("#solid");
     const wheelZoom = (e) => {
       e.preventDefault();
@@ -1509,13 +1846,18 @@
       draw();
     };
     function draw() {
-      const m = truncated ? frustumMetrics(s.type, s.a, s.top, s.h) : solidMetrics(s.type, s.a, s.h, s.b), cap = capMetrics(s.a, s.capHeight), wedge = wedgeMetrics(s.a, s.wedge);
+      const cut = s.view === "section" ? sectionMetrics(s) : null;
+      const m = cut ? cut.trunk : truncated ? frustumMetrics(s.type, s.a, s.top, s.h) : solidMetrics(s.type, s.a, s.h, s.b), cap = capMetrics(s.a, s.capHeight), wedge = wedgeMetrics(s.a, s.wedge);
       $2("#solid-name").textContent = (truncated ? "Tronco de " + SOLID_NAMES[s.type].toLowerCase() : SOLID_NAMES[s.type]) + (s.type === "esfera" && normal && s.part !== "whole" ? " \xB7 " + (s.part === "cap" ? "calota" : "cunha") : "");
       $2("#view-label").textContent = s.view === "net" ? `Abertura ${fmt2(s.opening, 0)}% \xB7 faces em escala` : s.view === "revolution" ? `Rota\xE7\xE3o de ${fmt2(s.revolution, 0)}\xB0 em torno do eixo ${s.axis}` : s.view === "exploded" ? "Partes afastadas para observa\xE7\xE3o" : "Proje\xE7\xE3o ortogr\xE1fica";
       const viewName = CAMERA_VIEWS[s.camera]?.label || "Rota\xE7\xE3o livre";
       $2("#view-label").textContent = viewName + " \xB7 " + $2("#view-label").textContent;
-      let detail = geometryFormula(s);
-      if (s.view === "revolution") {
+      let detail = geometryFormula(cut ? { ...s, frustum: true } : s);
+      if (cut) {
+        $2("#solid-metrics").innerHTML = metric2("Volume original", fmt2(cut.original.volume) + " u.v.") + metric2("Volume do tronco", fmt2(cut.trunk.volume) + " u.v.") + metric2("Volume retirado", fmt2(cut.removed.volume) + " u.v.");
+        detail += `<p>Altura do tronco: ${fmt2(cut.height)}. ${s.type === "cone" ? "Raio" : "Lado"} da base menor: ${fmt2(cut.top)}. Volume original = volume do tronco + volume retirado. As f\xF3rmulas acima descrevem o tronco.</p>`;
+        $2("#view-label").textContent = viewName + " \xB7 Corte a " + fmt2(s.cut) + "% da altura original";
+      } else if (s.view === "revolution") {
         $2("#solid-metrics").innerHTML = metric2("\xC1rea do s\xF3lido completo", fmt2(m.area) + " u.a.") + metric2(
           "Volume varrido",
           fmt2(m.volume * s.revolution / 360) + " u.v."
@@ -1564,17 +1906,55 @@
     }
     draw();
     common2();
-    return () => el.removeEventListener("wheel", wheelZoom);
+    return () => {
+      el.removeEventListener("wheel", wheelZoom);
+      stopCut();
+      removeExpanded();
+      document.removeEventListener("visibilitychange", visibilityCut);
+    };
   }
   function renderScene(s, svg, fmt2) {
     let { faces, poly } = solidScene(s), { rx, ry } = cameraAngles(s), frame = faces.flatMap((f) => f.points), annotations = [];
     const curved = ["cilindro", "cone", "esfera"].includes(s.type), H = s.type === "cubo" ? s.a : s.h, truncated = isFrustum(s);
     if (s.view === "net") {
-      let open = truncated ? frustumNet(s.type, s.a, s.top, s.h, 1) : s.type === "piramide" ? pyramidNet(s.a, s.h, 1) : s.type === "cilindro" ? cylinderNet(s.a, s.h, 1) : s.type === "cone" ? coneNet(s.a, s.h, 1) : cuboidNet(s.a, H, s.type === "cubo" ? s.a : s.b, 1);
+      let open = solidScene({ ...s, opening: 100 }).faces;
       frame = frame.concat(open.flatMap((f) => f.points));
     }
     const line = (p, q, label, color = "#8a4b24", dash = false, dx = 10, dy = -10) => annotations.push({ kind: "line", p, q, label, color, dash, dx, dy });
     const tri = (points, color) => annotations.push({ kind: "triangle", points, color });
+    if (s.view === "net" && s.measure)
+      annotations.push(...netMeasurements(s, faces, fmt2));
+    if (s.view === "section") {
+      const cut = sectionMetrics(s), y = -s.h / 2 + cut.height, w = s.a * (s.type === "cone" ? 1.2 : 0.7);
+      annotations.push({
+        kind: "triangle",
+        points: [
+          [-w, y, -w],
+          [w, y, -w],
+          [w, y, w],
+          [-w, y, w]
+        ],
+        color: "#a55c18"
+      });
+      frame.push([-w, -s.h / 2, -w], [w, s.h / 2 + (s.a + s.h) * 0.25, w]);
+      if (s.measure) {
+        line(
+          [0, -s.h / 2, 0],
+          [0, y, 0],
+          `h = ${fmt2(cut.height)}`,
+          "#7452a1",
+          true,
+          -55,
+          0
+        );
+        line(
+          [0, y, 0],
+          [cut.top / (s.type === "cone" ? 1 : 2), y, 0],
+          `${s.type === "cone" ? "r" : "b/2"} = ${fmt2(cut.top / (s.type === "cone" ? 1 : 2))}`,
+          "#285d85"
+        );
+      }
+    }
     if (s.view === "revolution") {
       const profile = revolutionProfile(s.type, s.a, s.h, truncated ? s.top : 0), points = profile.map(
         (p) => revolvePoint(p, s.revolution * Math.PI / 180, s.axis)
@@ -1744,8 +2124,10 @@
       )
     })).sort((a, b) => a.z - b.z), html = "";
     for (const f of ordered) {
-      let fill = f.smooth ? `hsl(94 25% ${Math.max(48, Math.min(82, 68 + f.z * 2))}%)` : f.color, stroke = s.faces ? f.smooth ? fill : poly && !s.edges ? "none" : "#55744f" : "#6a8364";
-      html += `<polygon points="${pts(f.points)}" fill="${s.faces ? fill : "none"}" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
+      const shade = Math.max(48, Math.min(82, 68 + f.z * 2));
+      const fill = f.cutSurface ? "#f0c681" : f.removed ? "#cfdfcc" : s.faces ? f.smooth ? `hsl(94 25% ${shade}%)` : f.color : `hsl(110 14% ${shade}%)`;
+      const stroke = f.cutSurface ? "#8a4b24" : f.removed ? "#54704e" : poly && s.edges ? "#385431" : f.smooth ? fill : "none";
+      html += `<polygon points="${pts(f.points)}" fill="${fill}" fill-opacity="${f.removed ? 0.6 : 1}" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
       if (poly && s.vertices)
         for (const p of f.points) {
           const [x, y] = proj(p);
@@ -1757,7 +2139,10 @@
         html += `<polygon points="${pts(a.points)}" fill="${a.color}" fill-opacity="${a.kind === "profile" ? 0.35 : 0.22}" stroke="${a.color}" stroke-width="2.3"/>`;
       else if (a.kind === "right")
         html += `<polyline points="${pts(a.points)}" fill="none" stroke="${a.color}" stroke-width="2"/>`;
-      else {
+      else if (a.kind === "pathmeasure") {
+        const [x, y] = proj(a.points[Math.floor(a.points.length / 2)]);
+        html += `<polyline points="${pts(a.points)}" fill="none" stroke="${a.color}" stroke-width="2"/><text x="${x + a.dx}" y="${y + a.dy}" text-anchor="middle" font-family="sans-serif" font-size="17" fill="${a.color}" stroke="#fff" stroke-width="4" paint-order="stroke">${a.label}</text>`;
+      } else {
         const [x, y] = proj(a.p), [u, v2] = proj(a.q);
         if (Math.hypot(u - x, v2 - y) < 3) continue;
         html += `<path d="M${x} ${y}L${u} ${v2}" fill="none" stroke="${a.color}" stroke-width="2.2" ${a.dash ? 'stroke-dasharray="6 5"' : ""}/><text x="${(x + u) / 2 + a.dx}" y="${(y + v2) / 2 + a.dy}" font-family="sans-serif" font-size="17" fill="${a.color}" stroke="#fcfdf9" stroke-width="4" paint-order="stroke">${a.label}</text>`;
@@ -2506,7 +2891,7 @@
         (q, i) => `<button class="plot-curve-chip" data-color="${i}" aria-label="Escolher cor de ${names[i]}" aria-expanded="false"><i style="background:${q.color}"></i><span id="chip-label-${i}">${names[i]}(x)</span></button>`
       ).join(
         ""
-      )}</div><div class="plot-zoom"><button id="graph-minus" aria-label="Reduzir zoom do gr\xE1fico">\u2212</button><button id="graph-reset" aria-label="Restaurar janela do gr\xE1fico">\u21BA</button><button id="graph-plus" aria-label="Ampliar zoom do gr\xE1fico">+</button></div><div id="color-palette" class="plot-palette" hidden role="group" aria-label="Escolha uma cor">${PALETTE.map(([color, label]) => `<button data-palette-color="${color}" style="--swatch:${color}" aria-label="${label}" title="${label}"><i></i></button>`).join("")}<button id="close-palette" aria-label="Fechar cores">\xD7</button></div></div>
+      )}</div><div class="plot-zoom">${expandButton()}<button id="graph-minus" aria-label="Reduzir zoom do gr\xE1fico">\u2212</button><button id="graph-reset" aria-label="Restaurar janela do gr\xE1fico">\u21BA</button><button id="graph-plus" aria-label="Ampliar zoom do gr\xE1fico">+</button></div><div id="color-palette" class="plot-palette" hidden role="group" aria-label="Escolha uma cor">${PALETTE.map(([color, label]) => `<button data-palette-color="${color}" style="--swatch:${color}" aria-label="${label}" title="${label}"><i></i></button>`).join("")}<button id="close-palette" aria-label="Fechar cores">\xD7</button></div></div>
  <div class="graph-summary" id="graph-summary"></div><div class="stage graph-stage ${free ? "exam-stage" : ""}"><svg id="function-graph" role="img" tabindex="0" aria-label="Gr\xE1fico de fun\xE7\xF5es"></svg><span class="graph-gesture">Arraste para mover \xB7 Role ou fa\xE7a pin\xE7a para dar zoom \xB7 \xCDm\xE3 nas interse\xE7\xF5es</span></div><div class="export-toolbar"><button id="export-svg">\u2193 SVG vetorial</button><button id="export-png">\u2193 PNG</button></div>`,
       nav
     );
@@ -3087,6 +3472,10 @@
           toast2(e.message);
         }
       };
+    const removeExpanded = bindExpandedView(
+      $2(".stage-column"),
+      $2("#expand-stage")
+    );
     refreshPoints();
     $2("#find-special").onclick = () => {
       const found = findSpecialPoints(
@@ -3126,6 +3515,7 @@
       stopAll();
       removeZoom();
       removePan();
+      removeExpanded();
       document.removeEventListener("visibilitychange", visibility);
     };
   }
@@ -3430,6 +3820,7 @@
       common,
       render,
       downloadSVG,
+      toast,
       state
     });
   }
@@ -3949,6 +4340,7 @@
     window.scrollTo(0, 0);
     $("#main").focus({ preventScroll: true });
   });
+  initContrast();
   restore();
   render();
 })();

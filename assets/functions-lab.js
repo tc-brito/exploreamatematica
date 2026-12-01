@@ -1,3 +1,4 @@
+import { expandButton, bindExpandedView } from "./view-tools.js";
 import { findSpecialPoints } from "./graph-analysis.js";
 import {
   FAMILIES,
@@ -87,7 +88,7 @@ export function mountFunctions(ctx) {
       )
       .join(
         "",
-      )}</div><div class="plot-zoom"><button id="graph-minus" aria-label="Reduzir zoom do gráfico">−</button><button id="graph-reset" aria-label="Restaurar janela do gráfico">↺</button><button id="graph-plus" aria-label="Ampliar zoom do gráfico">+</button></div><div id="color-palette" class="plot-palette" hidden role="group" aria-label="Escolha uma cor">${PALETTE.map(([color, label]) => `<button data-palette-color="${color}" style="--swatch:${color}" aria-label="${label}" title="${label}"><i></i></button>`).join("")}<button id="close-palette" aria-label="Fechar cores">×</button></div></div>
+      )}</div><div class="plot-zoom">${expandButton()}<button id="graph-minus" aria-label="Reduzir zoom do gráfico">−</button><button id="graph-reset" aria-label="Restaurar janela do gráfico">↺</button><button id="graph-plus" aria-label="Ampliar zoom do gráfico">+</button></div><div id="color-palette" class="plot-palette" hidden role="group" aria-label="Escolha uma cor">${PALETTE.map(([color, label]) => `<button data-palette-color="${color}" style="--swatch:${color}" aria-label="${label}" title="${label}"><i></i></button>`).join("")}<button id="close-palette" aria-label="Fechar cores">×</button></div></div>
  <div class="graph-summary" id="graph-summary"></div><div class="stage graph-stage ${free ? "exam-stage" : ""}"><svg id="function-graph" role="img" tabindex="0" aria-label="Gráfico de funções"></svg><span class="graph-gesture">Arraste para mover · Role ou faça pinça para dar zoom · Ímã nas interseções</span></div><div class="export-toolbar"><button id="export-svg">↓ SVG vetorial</button><button id="export-png">↓ PNG</button></div>`,
     nav,
   );
@@ -721,6 +722,10 @@ export function mountFunctions(ctx) {
         toast(e.message);
       }
     };
+  const removeExpanded = bindExpandedView(
+    $(".stage-column"),
+    $("#expand-stage"),
+  );
   refreshPoints();
   $("#find-special").onclick = () => {
     const found = findSpecialPoints(
@@ -770,6 +775,7 @@ export function mountFunctions(ctx) {
     stopAll();
     removeZoom();
     removePan();
+    removeExpanded();
     document.removeEventListener("visibilitychange", visibility);
   };
 }

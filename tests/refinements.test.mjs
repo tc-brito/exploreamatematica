@@ -241,3 +241,72 @@ test("Gestos de dois ponteiros retomam arraste sem salto e cancelam corretamente
     else delete globalThis.DOMPoint;
   }
 });
+
+test("Cortes paralelos conservam volumes e a semelhança da parte retirada", async () => {
+  const { sectionMetrics, sectionScene, defaultGeometry } = await import(
+    "../assets/geometry-model.js"
+  );
+  for (const type of ["cone", "piramide"])
+    for (const cut of [5, 50, 60, 95]) {
+      const s = {
+          ...defaultGeometry(),
+          type,
+          cut,
+          view: "section",
+          a: 4,
+          h: 6,
+          separation: 0,
+        },
+        m = sectionMetrics(s);
+      near(m.trunk.volume + m.removed.volume, m.original.volume);
+      near(m.removed.volume / m.original.volume, (1 - cut / 100) ** 3);
+      near(m.top / s.a, m.upperHeight / s.h);
+      const before = sectionScene(s),
+        after = sectionScene({ ...s, separation: 100 });
+      near(area(before), area(after));
+      assert.deepEqual(
+        before.filter((f) => !f.removed),
+        after.filter((f) => !f.removed),
+      );
+      assert.ok(
+        after
+          .flatMap((f) => f.points)
+          .flat()
+          .every(Number.isFinite),
+      );
+    }
+});
+test("Planificações abertas ficam horizontais e suas cotas acompanham as faces", async () => {
+  const { defaultGeometry, netMeasurements } = await import(
+    "../assets/geometry-model.js"
+  );
+  for (const type of ["cubo", "prisma", "piramide", "cilindro", "cone"])
+    for (const opening of [0, 50, 100]) {
+      const s = { ...defaultGeometry(), type, view: "net", opening },
+        faces = solidScene(s).faces,
+        annotations = netMeasurements(s, faces, String);
+      assert.ok(annotations.length >= 2);
+      for (const a of annotations)
+        assert.ok((a.points || [a.p, a.q]).flat().every(Number.isFinite));
+      if (opening === 100)
+        for (const p of faces.flatMap((f) => f.points)) near(p[1], 0, 1e-8);
+    }
+});
+test("Geometria abre em perspectiva com os destaques desabilitados", async () => {
+  const { defaultGeometry } = await import("../assets/geometry-model.js");
+  const s = defaultGeometry();
+  assert.equal(s.camera, "perspective");
+  assert.equal(s.view, "solid");
+  for (const k of [
+    "faces",
+    "edges",
+    "vertices",
+    "measure",
+    "guide",
+    "diagonal",
+    "triangleApothem",
+    "triangleEdge",
+  ])
+    assert.equal(s[k], false);
+  assert.ok(solidScene(s).faces.length > 0);
+});

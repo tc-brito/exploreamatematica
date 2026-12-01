@@ -72,7 +72,7 @@ npm test
 
 A geração usa esbuild 0.28.2 pelo npm e pode precisar de internet na primeira execução. O site pronto não depende de serviços externos.
 
-Os 45 grupos de testes verificam cálculos, distribuições, planificações, conservação de áreas, calota e cunha, sólidos de revolução, domínios, períodos, expressões livres e SVG. Os fluxos principais também foram conferidos no navegador, incluindo comparações digitadas, cinco campos, cores, zoom por scroll, coordenadas, tipografia e exportação PNG.
+Os 48 grupos de testes verificam cálculos, distribuições, planificações, conservação de áreas, calota e cunha, sólidos de revolução, domínios, períodos, expressões livres e SVG. Os fluxos principais também foram conferidos no navegador, incluindo comparações digitadas, cinco campos, cores, zoom por scroll, coordenadas, tipografia e exportação PNG.
 
 ## Estrutura
 
@@ -109,3 +109,12 @@ Os 45 grupos de testes verificam cálculos, distribuições, planificações, co
 - Dimensões principais dos sólidos chegam a 20. Cone e pirâmide oferecem troncos com base menor ajustável, planificação dinâmica e métricas próprias; o cone também admite revolução de um trapézio.
 - Fórmulas de área e volume são linhas MathML separadas. A diagonal da base quadrada mantém a forma exata a√2.
 - Testes automatizados cobrem gestos de dois ponteiros. A inspeção visual cobre navegador e largura de celular; não substitui um teste de toque em aparelho físico.
+
+## Acessibilidade, cortes e imagens
+
+- O botão de alto contraste no cabeçalho usa preto, branco e amarelo; a preferência fica apenas no navegador.
+- A geometria começa em perspectiva, com destaques e medidas desligados. O sólido permanece visível.
+- Cone e pirâmide incluem corte paralelo à base, animação da separação e conversão do resultado em tronco. Os volumes das duas partes somam o original.
+- Planificações oferecem medidas e, quando abertas, ficam no plano horizontal para a vista superior.
+- A geometria exporta PNG transparente de 2400 × 1500 pixels.
+- Geometria e funções permitem expandir apenas a visualização. Use Esc ou o botão de recolher para voltar. Há alternativa dentro da janela nos navegadores sem suporte à tela cheia.

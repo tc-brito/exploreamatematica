@@ -49,8 +49,7 @@ export function cameraAngles(s) {
   let { rx, ry } = s;
   if (s.view === "net" && s.camera === "perspective") {
     const t = s.opening / 100;
-    rx =
-      s.type === "cilindro" ? rx * (1 - t) : rx * (1 - t) + (Math.PI / 2) * t;
+    rx = rx * (1 - t) + (Math.PI / 2) * t;
     ry *= 1 - t;
   }
   return { rx, ry };
@@ -63,10 +62,10 @@ export function defaultGeometry() {
     b: 3,
     frustum: false,
     top: 2,
-    faces: true,
-    edges: true,
+    faces: false,
+    edges: false,
     vertices: false,
-    measure: true,
+    measure: false,
     guide: false,
     diagonal: false,
     triangleApothem: false,
@@ -74,6 +73,8 @@ export function defaultGeometry() {
     view: "solid",
     camera: "perspective",
     opening: 0,
+    cut: 60,
+    separation: 0,
     revolution: 0,
     axis: "y",
     part: "whole",
@@ -367,7 +368,8 @@ export function solidScene(s) {
     h = s.type === "cubo" ? a : s.h,
     b = s.type === "cubo" ? a : s.b;
   const truncated = isFrustum(s);
-  if (s.view === "net") {
+  if (s.view === "section") faces = sectionScene(s);
+  else if (s.view === "net") {
     const t = s.opening / 100;
     faces = truncated
       ? frustumNet(s.type, a, s.top, h, t)
@@ -401,6 +403,21 @@ export function solidScene(s) {
         { smooth: !m.poly && f.length <= 4 },
       ),
     );
+  }
+  if (
+    s.view === "net" &&
+    (s.type === "cilindro" ||
+      (truncated && s.type === "cone" && Math.abs(s.a - s.top) < 1e-6))
+  ) {
+    const q = ((Math.PI / 2) * s.opening) / 100;
+    faces = faces.map((f) => ({
+      ...f,
+      points: f.points.map(([x, y, z]) => [
+        x,
+        y * Math.cos(q) - z * Math.sin(q),
+        y * Math.sin(q) + z * Math.cos(q),
+      ]),
+    }));
   }
   if (s.view === "exploded") {
     faces = faces.map((f, i) => {
@@ -437,7 +454,7 @@ export function sanitizeGeometry(raw) {
     (raw.rx !== undefined || raw.ry !== undefined)
   )
     s.camera = "custom";
-  if (!["solid", "net", "exploded", "revolution"].includes(s.view))
+  if (!["solid", "net", "exploded", "revolution", "section"].includes(s.view))
     s.view = "solid";
   if (
     s.view === "revolution" &&
@@ -449,9 +466,13 @@ export function sanitizeGeometry(raw) {
   if (!["whole", "cap", "wedge"].includes(s.part)) s.part = "whole";
   if (!["x", "y"].includes(s.axis)) s.axis = "y";
   clamp("a", 0.5, 20);
-  clamp("h", 0.5, 20);
+  clamp("h", isFrustum(s) ? 0.01 : 0.5, 20);
   clamp("b", 0.5, 20);
-  clamp("top", 0.1, s.a);
+  clamp("top", 0.01, s.a);
+  if (s.view === "section" && !["cone", "piramide"].includes(s.type))
+    s.view = "solid";
+  clamp("cut", 5, 95);
+  clamp("separation", 0, 100);
   clamp("opening", 0, 100);
   clamp("revolution", 0, 360);
   clamp("capHeight", 0.05, 2 * s.a);
@@ -589,4 +610,121 @@ export function frustumNet(type, a, b, h, t, N = 96) {
     ),
   );
   return out;
+}
+
+export function sectionMetrics(s) {
+  const height = (s.h * s.cut) / 100,
+    top = s.a * (1 - s.cut / 100),
+    upperHeight = s.h - height;
+  const original = solidMetrics(s.type, s.a, s.h, s.b),
+    trunk = frustumMetrics(s.type, s.a, top, height),
+    removed = solidMetrics(s.type, top, upperHeight, s.b);
+  return { height, top, upperHeight, original, trunk, removed };
+}
+export function sectionScene(s) {
+  const m = sectionMetrics(s),
+    cutY = -s.h / 2 + m.height,
+    gap = ((s.a + s.h) * 0.25 * s.separation) / 100;
+  const lower = frustumMesh(s.type, s.a, m.top, m.height).map((f, i) => ({
+    ...f,
+    cutSurface: i === 1,
+    points: f.points.map((p) => add(p, [0, -s.h / 2 + m.height / 2, 0])),
+  }));
+  const upper = mesh(s.type, m.top, m.upperHeight, s.b);
+  return lower.concat(
+    upper.faces.map((indices, i) =>
+      face(
+        indices.map((k) =>
+          add(upper.vertices[k], [0, cutY + m.upperHeight / 2 + gap, 0]),
+        ),
+        i,
+        { removed: true, smooth: !upper.poly && indices.length <= 4 },
+      ),
+    ),
+  );
+}
+export function netMeasurements(s, faces, fmt) {
+  const result = [],
+    line = (p, q, label, dx = 10, dy = -12) =>
+      result.push({
+        kind: "line",
+        p,
+        q,
+        label,
+        color: "#203831",
+        dash: false,
+        dx,
+        dy,
+      });
+  const midpoint = (p, q) => mix(p, q, 0.5),
+    center = (f) =>
+      f.points.reduce(
+        (sum, p) => add(sum, scale(p, 1 / f.points.length)),
+        [0, 0, 0],
+      );
+  const curved = ["cone", "cilindro"].includes(s.type),
+    truncated = isFrustum(s);
+  if (!curved) {
+    const base = faces[0].points;
+    line(base[0], base[1], `a = ${fmt(s.a)}`, 0, 22);
+    if (s.type === "prisma") line(base[1], base[2], `b = ${fmt(s.b)}`, 14, 0);
+    const side = faces[1].points;
+    if (s.type === "piramide") {
+      const top = truncated ? midpoint(side[2], side[3]) : side[2];
+      line(
+        midpoint(side[0], side[1]),
+        top,
+        `ℓ = ${fmt(Math.hypot(s.h, (s.a - (truncated ? s.top : 0)) / 2))}`,
+        12,
+        0,
+      );
+      if (truncated) line(side[2], side[3], `b = ${fmt(s.top)}`, 0, -14);
+    } else
+      line(
+        side[1],
+        side[2],
+        `${s.type === "cubo" ? "a" : "h"} = ${fmt(s.type === "cubo" ? s.a : s.h)}`,
+        14,
+        0,
+      );
+  } else {
+    const panels = faces.filter((f) => f.smooth),
+      disks = faces.filter((f) => !f.smooth),
+      first = panels[0].points;
+    if (s.type === "cone" && !truncated) {
+      const mid = panels[Math.floor(panels.length / 2)].points;
+      line(mid[0], mid[1], `g = ${fmt(Math.hypot(s.a, s.h))}`, 14, 0);
+    } else
+      line(
+        first[0],
+        first[3],
+        `${s.type === "cilindro" ? "h" : "g"} = ${fmt(s.type === "cilindro" ? s.h : Math.hypot(s.a - s.top, s.h))}`,
+        0,
+        -14,
+      );
+    for (let i = 0; i < disks.length; i++) {
+      const d = disks[i],
+        r = truncated && i === 1 ? s.top : s.a;
+      line(
+        center(d),
+        d.points[Math.floor(d.points.length / 4)],
+        `${truncated ? (i === 0 ? "R" : "r") : "r"} = ${fmt(r)}`,
+        0,
+        -12,
+      );
+    }
+    const points = panels.map(
+      (f) => f.points[s.type === "cone" && !truncated ? 1 : 0],
+    );
+    points.push(panels.at(-1).points[s.type === "cone" && !truncated ? 2 : 1]);
+    result.push({
+      kind: "pathmeasure",
+      points,
+      label: `${truncated ? "2πR" : "2πr"} = ${fmt(2 * s.a)}π`,
+      color: "#203831",
+      dx: 0,
+      dy: 24,
+    });
+  }
+  return result;
 }
