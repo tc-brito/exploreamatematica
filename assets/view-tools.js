@@ -82,8 +82,8 @@ export function initContrast() {
     document.documentElement.classList.toggle("high-contrast", enabled);
     button.setAttribute("aria-pressed", String(enabled));
     button.title = enabled
-      ? "Desativar alto contraste"
-      : "Ativar alto contraste";
+      ? "Desativar tema escuro Bloomberg"
+      : "Ativar tema escuro Bloomberg";
     button.setAttribute("aria-label", button.title);
     try {
       localStorage.setItem("explore-high-contrast", String(enabled));

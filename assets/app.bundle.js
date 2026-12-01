@@ -1,18 +1,18 @@
 (() => {
-  // assets/view-tools.js
+  // outputs/exploracao-matematica/assets/view-tools.js
   var expandIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>`;
   var collapseIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></svg>`;
   var expandButton = () => `<button id="expand-stage" title="Expandir visualiza\xE7\xE3o" aria-label="Expandir visualiza\xE7\xE3o" aria-pressed="false">${expandIcon}</button>`;
-  function bindExpandedView(target, button) {
+  function bindExpandedView(target, button2) {
     let active = false, previous = null;
     const finish = () => {
       active = false;
       target.classList.remove("expanded-visual");
       document.body.classList.remove("visual-expanded");
-      button.innerHTML = expandIcon;
-      button.title = "Expandir visualiza\xE7\xE3o";
-      button.setAttribute("aria-label", button.title);
-      button.setAttribute("aria-pressed", "false");
+      button2.innerHTML = expandIcon;
+      button2.title = "Expandir visualiza\xE7\xE3o";
+      button2.setAttribute("aria-label", button2.title);
+      button2.setAttribute("aria-pressed", "false");
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
     const close = async () => {
@@ -21,7 +21,7 @@
         });
       finish();
     };
-    button.onclick = async () => {
+    button2.onclick = async () => {
       if (active) {
         await close();
         return;
@@ -30,11 +30,11 @@
       active = true;
       target.classList.add("expanded-visual");
       document.body.classList.add("visual-expanded");
-      button.innerHTML = collapseIcon;
-      button.title = "Recolher visualiza\xE7\xE3o (Esc)";
-      button.setAttribute("aria-label", button.title);
-      button.setAttribute("aria-pressed", "true");
-      button.focus({ preventScroll: true });
+      button2.innerHTML = collapseIcon;
+      button2.title = "Recolher visualiza\xE7\xE3o (Esc)";
+      button2.setAttribute("aria-label", button2.title);
+      button2.setAttribute("aria-pressed", "true");
+      button2.focus({ preventScroll: true });
       try {
         if (target.requestFullscreen && window.matchMedia("(min-width: 700px)").matches)
           await target.requestFullscreen();
@@ -74,12 +74,12 @@
     };
   }
   function initContrast() {
-    const button = document.querySelector("#contrast-toggle");
+    const button2 = document.querySelector("#contrast-toggle");
     const set = (enabled) => {
       document.documentElement.classList.toggle("high-contrast", enabled);
-      button.setAttribute("aria-pressed", String(enabled));
-      button.title = enabled ? "Desativar alto contraste" : "Ativar alto contraste";
-      button.setAttribute("aria-label", button.title);
+      button2.setAttribute("aria-pressed", String(enabled));
+      button2.title = enabled ? "Desativar tema escuro Bloomberg" : "Ativar tema escuro Bloomberg";
+      button2.setAttribute("aria-label", button2.title);
       try {
         localStorage.setItem("explore-high-contrast", String(enabled));
       } catch {
@@ -91,7 +91,7 @@
     } catch {
     }
     set(saved);
-    button.onclick = () => set(!document.documentElement.classList.contains("high-contrast"));
+    button2.onclick = () => set(!document.documentElement.classList.contains("high-contrast"));
   }
   async function downloadSolidPNG(svg, filename) {
     const copy = svg.cloneNode(true);
@@ -129,7 +129,7 @@
     }
   }
 
-  // assets/math.js
+  // outputs/exploracao-matematica/assets/math.js
   var choose = (n2, k) => {
     if (k < 0 || k > n2) return 0;
     let r = 1;
@@ -327,7 +327,7 @@
     return { vertices, faces, poly: false };
   }
 
-  // assets/geometry-model.js
+  // outputs/exploracao-matematica/assets/geometry-model.js
   var SOLID_NAMES = {
     cubo: "Cubo",
     prisma: "Prisma retangular",
@@ -348,6 +348,22 @@
   var mix = (a, b, t) => a.map((v2, i) => v2 + (b[i] - v2) * t);
   var norm = (v2) => Math.hypot(...v2);
   var scale = (v2, k) => v2.map((x) => x * k);
+  var cross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+  ];
+  function area3D(points) {
+    let result = 0;
+    for (let i = 1; i < points.length - 1; i++)
+      result += norm(
+        cross(
+          add(points[i], scale(points[0], -1)),
+          add(points[i + 1], scale(points[0], -1))
+        )
+      ) / 2;
+    return result;
+  }
   var CAMERA_VIEWS = {
     perspective: { label: "Perspectiva 3D", rx: 0.38, ry: 0.56 },
     front: { label: "Frontal", rx: 0, ry: 0 },
@@ -719,6 +735,7 @@
     clamp("zoom", 0.4, 2);
     clamp("rx", -Math.PI, Math.PI);
     clamp("ry", -100, 100);
+    if (raw.studio && typeof raw.studio === "object" && JSON.stringify(raw.studio).length < 1e5) s.studio = raw.studio;
     return s;
   }
   var isFrustum = (s) => s.frustum && ["cone", "piramide"].includes(s.type);
@@ -831,9 +848,9 @@
     return out;
   }
   function sectionMetrics(s) {
-    const height = s.h * s.cut / 100, top = s.a * (1 - s.cut / 100), upperHeight = s.h - height;
-    const original = solidMetrics(s.type, s.a, s.h, s.b), trunk = frustumMetrics(s.type, s.a, top, height), removed = solidMetrics(s.type, top, upperHeight, s.b);
-    return { height, top, upperHeight, original, trunk, removed };
+    const height2 = s.h * s.cut / 100, top = s.a * (1 - s.cut / 100), upperHeight = s.h - height2;
+    const original = solidMetrics(s.type, s.a, s.h, s.b), trunk = frustumMetrics(s.type, s.a, top, height2), removed = solidMetrics(s.type, top, upperHeight, s.b);
+    return { height: height2, top, upperHeight, original, trunk, removed };
   }
   function sectionScene(s) {
     const m = sectionMetrics(s), cutY = -s.h / 2 + m.height, gap = (s.a + s.h) * 0.25 * s.separation / 100;
@@ -933,7 +950,7 @@
     return result;
   }
 
-  // assets/function-math.js
+  // outputs/exploracao-matematica/assets/function-math.js
   var PALETTE = [
     ["#111111", "Preto"],
     ["#2563eb", "Azul"],
@@ -1114,10 +1131,10 @@
     return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow>${body}</mrow></math>`;
   }
   function trigSummaryMathML(c) {
-    const esc2 = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const esc3 = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     const numerator = c.trig === "tan" ? `<mi mathvariant="normal">\u03C0</mi>` : `<mrow><mn>2</mn><mi mathvariant="normal">\u03C0</mi></mrow>`, T = period(c);
     const body = T ? `<mspace width=".35em"/><mo>\xB7</mo><mspace width=".35em"/><mi mathvariant="normal">T</mi><mo>=</mo><mfrac>${numerator}<mrow><mo>|</mo><mi mathvariant="normal">c</mi><mo>|</mo></mrow></mfrac><mo>=</mo><mfrac>${numerator}<mrow><mo>|</mo><mn>${num(c.c)}</mn><mo>|</mo></mrow></mfrac><mo>\u2248</mo><mn>${num(T)}</mn><mspace width=".3em"/><mtext>rad</mtext>` : "<mtext> \xB7 Sem per\xEDodo fundamental positivo</mtext>";
-    return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mstyle mathvariant="normal"><mtext>f(x) = ${esc2(familyFormula(c))}</mtext>${body}${c.trig !== "tan" ? `<mtext> \xB7 Amplitude = |b| = ${num(Math.abs(c.b))}</mtext>` : ""}</mstyle></math>`;
+    return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mstyle mathvariant="normal"><mtext>f(x) = ${esc3(familyFormula(c))}</mtext>${body}${c.trig !== "tan" ? `<mtext> \xB7 Amplitude = |b| = ${num(Math.abs(c.b))}</mtext>` : ""}</mstyle></math>`;
   }
   function familyFormula(c, symbolic = false) {
     const trig = c.trig === "cos" ? "cos" : c.trig === "tan" ? "tan" : "sen";
@@ -1246,12 +1263,12 @@
         pos++;
         continue;
       }
-      const sub = text.slice(pos);
+      const sub2 = text.slice(pos);
       let m;
-      if (m = sub.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/)) {
+      if (m = sub2.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/)) {
         tokens.push({ type: "num", v: Number(m[0]) });
         pos += m[0].length;
-      } else if (m = sub.match(/^[a-z]+/)) {
+      } else if (m = sub2.match(/^[a-z]+/)) {
         const word = m[0];
         if (!["x", "pi", "e", ...parameterNames, ...Object.keys(funcs)].includes(
           word
@@ -1479,7 +1496,1086 @@
     return { min: Math.min(...values), max: Math.max(...values) };
   }
 
-  // assets/solid-formulas.js
+  // outputs/exploracao-matematica/assets/geometry-workbench-model.js
+  var sub = (a, b) => a.map((x, i) => x - b[i]);
+  var dot = (a, b) => a.reduce((n2, x, i) => n2 + x * b[i], 0);
+  var unit = (v2) => scale(v2, 1 / (norm(v2) || 1));
+  var SHAPES = { cubo: "Cubo", prisma: "Prisma retangular", regularPrism: "Prisma regular", piramide: "Pir\xE2mide quadrangular", regularPyramid: "Pir\xE2mide regular", cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" };
+  var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
+  var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
+  var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
+  var defaults = () => ({ mode: "explore", tool: "pair", shape: "cubo", a: 4, b: 3, h: 6, n: 5, frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondA: 4, secondH: 6, secondB: 3, link: "baseHeight", nested: "sphereCube", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: false, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: true, hideAnswers: false, measureA: true, measureH: true, measureB: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
+  var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
+  var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
+  function sanitizeStudio(raw = {}) {
+    const d = defaults(), s = { ...d };
+    for (const k of Object.keys(d)) if (typeof d[k] === "boolean" && typeof raw[k] === "boolean") s[k] = raw[k];
+    for (const [k, lo, hi] of [["a", 0.5, 20], ["h", 0.5, 20], ["b", 0.5, 20], ["top", 0.1, 20], ["n", 3, 6], ["rx", -Math.PI, Math.PI], ["ry", -100, 100], ["zoom", 0.4, 2.5], ["k", 0.25, 3], ["tilt", -90, 90], ["azimuth", -180, 180], ["offset", -1, 1], ["secondA", 0.5, 20], ["secondH", 0.5, 20], ["secondB", 0.5, 20], ["nestedRatio", 0.1, 0.95], ["level", 0, 1], ["shear", -8, 8], ["lineWidth", 0.5, 5], ["widthCm", 3, 30], ["heightCm", 3, 25], ["vertexIndex", 0, 100], ["segmentIndex", 0, 40]]) s[k] = number(raw[k], d[k], lo, hi);
+    s.n = Math.round(s.n);
+    s.top = Math.min(s.a, s.top);
+    s.shape = choice(raw.shape, Object.keys(SHAPES), "cubo");
+    s.second = choice(raw.second, Object.keys(SHAPES), "cilindro");
+    s.mode = choice(raw.mode, ["explore", "build", "figure"], "explore");
+    s.tool = choice(raw.tool, ["pair", "compare", "decompose", "slice", "scale", "nested", "cavalieri", "legacy"], "pair");
+    s.highlight = choice(raw.highlight, ["all", "base", "lateral", "volume"], "all");
+    s.link = choice(raw.link, ["none", "height", "radius", "base", "baseHeight", "volume"], "baseHeight");
+    s.nested = choice(raw.nested, ["sphereCube", "cylinderSphere", "coneCylinder"], "sphereCube");
+    s.cavalieri = choice(raw.cavalieri, ["shear", "cone"], "shear");
+    s.construction = choice(raw.construction, ["segment", "plane", "angle"], "segment");
+    s.sceneTitle = short(raw.sceneTitle, "Hip\xF3tese");
+    s.scenePhase = choice(raw.scenePhase, ["Hip\xF3tese", "Experimento", "Conclus\xE3o"], "Hip\xF3tese");
+    s.face = short(raw.face);
+    const validPoint = (p) => Array.isArray(p) && p.length === 3 && p.every((x) => Number.isFinite(x) && Math.abs(x) <= 100);
+    s.points = Array.isArray(raw.points) ? raw.points.slice(0, 24).filter((p) => p && validPoint(p.p)).map((p) => ({ p: p.p, name: short(p.name, "P") })) : [];
+    s.labels = {};
+    if (raw.labels && typeof raw.labels === "object") {
+      for (const [k, v2] of Object.entries(raw.labels).slice(0, 100)) if (/^\d+$/.test(k) && v2 && typeof v2 === "object") s.labels[k] = { name: short(v2.name), dx: number(v2.dx, 10, -180, 180), dy: number(v2.dy, -12, -180, 180) };
+    }
+    const ids = (v2) => Array.isArray(v2) && v2.every((i) => Number.isInteger(i) && i >= 0 && i < 100);
+    for (const [key, count] of [["segments", 2], ["planes", 3], ["angles", 3]]) s[key] = Array.isArray(raw[key]) ? raw[key].slice(0, 24).filter((v2) => v2 && ids(v2.ids) && v2.ids.length === count && new Set(v2.ids).size === count).map((v2) => ({ ids: v2.ids, name: short(v2.name, key === "segments" ? "d" : "\u03B1"), value: short(v2.value), dx: number(v2.dx, 10, -180, 180), dy: number(v2.dy, -12, -180, 180), ends: choice(v2.ends, ["dot", "arrow", "tick", "none"], "dot") })) : [];
+    if (raw.legacy && typeof raw.legacy === "object") {
+      const { studio, ...legacy } = raw.legacy;
+      s.legacy = sanitizeGeometry(legacy);
+    }
+    return s;
+  }
+  function regularBase(a, n2, y = 0) {
+    const radius = a / (2 * Math.sin(Math.PI / n2));
+    return Array.from({ length: n2 }, (_, i) => [radius * Math.cos(2 * Math.PI * i / n2 - Math.PI / 2 - Math.PI / n2), y, radius * Math.sin(2 * Math.PI * i / n2 - Math.PI / 2 - Math.PI / n2)]);
+  }
+  var face2 = (points, id, group = "lateral", smooth = false) => ({ points, id, group, smooth });
+  function model(s, net = false) {
+    const H = height(s), tr = s.frustum && isPyramid(s), regular = s.shape.startsWith("regular");
+    let faces = [];
+    if (regular) {
+      const n2 = s.n, base = regularBase(s.a, n2, -H / 2), pyramid = s.shape === "regularPyramid", upper = regularBase(pyramid ? tr ? s.top : 0 : s.a, n2, H / 2);
+      if (!net) {
+        faces = [face2(base, "base0", "base")];
+        if (!pyramid || tr) faces.push(face2(upper, "base1", "base"));
+        for (let i = 0; i < n2; i++) faces.push(face2(pyramid && !tr ? [base[i], base[(i + 1) % n2], [0, H / 2, 0]] : [base[i], base[(i + 1) % n2], upper[(i + 1) % n2], upper[i]], "side" + i));
+      } else if (pyramid) {
+        const flat = regularBase(s.a, n2), apothem = s.a / (2 * Math.tan(Math.PI / n2)), topA = tr ? s.top / (2 * Math.tan(Math.PI / n2)) : 0, g = Math.hypot(H, apothem - topA);
+        faces = [face2(flat, "base0", "base")];
+        for (let i = 0; i < n2; i++) {
+          const p = flat[i], q = flat[(i + 1) % n2], mid = scale(add(p, q), 0.5), out = unit(mid), dir = unit(sub(q, p)), tip = add(mid, scale(out, g));
+          const u = add(tip, scale(dir, -(tr ? s.top : 0) / 2)), v2 = add(tip, scale(dir, (tr ? s.top : 0) / 2));
+          faces.push(face2(tr ? [p, q, v2, u] : [p, q, tip], "side" + i));
+          if (tr && i === 0) {
+            const center = add(tip, scale(out, topA));
+            faces.push(face2(regularBase(s.top, n2).map((x) => add(x, center)), "base1", "base"));
+          }
+        }
+      } else {
+        const ap = s.a / (2 * Math.tan(Math.PI / n2));
+        for (let i = 0; i < n2; i++) {
+          const x2 = (i - n2 / 2) * s.a;
+          faces.push(face2([[x2, 0, 0], [x2 + s.a, 0, 0], [x2 + s.a, 0, H], [x2, 0, H]], "side" + i));
+        }
+        const x = (0.5 - n2 / 2) * s.a;
+        const base2 = regularBase(s.a, n2), mid = scale(add(base2[0], base2[1]), 0.5), ang = Math.atan2(base2[1][2] - base2[0][2], base2[1][0] - base2[0][0]);
+        const canonical = base2.map((p) => {
+          const q = sub(p, mid);
+          return [q[0] * Math.cos(ang) + q[2] * Math.sin(ang), 0, -q[0] * Math.sin(ang) + q[2] * Math.cos(ang)];
+        });
+        faces.push(face2(canonical.map((p) => [p[0] + x, 0, -Math.abs(p[2])]), "base0", "base"));
+        faces.push(face2(canonical.map((p) => [p[0] + x, 0, H + Math.abs(p[2])]), "base1", "base"));
+      }
+    } else if (["cubo", "prisma", "piramide"].includes(s.shape)) {
+      const fs = s.shape === "piramide" ? tr ? frustumNet("piramide", s.a, s.top, H, net ? 1 : 0) : pyramidNet(s.a, H, net ? 1 : 0) : cuboidNet(s.a, H, s.shape === "cubo" ? s.a : s.b, net ? 1 : 0);
+      faces = fs.map((f, i) => face2(f.points.map((p) => add(p, [0, net ? 0 : -H / 2, 0])), i === 0 ? "base0" : i === 5 ? "base1" : "side" + (i - 1), i === 0 || i === 5 ? "base" : "lateral"));
+    } else {
+      if (net && s.shape === "esfera") return { faces: [], vertices: [], edges: [] };
+      const fs = solidScene({ ...s, type: s.shape, view: net ? "net" : "solid", opening: 100, part: "whole" }).faces;
+      let baseIndex = 0;
+      faces = fs.map((f) => {
+        const flat = f.points.every((p) => Math.abs(p[1] - f.points[0][1]) < 1e-7);
+        const base = net ? !f.smooth : s.shape !== "esfera" && flat;
+        return face2(f.points, base ? "base" + baseIndex++ : "lateral", base ? "base" : "lateral", f.smooth);
+      });
+    }
+    const vertices = [], lookup = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Map();
+    const index = (p) => {
+      const k = p.map((x) => x.toFixed(7)).join(",");
+      if (!lookup.has(k)) {
+        lookup.set(k, vertices.length);
+        vertices.push(p);
+      }
+      return lookup.get(k);
+    };
+    faces.forEach((f) => {
+      f.indices = f.points.map(index);
+      f.indices.forEach((a, i) => {
+        const b = f.indices[(i + 1) % f.indices.length], key = [a, b].sort((x, y) => x - y).join(",");
+        if (!edges.has(key)) edges.set(key, { a, b, faces: [] });
+        edges.get(key).faces.push(f.id);
+      });
+    });
+    return { faces, vertices, edges: [...edges.values()] };
+  }
+  function measures(s) {
+    const H = height(s), tr = s.frustum && isPyramid(s), pyramid = isPyramid(s), regular = s.shape.startsWith("regular"), round = isRound(s);
+    const n2 = regular ? s.n : 4, apothem = regular ? s.a / (2 * Math.tan(Math.PI / n2)) : s.a / 2;
+    const base = s.shape === "esfera" ? 0 : round ? Math.PI * s.a * s.a : s.shape === "prisma" ? s.a * s.b : regular ? n2 * s.a * apothem / 2 : s.a * s.a;
+    const perimeter = round ? 2 * Math.PI * s.a : s.shape === "prisma" ? 2 * (s.a + s.b) : n2 * s.a;
+    const topBase = tr ? base * (s.top / s.a) ** 2 : pyramid ? 0 : base;
+    const g = pyramid ? Math.hypot(H, (round ? s.a : apothem) * (1 - (tr ? s.top / s.a : 0))) : H;
+    const lateral = s.shape === "esfera" ? 4 * Math.PI * s.a * s.a : pyramid ? perimeter * (1 + (tr ? s.top / s.a : 0)) * g / 2 : perimeter * H;
+    const volume = s.shape === "esfera" ? 4 * Math.PI * s.a ** 3 / 3 : pyramid ? H * (base + topBase + Math.sqrt(base * topBase)) / 3 : base * H;
+    return { base, topBase, perimeter, apothem, g, lateral, area: base + topBase + lateral, volume, height: H };
+  }
+  function comparison(s) {
+    const t = { ...s, shape: s.second, a: s.secondA, b: s.secondB, h: s.secondH, frustum: false, points: [], segments: [], planes: [], angles: [], labels: {} }, m = measures(s);
+    if (["height", "baseHeight"].includes(s.link)) {
+      t.h = m.height;
+      if (t.shape === "cubo") t.a = m.height;
+      if (t.shape === "esfera") t.a = m.height / 2;
+    }
+    if (s.link === "radius") t.a = s.a;
+    if (["base", "baseHeight"].includes(s.link) && t.shape !== "esfera") {
+      const factor = Math.sqrt(m.base / measures(t).base);
+      t.a *= factor;
+      if (t.shape === "prisma") t.b *= factor;
+    }
+    if (s.link === "volume") {
+      if (["esfera", "cubo"].includes(t.shape)) t.a *= Math.cbrt(m.volume / measures(t).volume);
+      else t.h *= m.volume / measures(t).volume;
+    }
+    if (s.link === "baseHeight" && t.shape === "cubo" && Math.abs(t.a - m.height) > 1e-7) {
+      t.shape = "prisma";
+      t.b = t.a;
+      t.h = m.height;
+    }
+    return t;
+  }
+  function planeNormal(tilt, azimuth) {
+    const t = tilt * Math.PI / 180, a = azimuth * Math.PI / 180;
+    return [Math.sin(t) * Math.cos(a), Math.cos(t), Math.sin(t) * Math.sin(a)];
+  }
+  function planeBasis(n2) {
+    const u = unit(cross(n2, Math.abs(n2[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+    return [u, unit(cross(n2, u))];
+  }
+  function planeThrough(points) {
+    const n2 = cross(sub(points[1], points[0]), sub(points[2], points[0]));
+    if (norm(n2) < 1e-8) throw Error("Escolha tr\xEAs pontos n\xE3o alinhados para definir um plano.");
+    const normal = unit(n2);
+    return { normal, d: dot(normal, points[0]) };
+  }
+  function section(faces, normal, d) {
+    const found = [], push = (p) => {
+      if (!found.some((q) => norm(sub(p, q)) < 1e-6)) found.push(p);
+    };
+    for (const f of faces) for (let i = 0; i < f.points.length; i++) {
+      const p = f.points[i], q = f.points[(i + 1) % f.points.length], a = dot(normal, p) - d, b = dot(normal, q) - d;
+      if (Math.abs(a) < 1e-7) push(p);
+      if (a * b < 0) push(add(p, scale(sub(q, p), a / (a - b))));
+    }
+    if (found.length < 3) return { points: found, area: 0, sides: [], flat: [] };
+    const c = scale(found.reduce((v3, p) => add(v3, p), [0, 0, 0]), 1 / found.length), [u, v2] = planeBasis(normal);
+    found.sort((a, b) => Math.atan2(dot(sub(a, c), v2), dot(sub(a, c), u)) - Math.atan2(dot(sub(b, c), v2), dot(sub(b, c), u)));
+    let points = found.filter((p, i) => norm(cross(sub(p, found[(i + found.length - 1) % found.length]), sub(found[(i + 1) % found.length], p))) > 1e-7);
+    if (points.length < 3) points = found;
+    return { points, area: area3D(points), sides: points.map((p, i) => norm(sub(points[(i + 1) % points.length], p))), flat: points.map((p) => [dot(sub(p, c), u), dot(sub(p, c), v2)]) };
+  }
+  function mobileSection(s) {
+    const faces = model(s).faces, normal = planeNormal(s.tilt, s.azimuth), extent = Math.max(...faces.flatMap((f) => f.points.map((p) => Math.abs(dot(normal, p))))), d = s.offset * extent;
+    return { ...section(faces, normal, d), normal, d, extent };
+  }
+  function exactNumber(x) {
+    if (Math.abs(x) < 1e-9) return "0";
+    if (Math.abs(x - Math.round(x)) < 1e-8) return String(Math.round(x));
+    for (let d = 2; d <= 1e3; d++) if (Math.abs(x * d - Math.round(x * d)) < 1e-8) return `${Math.round(x * d)}/${d}`;
+    return String(+x.toFixed(4)).replace(".", ",");
+  }
+  function radical(x) {
+    const square = x * x;
+    if (Math.abs(square - Math.round(square)) < 1e-7) {
+      let n2 = Math.round(square), k = 1;
+      for (let i = Math.floor(Math.sqrt(n2)); i >= 2; i--) if (n2 % (i * i) === 0) {
+        k = i;
+        n2 /= i * i;
+        break;
+      }
+      return n2 === 1 ? String(k) : `${k === 1 ? "" : k}\u221A${n2}`;
+    }
+    for (let d = 1; d <= 100; d++) if (Math.abs(square * d - Math.round(square * d)) < 1e-8) return `\u221A(${Math.round(square * d)}${d === 1 ? "" : "/" + d})`;
+    return "\u2248 " + new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(x);
+  }
+  function formatMeasure(value, s, pi2 = false) {
+    return s.exact ? pi2 ? `${exactNumber(value / Math.PI)}\u03C0` : radical(value) : new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(value);
+  }
+  function constructionPoints(s) {
+    const m = model(s);
+    const vertices = isRound(s) ? s.shape === "esfera" ? [[0, 0, 0], [s.a, 0, 0], [0, s.a, 0]] : [[0, -s.h / 2, 0], [s.a, -s.h / 2, 0], [0, s.h / 2, 0], ...s.shape === "cilindro" ? [[s.a, s.h / 2, 0]] : []] : m.vertices;
+    return [...vertices, ...s.points.map((p) => p.p)];
+  }
+  function angleAt(a, b, c) {
+    const u = sub(a, b), v2 = sub(c, b);
+    if (norm(u) * norm(v2) < 1e-9) throw Error("O \xE2ngulo precisa de tr\xEAs pontos distintos.");
+    return Math.acos(Math.max(-1, Math.min(1, dot(u, v2) / (norm(u) * norm(v2))))) * 180 / Math.PI;
+  }
+  function relation(a, b, c, d) {
+    const u = sub(b, a), v2 = sub(d, c), size = norm(u) * norm(v2);
+    if (size < 1e-9) return "";
+    if (norm(cross(u, v2)) / size < 1e-7) return "\u2225";
+    if (Math.abs(dot(u, v2)) / size < 1e-7 && Math.abs(dot(sub(c, a), cross(u, v2))) < 1e-7) return "\u22A5";
+    return "";
+  }
+  function readLesson(raw) {
+    if (!raw || raw.format !== "explore-geometria" || raw.version !== 1 || !Array.isArray(raw.scenes) || raw.scenes.length > 40) throw Error("Arquivo de aula inv\xE1lido. Use uma sequ\xEAncia exportada por este laborat\xF3rio (at\xE9 40 cenas).");
+    return raw.scenes.map((x) => {
+      if (!x || typeof x.title !== "string" || !x.state || typeof x.state !== "object") throw Error("Uma das cenas est\xE1 incompleta.");
+      return { title: short(x.title), phase: choice(x.phase, ["Hip\xF3tese", "Experimento", "Conclus\xE3o"], "Experimento"), state: sanitizeStudio(x.state) };
+    });
+  }
+  function metricText(s, key) {
+    const m = measures(s);
+    if (s.hideAnswers) return "\u2014";
+    if (!s.exact) return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(m[key]);
+    const A = exactNumber(s.a), H = exactNumber(height(s)), T = exactNumber(s.top), tr = s.frustum && isPyramid(s), pyramid = isPyramid(s), regular = s.shape.startsWith("regular");
+    const times = (a, b) => a === "1" ? b : b === "1" ? a : `${a}\xB7${b}`;
+    const baseAt = (a) => s.shape === "esfera" ? "0" : isRound(s) ? `${exactNumber(a * a)}\u03C0` : s.shape === "prisma" ? exactNumber(a * s.b) : regular ? s.n === 3 ? `${exactNumber(a * a / 4)}\u221A3` : s.n === 4 ? exactNumber(a * a) : s.n === 6 ? `${exactNumber(3 * a * a / 2)}\u221A3` : `${exactNumber(a * a / 4)}\u221A(25 + 10\u221A5)` : exactNumber(a * a);
+    const base = baseAt(s.a), top = tr ? baseAt(s.top) : pyramid ? "0" : base;
+    if (key === "base") return base;
+    if (key === "topBase") return top;
+    if (key === "perimeter") return isRound(s) ? `${exactNumber(2 * s.a)}\u03C0` : exactNumber(m.perimeter);
+    if (key === "apothem" && regular) return s.n === 3 ? `${exactNumber(s.a / 6)}\u221A3` : s.n === 4 ? exactNumber(s.a / 2) : s.n === 6 ? `${exactNumber(s.a / 2)}\u221A3` : `${A}/[2 tan(36\xB0)]`;
+    if (key === "volume") {
+      if (s.shape === "esfera") return `${exactNumber(4 * s.a ** 3 / 3)}\u03C0`;
+      if (isRound(s)) return `${exactNumber(m.volume / Math.PI)}\u03C0`;
+      if (!regular || s.n === 4) return exactNumber(m.volume);
+      return `${H}\xB7(${base}${tr ? " + \u221A((" + base + ")\xB7(" + top + ")) + " + top : ""})${pyramid ? "/3" : ""}`;
+    }
+    const g = regular && s.n === 5 ? `\u221A(${exactNumber(height(s) ** 2)} + [${exactNumber(s.a - (tr ? s.top : 0))}/(2 tan(36\xB0))]\xB2)` : formatMeasure(m.g, s);
+    const lateral = s.shape === "esfera" ? `${exactNumber(4 * s.a * s.a)}\u03C0` : s.shape === "cilindro" ? `${exactNumber(2 * s.a * s.h)}\u03C0` : s.shape === "cone" ? `${exactNumber(s.a + (tr ? s.top : 0))}\u03C0\xB7${g}` : pyramid ? times(exactNumber((regular ? s.n : 4) * (s.a + (tr ? s.top : 0)) / 2), g) : exactNumber(m.lateral);
+    if (key === "lateral") return lateral;
+    if (key === "area") {
+      if (s.shape === "esfera" || s.shape === "cilindro") return `${exactNumber(m.area / Math.PI)}\u03C0`;
+      if (!regular && !pyramid) return exactNumber(m.area);
+      return `${base}${top !== "0" ? " + " + top : ""} + ${lateral}`;
+    }
+    return formatMeasure(m[key], s);
+  }
+  function reorderScenes(scenes, from, to, cursor) {
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= scenes.length || to >= scenes.length) return cursor;
+    const active = scenes[cursor];
+    const [moved] = scenes.splice(from, 1);
+    scenes.splice(to, 0, moved);
+    return active ? scenes.indexOf(active) : -1;
+  }
+
+  // outputs/exploracao-matematica/assets/geometry-workbench-render.js
+  var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function pointName(s, i) {
+    return s.labels[i]?.name || s.points[i - constructionPoints({ ...s, points: [] }).length]?.name || String.fromCharCode(65 + i % 26) + (i >= 26 ? Math.floor(i / 26) : "");
+  }
+  function project(s, points, flat = false, span = 0, origin = false) {
+    const rx = flat ? Math.PI / 2 : s.rx, ry = flat ? 0 : s.ry;
+    const rotate = ([x, y, z]) => {
+      const u = x * Math.cos(ry) + z * Math.sin(ry), v2 = -x * Math.sin(ry) + z * Math.cos(ry);
+      return [u, y * Math.cos(rx) - v2 * Math.sin(rx), y * Math.sin(rx) + v2 * Math.cos(rx)];
+    };
+    const p = points.map(rotate), min = [0, 1].map((i) => Math.min(...p.map((v2) => v2[i]))), max = [0, 1].map((i) => Math.max(...p.map((v2) => v2[i]))), cx = origin ? 0 : (min[0] + max[0]) / 2, cy = origin ? 0 : (min[1] + max[1]) / 2;
+    const factor = Math.min(440 / Math.max(span, max[0] - min[0], 1), 300 / Math.max(span, max[1] - min[1], 1)) * s.zoom;
+    const at = (p2) => {
+      const v2 = rotate(p2);
+      return [300 + (v2[0] - cx) * factor, 195 - (v2[1] - cy) * factor];
+    };
+    return { rotate, at, factor, points: (ps) => ps.map(at).map((p2) => p2.map((x) => x.toFixed(3)).join(",")).join(" ") };
+  }
+  var palette = ["#7cae91", "#79a4bd", "#b49a6f", "#9a88b5", "#91b7b0", "#afbc7e", "#ca9a7c", "#89a7c7"];
+  function renderSolid(s, opts = {}) {
+    const net = !!opts.net, m = opts.model || model(s, net), cp = constructionPoints(s), all = m.faces.flatMap((f) => f.points).concat(!net ? cp : []);
+    if (!all.length) return '<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planifica\xE7\xE3o exata</text>';
+    const pr = project(s, all, net, opts.span || 0, opts.origin), { at, points, rotate } = pr, ink = s.mode === "figure" ? "#17211c" : "#244e42", lineWidth = s.lineWidth;
+    const center = scale(all.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / all.length);
+    const faceData = m.faces.map((f, i) => {
+      const c = scale(f.points.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / f.points.length);
+      let n2 = [0, 0, 0];
+      for (let j = 1; j < f.points.length - 1 && norm(n2) < 1e-8; j++) n2 = cross(sub(f.points[j], f.points[0]), sub(f.points[j + 1], f.points[0]));
+      if (dot(n2, sub(c, center)) < 0) n2 = scale(n2, -1);
+      return { ...f, i, z: rotate(c)[2], front: net || rotate(n2)[2] >= -1e-8 };
+    });
+    const active = (f) => s.face ? f.id === s.face : s.highlight === "all" || s.highlight === "volume" || f.group === s.highlight;
+    let html = '<defs><marker id="segment-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#365c96" stroke-width="1.5"/></marker></defs>';
+    for (const f of [...faceData].sort((a, b) => a.z - b.z)) {
+      const selected = s.face === f.id, color = selected ? "#e8a33c" : f.group === "base" ? "#81b89f" : f.id.startsWith("side") ? palette[(Number(f.id.slice(4)) + 1) % palette.length] : "#9ab4a5";
+      html += `<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill || net ? color : "transparent"}" fill-opacity="${active(f) ? opts.ghost ? 0.2 : 0.88 : 0.16}" stroke="${net ? ink : f.smooth && s.fill && !opts.ghost ? color : "none"}" stroke-width="${net ? lineWidth : 0.35}" class="solid-face"><title>${f.group === "base" ? "Base" : "Superf\xEDcie lateral"} ${esc(f.id)}</title></polygon>`;
+    }
+    if (!net) {
+      for (const e of m.edges) {
+        const adjacent = faceData.filter((f) => f.indices?.includes(e.a) && f.indices?.includes(e.b));
+        const visible = adjacent.some((f) => f.front), smooth = adjacent.length && adjacent.every((f) => f.smooth), silhouette = adjacent.some((f) => f.front) && adjacent.some((f) => !f.front);
+        if (smooth && !silhouette) continue;
+        if (!visible && !s.hiddenEdges) continue;
+        const p = at(m.vertices[e.a]), q = at(m.vertices[e.b]);
+        html += `<path d="M${p}L${q}" fill="none" stroke="${ink}" stroke-width="${lineWidth}" ${visible ? "" : 'stroke-dasharray="5 5" opacity=".65"'}/>`;
+      }
+    }
+    const text = (p, label, color = ink, dx = 0, dy = 0, extra = "") => {
+      const [x, y] = at(p);
+      return `<text x="${x + dx}" y="${y + dy}" fill="${color}" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" ${extra}>${esc(label)}</text>`;
+    };
+    const segment = (p, q, label = "", color = "#365c96", dash = false, dx = 0, dy = -12, ends = "none") => {
+      const a = at(p), b = at(q);
+      let out = `<path d="M${a}L${b}" fill="none" stroke="${color}" stroke-width="${lineWidth}" ${dash ? 'stroke-dasharray="6 4"' : ""} ${ends === "arrow" ? 'marker-start="url(#segment-arrow)" marker-end="url(#segment-arrow)"' : ""}/>`;
+      for (const v2 of [a, b]) if (ends === "dot") out += `<circle cx="${v2[0]}" cy="${v2[1]}" r="3" fill="${color}"/>`;
+      else if (ends === "tick") {
+        const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        out += `<path d="M${v2[0] - 4 * Math.sin(angle)},${v2[1] + 4 * Math.cos(angle)}L${v2[0] + 4 * Math.sin(angle)},${v2[1] - 4 * Math.cos(angle)}" stroke="${color}"/>`;
+      }
+      if (label) out += text(scale(add(p, q), 0.5), label, color, dx, dy);
+      return out;
+    };
+    if (opts.section) {
+      const sec = opts.section, [u, v2] = planeBasis(sec.normal), c = scale(sec.normal, sec.d), extent = sec.extent || Math.max(s.a, height(s)) * 0.7;
+      const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => add(c, add(scale(u, x * extent), scale(v2, y * extent))));
+      html += `<polygon points="${points(corners)}" fill="#d39226" fill-opacity=".12" stroke="#a56c13" stroke-dasharray="5 4"/>`;
+      if (sec.points.length >= 3) html += `<polygon points="${points(sec.points)}" fill="#e8a33c" fill-opacity=".65" stroke="#8e5713" stroke-width="2.5"/>`;
+    }
+    if (!net) {
+      if (s.showMeasures) {
+        const H = height(s), a = s.a, curved = isRound(s), regular = s.shape.startsWith("regular"), base = regular ? regularBase(a, s.n, -H / 2) : null;
+        if (s.measureA) {
+          const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[0] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[1] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
+          html += segment(p, q, `${curved ? "r" : "a"}${s.hideAnswers ? "" : " = " + formatMeasure(a, s)}`, "#754813", false, 0, 24, "tick");
+        }
+        if (s.measureH && !["cubo", "esfera"].includes(s.shape)) html += segment([0, -H / 2, 0], [0, H / 2, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(H, s)}`, "#65428d", true, -24, 0, "tick");
+        if (s.measureB && s.shape === "prisma") html += segment([a / 2, -H / 2, -s.b / 2], [a / 2, -H / 2, s.b / 2], `b${s.hideAnswers ? "" : " = " + formatMeasure(s.b, s)}`, "#365c96", false, 20, 12, "tick");
+        if (regular) {
+          const mid = scale(add(base[0], base[1]), 0.5);
+          html += segment([0, -H / 2, 0], mid, `ap${s.hideAnswers ? "" : " = " + formatMeasure(norm(sub(mid, [0, -H / 2, 0])), s)}`, "#754813", true, 0, -12);
+        }
+      }
+      for (const plane of s.planes) {
+        const ps = plane.ids.map((i) => cp[i]);
+        if (ps.some((p) => !p)) continue;
+        try {
+          const p = planeThrough(ps), cut = section(m.faces, p.normal, p.d);
+          if (cut.points.length >= 3) html += `<polygon points="${points(cut.points)}" fill="#8e79b0" fill-opacity=".3" stroke="#65428d" stroke-width="2"/>`;
+        } catch {
+        }
+      }
+      for (let i = 0; i < s.segments.length; i++) {
+        const seg = s.segments[i], [p, q] = seg.ids.map((j) => cp[j]);
+        if (!p || !q) continue;
+        const label = seg.name + (s.hideAnswers ? "" : " = " + (seg.value || formatMeasure(norm(sub(p, q)), s)));
+        html += segment(p, q, label, "#365c96", false, seg.dx, seg.dy, seg.ends);
+      }
+      for (const angle of s.angles) {
+        const ps = angle.ids.map((i) => cp[i]);
+        if (ps.some((p) => !p)) continue;
+        const [a, b, c] = ps;
+        let theta;
+        try {
+          theta = angleAt(a, b, c);
+        } catch {
+          continue;
+        }
+        const r = Math.min(norm(sub(a, b)), norm(sub(c, b))) * 0.18, u = scale(unit(sub(a, b)), r), v2 = scale(unit(sub(c, b)), r);
+        html += segment(a, b, "", "#65428d") + segment(b, c, "", "#65428d");
+        if (Math.abs(theta - 90) < 1e-6) html += `<polyline points="${points([add(b, u), add(add(b, u), v2), add(b, v2)])}" stroke="#65428d" stroke-width="2" fill="none"/>`;
+        html += text(add(b, add(u, v2)), `${angle.name}${s.hideAnswers ? "" : " = " + theta.toFixed(1).replace(".", ",") + "\xB0"}`, "#65428d", angle.dx, angle.dy);
+      }
+      if (s.segments.length >= 2) {
+        const [a, b] = s.segments.slice(-2), ps = [...a.ids, ...b.ids].map((i) => cp[i]);
+        if (ps.every(Boolean)) {
+          const rel = relation(...ps);
+          if (rel) html += `<text x="300" y="365" text-anchor="middle" font-size="18" fill="${ink}">${esc(a.name)} ${rel} ${esc(b.name)}</text>`;
+        }
+      }
+      if (s.showLabels || s.mode === "build") cp.forEach((p, i) => {
+        const [x, y] = at(p), label = s.labels[i] || {};
+        html += `<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode === "build" ? 7 : 3}" fill="${s.selected.includes(i) ? "#e8a33c" : ink}" stroke="white" stroke-width="1.2"/>`;
+        html += text(p, pointName(s, i), ink, label.dx ?? 10, label.dy ?? -12, `data-label="${i}" style="cursor:move"`);
+      });
+    }
+    return html;
+  }
+  function renderSection(sec, s) {
+    if (sec.flat.length < 3 || sec.area < 1e-8) return '<text x="300" y="190" text-anchor="middle" fill="currentColor">O plano n\xE3o forma uma se\xE7\xE3o com \xE1rea.</text>';
+    const xs = sec.flat.map((p) => p[0]), ys = sec.flat.map((p) => p[1]);
+    const f = Math.min(400 / Math.max(1, Math.max(...xs) - Math.min(...xs)), 260 / Math.max(1, Math.max(...ys) - Math.min(...ys))), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const pts = sec.flat.map(([x, y]) => [300 + (x - cx) * f, 190 - (y - cy) * f]);
+    let out = `<polygon points="${pts.map((p) => p.join(",")).join(" ")}" fill="#efd19a" stroke="#9b641d" stroke-width="2"/>`;
+    if (!isRound(s)) pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length], x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;
+      out += `<text x="${x}" y="${y - 10}" text-anchor="middle" fill="#513514" stroke="#fff" stroke-width="3" paint-order="stroke" font-size="16">${esc(s.hideAnswers ? "\u2113" + (i + 1) : formatMeasure(sec.sides[i], s))}</text>`;
+    });
+    return out;
+  }
+
+  // outputs/exploracao-matematica/assets/plot-utils.js
+  function cmToPixels(cm, dpi = 96) {
+    return Math.round(cm * dpi / 2.54);
+  }
+  function zoomWindow(view, factor, anchorX = (view.xmin + view.xmax) / 2, anchorY = (view.ymin + view.ymax) / 2) {
+    const sx = view.xmax - view.xmin, sy = view.ymax - view.ymin;
+    factor = Math.max(
+      1e-4 / Math.min(sx, sy),
+      Math.min(2e4 / Math.max(sx, sy), factor)
+    );
+    const axis = (lo, hi, anchor) => {
+      let a = anchor + (lo - anchor) * factor, b = anchor + (hi - anchor) * factor;
+      if (a < -1e4) {
+        b += -1e4 - a;
+        a = -1e4;
+      }
+      if (b > 1e4) {
+        a -= b - 1e4;
+        b = 1e4;
+      }
+      return [a, b];
+    };
+    const [xmin, xmax] = axis(view.xmin, view.xmax, anchorX), [ymin, ymax] = axis(view.ymin, view.ymax, anchorY);
+    return { xmin, xmax, ymin, ymax };
+  }
+  function crc32(bytes) {
+    let crc = 4294967295;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let k = 0; k < 8; k++) crc = crc >>> 1 ^ (crc & 1 ? 3988292384 : 0);
+    }
+    return (crc ^ 4294967295) >>> 0;
+  }
+  function pngWithDpi(bytes, dpi = 300) {
+    const input = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (input.length < 33 || input[0] !== 137 || input[1] !== 80)
+      throw Error("PNG inv\xE1lido.");
+    const chunk = new Uint8Array(21), v2 = new DataView(chunk.buffer);
+    v2.setUint32(0, 9);
+    chunk.set([112, 72, 89, 115], 4);
+    const ppm = Math.round(dpi / 0.0254);
+    v2.setUint32(8, ppm);
+    v2.setUint32(12, ppm);
+    chunk[16] = 1;
+    v2.setUint32(17, crc32(chunk.slice(4, 17)));
+    const parts = [input.slice(0, 33), chunk];
+    let offset = 33;
+    while (offset + 12 <= input.length) {
+      const len = new DataView(
+        input.buffer,
+        input.byteOffset + offset,
+        4
+      ).getUint32(0), end = offset + 12 + len;
+      if (end > input.length) throw Error("PNG incompleto.");
+      if (String.fromCharCode(...input.slice(offset + 4, offset + 8)) !== "pHYs")
+        parts.push(input.slice(offset, end));
+      offset = end;
+    }
+    const out = new Uint8Array(parts.reduce((n2, b) => n2 + b.length, 0));
+    let pos = 0;
+    for (const p of parts) {
+      out.set(p, pos);
+      pos += p.length;
+    }
+    return out;
+  }
+  function panWindow(view, dx, dy) {
+    dx = Math.max(-1e4 - view.xmin, Math.min(1e4 - view.xmax, dx));
+    dy = Math.max(-1e4 - view.ymin, Math.min(1e4 - view.ymax, dy));
+    return {
+      xmin: view.xmin + dx,
+      xmax: view.xmax + dx,
+      ymin: view.ymin + dy,
+      ymax: view.ymax + dy
+    };
+  }
+  function gestureWindow(view, geometry2, start, current2) {
+    const midpoint = (ps) => ({
+      x: ps.reduce((n2, p) => n2 + p.x, 0) / ps.length,
+      y: ps.reduce((n2, p) => n2 + p.y, 0) / ps.length
+    });
+    const a = midpoint(start), b = midpoint(current2);
+    const distance = (ps) => Math.hypot(ps[1].x - ps[0].x, ps[1].y - ps[0].y);
+    const factor = start.length === 2 ? Math.max(1, distance(start)) / Math.max(1, distance(current2)) : 1;
+    const anchorX = view.xmin + (a.x - geometry2.left) / geometry2.W * (view.xmax - view.xmin);
+    const anchorY = view.ymax - (a.y - geometry2.top) / geometry2.H * (view.ymax - view.ymin);
+    const next = zoomWindow(view, factor, anchorX, anchorY);
+    return panWindow(
+      next,
+      -(b.x - a.x) * (next.xmax - next.xmin) / geometry2.W,
+      (b.y - a.y) * (next.ymax - next.ymin) / geometry2.H
+    );
+  }
+
+  // outputs/exploracao-matematica/assets/geometry-workbench.js
+  var TOOLS = { pair: "S\xF3lido e planifica\xE7\xE3o", compare: "Comparar s\xF3lidos", decompose: "\xC1rea e volume", slice: "Plano m\xF3vel e se\xE7\xE3o", scale: "Semelhan\xE7a e escala", nested: "Inscritos e circunscritos", cavalieri: "Princ\xEDpio de Cavalieri", legacy: "Rota\xE7\xE3o, revolu\xE7\xE3o e abertura" };
+  var MODES = { explore: "Explorar", build: "Construir", figure: "Preparar figura" };
+  var download = (content, name, type) => {
+    const url = URL.createObjectURL(new Blob([content], { type })), a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1e4);
+  };
+  var field = (id, label, value, type = "text", attrs = "") => `<label class="studio-field" for="${id}">${label}<input id="${id}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
+  var button = (id, label, extra = "") => `<button id="${id}" ${extra}>${label}</button>`;
+  function modeNav(mode) {
+    return `<div class="studio-modes" role="group" aria-label="Tarefa de geometria">${Object.entries(MODES).map(([id, name]) => `<button data-mode="${id}" aria-pressed="${mode === id}">${name}</button>`).join("")}</div>`;
+  }
+  function getScenes() {
+    try {
+      return readLesson(JSON.parse(localStorage.getItem("explore-geometry-scenes") || '{"format":"explore-geometria","version":1,"scenes":[]}'));
+    } catch {
+      return [];
+    }
+  }
+  function mountWorkbench(ctx) {
+    const { $: $2, state: state2, render: render2, shell: shell2, common: common2, select: select2, range: range2, check: check2, toast: toast2, fmt: fmt2 } = ctx;
+    let s = state2.geometry.studio = sanitizeStudio(state2.geometry.studio || { shape: state2.geometry.type, a: state2.geometry.a, b: state2.geometry.b, h: state2.geometry.h });
+    state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : s.shape;
+    if ((s.shape === "esfera" || s.second === "esfera") && ["base", "baseHeight"].includes(s.link)) s.link = "volume";
+    let scenes = getScenes(), sceneCursor = -1;
+    const sel = (id, label, opts, value) => select2(id, label, Object.entries(opts).map(([k, v2]) => [esc(k), esc(v2)]), String(value));
+    const opt = (id, key, options) => sel(id, options.label, options.items, s[key]);
+    const nestedTool = s.mode === "explore" && s.tool === "nested";
+    const cp = constructionPoints(s), names2 = Object.fromEntries(cp.map((p, i) => [i, pointName(s, i)]));
+    let controls = `<div class="control-title">${MODES[s.mode]}</div>${s.mode === "explore" ? sel("studio-tool", "Experi\xEAncia", TOOLS, s.tool) : '<p class="small">Use pontos e segmentos para preparar a explica\xE7\xE3o.</p>'}${nestedTool ? "" : sel("studio-shape", "S\xF3lido", SHAPES, s.shape)}`;
+    controls += `<div class="control-section"><h2>Dimens\xF5es</h2>${range2("studio-a", nestedTool ? "Raio de refer\xEAncia (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${(nestedTool ? s.nested === "coneCylinder" : !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Estudar tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
+    if (s.mode === "explore") {
+      if (s.tool === "compare") controls += `<div class="control-section"><h2>Segundo s\xF3lido</h2>${sel("studio-second", "Comparar com", SHAPES, s.second)}${sel("studio-link", "Manter iguais", { ...s.shape === "esfera" || s.second === "esfera" ? {} : { baseHeight: "\xC1rea da base e altura", base: "\xC1rea da base" }, height: "Altura", radius: "Raio / lado da base", volume: "Volume", none: "Ajustar livremente" }, s.link)}${range2("studio-secondA", "Raio / lado inicial", s.secondA, 0.5, 20, 0.1)}${range2("studio-secondH", "Altura inicial", s.secondH, 0.5, 20, 0.1)}${s.second === "prisma" ? range2("studio-secondB", "Largura inicial", s.secondB, 0.5, 20, 0.1) : ""}<p class="small">O v\xEDnculo recalcula as dimens\xF5es do segundo s\xF3lido. As duas figuras usam a mesma escala.</p></div>`;
+      if (s.tool === "slice") controls += `<div class="control-section"><h2>Posi\xE7\xE3o do plano</h2>${range2("studio-tilt", "Inclina\xE7\xE3o", s.tilt, -90, 90, 1, "\xB0")}${range2("studio-azimuth", "Dire\xE7\xE3o", s.azimuth, -180, 180, 1, "\xB0")}${range2("studio-offset", "Deslocamento relativo", s.offset, -1, 1, 0.01)}<p class="small">0 atravessa o centro; \u22121 e 1 s\xE3o planos de apoio. A se\xE7\xE3o aparece isolada ao lado.</p></div>`;
+      if (s.tool === "scale") controls += `<div class="control-section"><h2>Fator de semelhan\xE7a</h2>${range2("studio-k", "Fator k", s.k, 0.25, 3, 0.05)}<p class="small">Todos os comprimentos, inclusive as bases de um tronco, s\xE3o multiplicados por k.</p></div>`;
+      if (s.tool === "nested") controls += `<div class="control-section"><h2>Rela\xE7\xE3o entre s\xF3lidos</h2>${sel("studio-nested", "Constru\xE7\xE3o", { sphereCube: "Esfera inscrita no cubo", cylinderSphere: "Cilindro inscrito na esfera", coneCylinder: "Cone inscrito no cilindro" }, s.nested)}${s.nested === "cylinderSphere" ? range2("studio-nestedRatio", "Meia altura / raio da esfera", s.nestedRatio, 0.1, 0.95, 0.01) : ""}<p class="small">O raio de refer\xEAncia \xE9 R = ${fmt2(s.a)}. Os elementos auxiliares relacionam as dimens\xF5es.</p></div>`;
+      if (s.tool === "cavalieri") controls += `<div class="control-section"><h2>Se\xE7\xF5es correspondentes</h2>${sel("studio-cavalieri", "Experimento", { shear: "Prisma reto e prisma obl\xEDquo", cone: "Cilindro e cone: \xE1reas diferentes" }, s.cavalieri)}${range2("studio-level", "Altura relativa do corte", s.level, 0, 1, 0.01)}${s.cavalieri === "shear" ? range2("studio-shear", "Deslocamento do topo", s.shear, -8, 8, 0.1) : ""}</div>`;
+    }
+    if (s.mode === "build") controls += `<div class="control-section"><h2>Construir com pontos</h2>${sel("studio-construction", "Ferramenta", { segment: "Segmento \xB7 dois pontos", plane: "Plano \xB7 tr\xEAs pontos", angle: "\xC2ngulo \xB7 tr\xEAs pontos" }, s.construction)}<p class="small" id="selection-hint">Selecione os pontos na figura ou pelos campos. No \xE2ngulo, o segundo ponto \xE9 o v\xE9rtice.</p>${sel("point-a", "Primeiro ponto", names2, 0)}${sel("point-b", "Segundo ponto", names2, 1)}${sel("point-c", "Terceiro ponto", names2, 2)}${button("create-construction", "Criar constru\xE7\xE3o", 'class="wide-button"')}${button("clear-selection", "Limpar sele\xE7\xE3o", 'class="wide-button"')}<details><summary>Ponto por coordenadas</summary><div class="coordinate-fields">${field("point-x", "x", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-y", "y", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-z", "z", 0, "number", 'min="-100" max="100" step=".1"')}</div>${field("point-name", "Nome do ponto", "P")}${button("add-point", "Adicionar ponto")}</details></div>`;
+    if (s.mode !== "explore") {
+      const index = Math.min(Math.floor(s.vertexIndex), cp.length - 1), label = s.labels[index] || {};
+      controls += `<details open class="control-section"><summary>V\xE9rtices e r\xF3tulos</summary>${sel("label-point", "Ponto", names2, index)}${field("label-name", "Nome", label.name || pointName(s, index), "text", 'maxlength="30"')}${range2("label-dx", "Posi\xE7\xE3o horizontal", label.dx ?? 10, -180, 180, 1)}${range2("label-dy", "Posi\xE7\xE3o vertical", label.dy ?? -12, -180, 180, 1)}<p class="small">Voc\xEA tamb\xE9m pode arrastar o texto na figura.</p></details>`;
+      if (s.segments.length) {
+        const i = Math.min(Math.floor(s.segmentIndex), s.segments.length - 1), seg = s.segments[i];
+        controls += `<details open class="control-section"><summary>Segmentos e medidas</summary>${sel("segment-select", "Segmento", Object.fromEntries(s.segments.map((x, j) => [j, x.name])), i)}${sel("segment-start", "Extremidade inicial", names2, seg.ids[0])}${sel("segment-end", "Extremidade final", names2, seg.ids[1])}${field("segment-name", "Identifica\xE7\xE3o", seg.name, "text", 'maxlength="30"')}${field("segment-value", "Medida personalizada (vazio = c\xE1lculo)", seg.value, "text", 'placeholder="Ex.: 4\u221A2" maxlength="40"')}${sel("segment-ends", "Marca nas extremidades", { dot: "Pontos", arrow: "Setas", tick: "Tra\xE7os", none: "Sem marca" }, seg.ends)}${range2("segment-dx", "Posi\xE7\xE3o horizontal do r\xF3tulo", seg.dx, -180, 180, 1)}${range2("segment-dy", "Posi\xE7\xE3o vertical do r\xF3tulo", seg.dy, -180, 180, 1)}${button("remove-segment", "Remover segmento")}</details>`;
+      }
+      if (s.planes.length || s.angles.length) controls += `<details class="control-section"><summary>Planos e \xE2ngulos (${s.planes.length + s.angles.length})</summary>${s.planes.map((p, i) => `<p>Plano ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-plane="${i}">Remover</button></p>`).join("")}${s.angles.map((p, i) => `<p>\xC2ngulo ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-angle="${i}">Remover</button></p>`).join("")}</details>`;
+    }
+    controls += `<details class="control-section" ${s.mode === "figure" ? "open" : ""}><summary>Apar\xEAncia e medidas</summary>${check2("studio-showLabels", "Nomear pontos", s.showLabels)}${check2("studio-showMeasures", "Mostrar medidas principais", s.showMeasures)}${check2("studio-exact", "Manter \u03C0 e radicais", s.exact)}${check2("studio-hideAnswers", "Ocultar valores; manter letras", s.hideAnswers)}${check2("studio-fill", "Preencher faces", s.fill)}${check2("studio-hiddenEdges", "Arestas ocultas tracejadas", s.hiddenEdges)}${range2("studio-lineWidth", "Espessura do tra\xE7o", s.lineWidth, 0.5, 5, 0.25)}<details><summary>Escolher medidas vis\xEDveis</summary>${check2("studio-measureA", "Aresta / raio / lado", s.measureA)}${check2("studio-measureH", "Altura", s.measureH)}${check2("studio-measureB", "Largura", s.measureB)}</details></details>`;
+    if (s.mode === "figure") controls += `<div class="control-section"><h2>Exportar figura</h2><div class="coordinate-fields">${field("figure-width", "Largura (cm)", s.widthCm, "number", 'min="3" max="30" step=".1"')}${field("figure-height", "Altura (cm)", s.heightCm, "number", 'min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi. A propor\xE7\xE3o da figura \xE9 preservada.</p>${button("export-png", "Baixar PNG", 'class="primary wide-button"')}${button("export-svg", "Baixar SVG vetorial", 'class="wide-button"')}</div>`;
+    const svg = (id, label) => `<svg id="${id}" viewBox="0 0 600 400" role="img" aria-label="${label}" tabindex="0"></svg>`;
+    const content = `<div class="stage-top"><strong id="studio-title"></strong>${button("restore-view", "Restaurar visualiza\xE7\xE3o")}</div><div class="studio-canvases" id="studio-canvases"><figure><figcaption id="caption-a"></figcaption>${svg("studio-solid", "S\xF3lido interativo: arraste para girar; setas giram a c\xE2mera")}</figure><figure id="second-figure"><figcaption id="caption-b"></figcaption>${svg("studio-secondary", "Representa\xE7\xE3o correspondente")}</figure></div><div class="studio-toolbar"><span id="studio-hint">Arraste para girar \xB7 Selecione uma face para relacion\xE1-la</span><div>${button("studio-zoom-out", "\u2212", 'aria-label="Diminuir figura"')}${button("studio-zoom-in", "+", 'aria-label="Ampliar figura"')}${expandButton()}</div></div><div id="face-picker" class="face-picker" aria-label="Selecionar face"></div><div id="studio-results" class="studio-results" aria-live="polite"></div><div id="studio-explanation" class="studio-explanation"></div><details class="lesson-sequence" ${Number.isInteger(state2.geometry.studioSceneIndex) ? "open" : ""}><summary>Cenas e sequ\xEAncia de aula <span id="scene-count"></span></summary><div class="scene-tools">${field("scene-title", "T\xEDtulo da cena", s.sceneTitle, "text", 'maxlength="80"')}${sel("scene-phase", "Etapa", { Hip\u00F3tese: "Hip\xF3tese", Experimento: "Experimento", Conclus\u00E3o: "Conclus\xE3o" }, s.scenePhase)}${button("save-scene", "Guardar cena")}</div><ol id="scene-list" class="scene-list"></ol><div class="inline-actions">${button("scene-prev", "Cena anterior")}${button("scene-next", "Pr\xF3xima cena")}${button("export-scenes", "Salvar aula em arquivo")}${button("import-scenes", "Abrir arquivo de aula")}<input hidden id="scene-file" type="file" accept="application/json,.json"></div><p class="small" id="scene-status">As cenas ficam neste navegador. Salve o arquivo para transportar a aula.</p></details>`;
+    $2("#main").innerHTML = shell2("Geometria espacial", "Relacione representa\xE7\xF5es, construa argumentos e prepare suas figuras.", controls, content, modeNav(s.mode));
+    $2(".workspace").classList.add("geometry-workbench");
+    $2("#lab-controls").classList.add("extended-controls");
+    const on = (id, event, fn) => {
+      const el = $2("#" + id);
+      if (el) el.addEventListener(event, fn);
+    };
+    const remount = () => {
+      state2.geometry.studio = s;
+      render2();
+    };
+    const resetConstruction = () => {
+      s.points = [];
+      s.segments = [];
+      s.planes = [];
+      s.angles = [];
+      s.labels = {};
+      s.selected = [];
+      s.face = "";
+    };
+    document.querySelectorAll("[data-mode]").forEach((el) => el.onclick = () => {
+      s.mode = el.dataset.mode;
+      if (s.mode === "figure") {
+        s.fill = false;
+        s.showLabels = true;
+      }
+      s.selected = [];
+      remount();
+    });
+    for (const key of ["tool", "shape", "n", "frustum", "second", "link", "nested", "cavalieri", "construction"]) on("studio-" + key, key === "frustum" ? "change" : "change", (e) => {
+      s[key] = key === "frustum" ? e.target.checked : key === "n" ? +e.target.value : e.target.value;
+      if (["shape", "n", "frustum"].includes(key)) {
+        resetConstruction();
+        state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : s.shape;
+      }
+      if (key === "tool" && s.tool === "legacy") {
+        state2.geometry.type = ["regularPrism", "regularPyramid"].includes(s.shape) ? s.shape === "regularPrism" ? "prisma" : "piramide" : s.shape;
+        Object.assign(state2.geometry, { a: s.a, b: s.b, h: s.h, top: s.top, frustum: s.frustum });
+      }
+      if (s.shape === "esfera" && s.link === "baseHeight") s.link = "volume";
+      remount();
+    });
+    for (const key of ["a", "h", "b", "top", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "k", "nestedRatio", "level", "shear", "lineWidth"]) on("studio-" + key, "input", (e) => {
+      s[key] = +e.target.value;
+      if (key === "a") {
+        s.top = Math.min(s.top, s.a);
+        const top = $2("#studio-top");
+        if (top) {
+          top.max = s.a;
+          top.value = s.top;
+          $2("#studio-top-out").textContent = fmt2(s.top);
+        }
+      }
+      $2("#studio-" + key + "-out").textContent = fmt2(s[key]) + (key === "tilt" || key === "azimuth" ? "\xB0" : "");
+      draw();
+    });
+    for (const key of ["showLabels", "showMeasures", "exact", "hideAnswers", "fill", "hiddenEdges", "measureA", "measureH", "measureB"]) on("studio-" + key, "change", (e) => {
+      s[key] = e.target.checked;
+      draw();
+    });
+    for (const [id, key, lo, hi] of [["figure-width", "widthCm", 3, 30], ["figure-height", "heightCm", 3, 25]]) on(id, "change", (e) => {
+      if (!e.target.checkValidity() || !Number.isFinite(+e.target.value) || +e.target.value < lo || +e.target.value > hi) {
+        e.target.value = s[key];
+        toast2(`Use um valor entre ${lo} e ${hi} cm.`);
+        return;
+      }
+      s[key] = +e.target.value;
+      draw();
+    });
+    on("restore-view", "click", () => {
+      Object.assign(s, { rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", selected: [] });
+      draw();
+    });
+    for (const [id, d] of [["studio-zoom-out", -0.15], ["studio-zoom-in", 0.15]]) on(id, "click", () => {
+      s.zoom = Math.min(2.5, Math.max(0.4, s.zoom + d));
+      draw();
+    });
+    on("label-point", "change", (e) => {
+      s.vertexIndex = +e.target.value;
+      remount();
+    });
+    const labelEdit = () => {
+      var _a, _b;
+      return (_a = s.labels)[_b = Math.min(s.vertexIndex, cp.length - 1)] || (_a[_b] = { name: pointName(s, Math.min(s.vertexIndex, cp.length - 1)), dx: 10, dy: -12 });
+    };
+    on("label-name", "input", (e) => {
+      labelEdit().name = e.target.value;
+      draw();
+    });
+    for (const axis of ["dx", "dy"]) on("label-" + axis, "input", (e) => {
+      labelEdit()[axis] = +e.target.value;
+      $2("#label-" + axis + "-out").textContent = e.target.value;
+      draw();
+    });
+    const currentSegment = () => s.segments[Math.min(s.segmentIndex, s.segments.length - 1)];
+    on("segment-select", "change", (e) => {
+      s.segmentIndex = +e.target.value;
+      remount();
+    });
+    for (const key of ["name", "value", "ends", "dx", "dy"]) on("segment-" + key, ["ends"].includes(key) ? "change" : "input", (e) => {
+      currentSegment()[key] = ["dx", "dy"].includes(key) ? +e.target.value : e.target.value;
+      if ($2("#segment-" + key + "-out")) $2("#segment-" + key + "-out").textContent = e.target.value;
+      draw();
+    });
+    for (const [id, i] of [["segment-start", 0], ["segment-end", 1]]) on(id, "change", (e) => {
+      const seg = currentSegment(), idx = +e.target.value;
+      if (idx === seg.ids[1 - i]) {
+        e.target.value = seg.ids[i];
+        toast2("Escolha duas extremidades distintas.");
+        return;
+      }
+      seg.ids[i] = idx;
+      draw();
+    });
+    on("remove-segment", "click", () => {
+      s.segments.splice(Math.min(s.segmentIndex, s.segments.length - 1), 1);
+      s.segmentIndex = 0;
+      remount();
+    });
+    document.querySelectorAll("[data-remove-plane]").forEach((el) => el.onclick = () => {
+      s.planes.splice(+el.dataset.removePlane, 1);
+      remount();
+    });
+    document.querySelectorAll("[data-remove-angle]").forEach((el) => el.onclick = () => {
+      s.angles.splice(+el.dataset.removeAngle, 1);
+      remount();
+    });
+    function create(ids) {
+      try {
+        const count = s.construction === "segment" ? 2 : 3;
+        if (ids.length !== count || new Set(ids).size !== count) throw Error(`Selecione ${count} pontos distintos.`);
+        const ps = ids.map((i) => constructionPoints(s)[i]);
+        if (ps.some((p) => !p)) throw Error("Escolha pontos da figura atual.");
+        if (s.construction === "plane") planeThrough(ps);
+        if (s.construction === "angle") angleAt(...ps);
+        if (s.construction === "segment" && norm(sub(ps[0], ps[1])) < 1e-7) throw Error("Os pontos escolhidos ocupam a mesma posi\xE7\xE3o.");
+        const key = { segment: "segments", plane: "planes", angle: "angles" }[s.construction];
+        if (s[key].length >= 24) throw Error("Limite de 24 constru\xE7\xF5es deste tipo. Remova uma antes de continuar.");
+        s[key].push({ ids, name: s.construction === "angle" ? "\u03B1" : "d" + (s.segments.length || ""), value: "", dx: 10, dy: -12, ends: "dot" });
+        s.selected = [];
+        remount();
+      } catch (e) {
+        toast2(e.message);
+      }
+    }
+    on("create-construction", "click", () => create(s.selected.length ? s.selected : [$2("#point-a").value, $2("#point-b").value, ...s.construction === "segment" ? [] : [$2("#point-c").value]].map(Number)));
+    on("clear-selection", "click", () => {
+      s.selected = [];
+      draw();
+    });
+    on("add-point", "click", () => {
+      const p = ["x", "y", "z"].map((k) => +$2("#point-" + k).value);
+      if (p.some((x) => !Number.isFinite(x) || Math.abs(x) > 100)) {
+        toast2("Use coordenadas entre \u2212100 e 100.");
+        return;
+      }
+      if (s.points.length >= 24) {
+        toast2("Limite de 24 pontos adicionados.");
+        return;
+      }
+      s.points.push({ p, name: $2("#point-name").value.slice(0, 30) || "P" });
+      remount();
+    });
+    const cleanups = [];
+    for (const id of ["studio-solid", "studio-secondary"]) {
+      const svg2 = $2("#" + id);
+      let drag = null;
+      svg2.onpointerdown = (e) => {
+        const target = e.target.closest("[data-label]");
+        drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, label: target ? +target.dataset.label : null, moved: false };
+        svg2.setPointerCapture(e.pointerId);
+      };
+      svg2.onpointermove = (e) => {
+        var _a, _b;
+        if (!drag) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag.moved || (drag.moved = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4);
+        if (drag.label !== null) {
+          const l = (_a = s.labels)[_b = drag.label] || (_a[_b] = { name: pointName(s, drag.label), dx: 10, dy: -12 }), factor = 600 / svg2.getBoundingClientRect().width;
+          l.dx = Math.max(-180, Math.min(180, l.dx + dx * factor));
+          l.dy = Math.max(-180, Math.min(180, l.dy + dy * factor));
+        } else if (!(id === "studio-secondary" && s.tool === "pair")) {
+          s.ry += dx * 9e-3;
+          s.rx = Math.max(-Math.PI, Math.min(Math.PI, s.rx + dy * 9e-3));
+        }
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+        draw();
+      };
+      svg2.onpointerup = (e) => {
+        const moved = drag?.moved;
+        drag = null;
+        if (moved) return;
+        const hit = document.elementFromPoint(e.clientX, e.clientY), p = hit?.closest("[data-point]"), f = hit?.closest("[data-face]");
+        if (p && s.mode === "build") {
+          const i = +p.dataset.point;
+          s.selected = s.selected.includes(i) ? s.selected.filter((x) => x !== i) : [...s.selected, i];
+          const n2 = s.construction === "segment" ? 2 : 3;
+          if (s.selected.length === n2) create(s.selected);
+          else draw();
+        } else if (f && s.mode === "explore" && s.tool === "pair") {
+          s.face = s.face === f.dataset.face ? "" : f.dataset.face;
+          draw();
+        }
+      };
+      svg2.onpointercancel = svg2.onlostpointercapture = () => drag = null;
+      svg2.onkeydown = (e) => {
+        if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        s.rx += e.key === "ArrowUp" ? -0.12 : e.key === "ArrowDown" ? 0.12 : 0;
+        s.ry += e.key === "ArrowLeft" ? -0.12 : e.key === "ArrowRight" ? 0.12 : 0;
+        draw();
+      };
+      const wheel = (e) => {
+        e.preventDefault();
+        s.zoom = Math.min(2.5, Math.max(0.4, s.zoom * Math.exp(-Math.max(-300, Math.min(300, e.deltaY)) * 2e-3)));
+        draw();
+      };
+      svg2.addEventListener("wheel", wheel, { passive: false });
+      cleanups.push(() => svg2.removeEventListener("wheel", wheel));
+    }
+    on("export-png", "click", () => exportFigure("png"));
+    on("export-svg", "click", () => exportFigure("svg"));
+    async function exportFigure(type) {
+      try {
+        const copy = $2("#studio-solid").cloneNode(true);
+        copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        copy.setAttribute("width", s.widthCm + "cm");
+        copy.setAttribute("height", s.heightCm + "cm");
+        copy.removeAttribute("tabindex");
+        copy.removeAttribute("id");
+        const text = new XMLSerializer().serializeToString(copy);
+        if (type === "svg") {
+          download(text, "figura-geometria.svg", "image/svg+xml");
+          return;
+        }
+        const url = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
+        try {
+          const image = new Image();
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(Error("Falha ao renderizar a figura. Tente o SVG."));
+            image.src = url;
+          });
+          const canvas = document.createElement("canvas");
+          canvas.width = cmToPixels(s.widthCm, 300);
+          canvas.height = cmToPixels(s.heightCm, 300);
+          const ctx2 = canvas.getContext("2d");
+          ctx2.drawImage(image, 0, 0, canvas.width, canvas.height);
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+          if (!blob) throw Error("N\xE3o foi poss\xEDvel gerar o PNG.");
+          download(pngWithDpi(await blob.arrayBuffer()), "figura-geometria.png", "image/png");
+          toast2(`Figura exportada: ${s.widthCm} \xD7 ${s.heightCm} cm, 300 dpi.`);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      } catch (e) {
+        toast2(e.message);
+      }
+    }
+    function persistScenes() {
+      try {
+        localStorage.setItem("explore-geometry-scenes", JSON.stringify({ format: "explore-geometria", version: 1, scenes }));
+        $2("#scene-status").textContent = "Sequ\xEAncia salva neste navegador. Exporte o arquivo para transport\xE1-la.";
+      } catch {
+        $2("#scene-status").textContent = "O navegador n\xE3o permitiu salvar. Exporte o arquivo para guardar a sequ\xEAncia.";
+      }
+      drawScenes();
+    }
+    function drawScenes() {
+      $2("#scene-count").textContent = `(${scenes.length}/40)`;
+      $2("#scene-list").innerHTML = scenes.length ? scenes.map((scene, i) => `<li><button data-load-scene="${i}" aria-pressed="${sceneCursor === i}"><span>${esc(scene.phase)}</span>${esc(scene.title)}</button><button data-move-scene="${i}" ${i === 0 ? "disabled" : ""} aria-label="Mover ${esc(scene.title)} para antes">Subir</button><button data-delete-scene="${i}" aria-label="Remover cena ${esc(scene.title)}">Remover</button></li>`).join("") : '<li class="small">Guarde uma hip\xF3tese, altere a figura e acrescente o experimento.</li>';
+      $2("#scene-prev").disabled = !scenes.length || sceneCursor <= 0;
+      $2("#scene-next").disabled = !scenes.length || sceneCursor >= scenes.length - 1;
+      $2("#export-scenes").disabled = !scenes.length;
+      document.querySelectorAll("[data-load-scene]").forEach((el) => el.onclick = () => loadScene(+el.dataset.loadScene));
+      document.querySelectorAll("[data-move-scene]").forEach((el) => el.onclick = () => {
+        const i = +el.dataset.moveScene;
+        sceneCursor = reorderScenes(scenes, i, i - 1, sceneCursor);
+        state2.geometry.studioSceneIndex = sceneCursor;
+        persistScenes();
+      });
+      document.querySelectorAll("[data-delete-scene]").forEach((el) => el.onclick = () => {
+        scenes.splice(+el.dataset.deleteScene, 1);
+        sceneCursor = -1;
+        delete state2.geometry.studioSceneIndex;
+        persistScenes();
+      });
+    }
+    function loadScene(i) {
+      if (!scenes[i]) return;
+      const next = sanitizeStudio(scenes[i].state);
+      next.sceneTitle = scenes[i].title;
+      next.scenePhase = scenes[i].phase;
+      if (next.tool === "legacy" && next.legacy) Object.assign(state2.geometry, next.legacy);
+      state2.geometry.studio = next;
+      state2.geometry.studioSceneIndex = i;
+      render2();
+    }
+    if (Number.isInteger(state2.geometry.studioSceneIndex)) sceneCursor = state2.geometry.studioSceneIndex;
+    on("scene-title", "input", (e) => s.sceneTitle = e.target.value);
+    on("scene-phase", "change", (e) => s.scenePhase = e.target.value);
+    on("save-scene", "click", () => {
+      if (!s.sceneTitle.trim()) {
+        toast2("D\xEA um t\xEDtulo \xE0 cena.");
+        return;
+      }
+      if (scenes.length >= 40) {
+        toast2("Limite de 40 cenas. Exporte ou remova uma cena.");
+        return;
+      }
+      scenes.push({ title: s.sceneTitle, phase: s.scenePhase, state: sanitizeStudio(s) });
+      sceneCursor = scenes.length - 1;
+      state2.geometry.studioSceneIndex = sceneCursor;
+      persistScenes();
+      toast2("Cena guardada na sequ\xEAncia.");
+    });
+    on("scene-prev", "click", () => loadScene(sceneCursor - 1));
+    on("scene-next", "click", () => loadScene(sceneCursor + 1));
+    on("export-scenes", "click", () => download(JSON.stringify({ format: "explore-geometria", version: 1, scenes }, null, 2), "aula-geometria.json", "application/json"));
+    on("import-scenes", "click", () => $2("#scene-file").click());
+    on("scene-file", "change", async (e) => {
+      try {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 2e6) throw Error("O arquivo excede 2 MB. Abra uma sequ\xEAncia menor.");
+        const imported = readLesson(JSON.parse(await file.text()));
+        if (imported.length + scenes.length > 40) throw Error("A importa\xE7\xE3o ultrapassa 40 cenas. Remova cenas ou abra uma sequ\xEAncia menor.");
+        scenes.push(...imported);
+        persistScenes();
+        toast2(`${imported.length} cenas acrescentadas \xE0 sequ\xEAncia.`);
+      } catch (error) {
+        toast2(error instanceof SyntaxError ? "O arquivo n\xE3o cont\xE9m JSON v\xE1lido." : error.message);
+      } finally {
+        e.target.value = "";
+      }
+    });
+    const removeExpanded = bindExpandedView($2(".stage-column"), $2("#expand-stage"));
+    function draw() {
+      const m = measures(s), round = isRound(s), tool = s.mode === "explore" ? s.tool : "single";
+      let title = SHAPES[s.shape], captionB = "", second = "", first = "", explanation = "", results = "";
+      const value = (x, pi2 = false) => s.hideAnswers ? "\u2014" : formatMeasure(x, s, pi2);
+      const row2 = (label, val) => `<div><span>${label}</span><strong>${esc(s.hideAnswers ? "\u2014" : val)}</strong></div>`;
+      const spanFor = (a, b) => Math.max(...[a, b].flatMap((x) => model(x).vertices.map((p) => 2 * norm(p))));
+      let captionA = SHAPES[s.shape];
+      if (tool === "pair") {
+        first = renderSolid(s);
+        if (s.shape !== "esfera") {
+          second = renderSolid(s, { net: true });
+          captionB = "Planifica\xE7\xE3o \xB7 mesma face em destaque";
+          explanation = "<p>Selecione uma face em qualquer representa\xE7\xE3o. As bases aparecem em verde; as faces laterais t\xEAm cores distintas.</p>";
+        } else explanation = "<p>A esfera n\xE3o possui planifica\xE7\xE3o plana exata sem deforma\xE7\xE3o. Explore suas se\xE7\xF5es, escala ou constru\xE7\xE3o por revolu\xE7\xE3o.</p>";
+      } else if (tool === "slice") {
+        const sec = mobileSection(s);
+        first = renderSolid(s, { section: sec });
+        second = renderSection(sec, s);
+        captionB = sec.area < 1e-8 ? "Plano de apoio / se\xE7\xE3o degenerada" : isRound(s) ? "Se\xE7\xE3o isolada \xB7 malha aproximada" : `Se\xE7\xE3o isolada \xB7 ${sec.points.length} lados`;
+        results = row2("\xC1rea da se\xE7\xE3o", s.hideAnswers ? "\u2014" : fmt2(sec.area, 3) + " u.a.") + row2("Per\xEDmetro", s.hideAnswers ? "\u2014" : fmt2(sec.sides.reduce((a, b) => a + b, 0), 3) + " u.c.");
+        explanation = `<p>${isRound(s) ? "Nas superf\xEDcies curvas, a se\xE7\xE3o e suas medidas s\xE3o aproxima\xE7\xF5es da malha." : "O pol\xEDgono \xE9 calculado pela interse\xE7\xE3o do plano com as arestas; os comprimentos est\xE3o indicados na se\xE7\xE3o."} Incline o plano e observe quando muda o n\xFAmero de lados.</p>`;
+      } else if (tool === "compare" || tool === "scale") {
+        const t = tool === "scale" ? { ...s, a: s.a * s.k, b: s.b * s.k, h: s.h * s.k, top: s.top * s.k, points: s.points.map((p) => ({ ...p, p: scale(p.p, s.k) })) } : comparison(s), n2 = measures(t), span = spanFor(s, t);
+        first = renderSolid(s, { span });
+        second = renderSolid(t, { span });
+        captionB = tool === "scale" ? `C\xF3pia \xB7 k = ${fmt2(s.k)}` : SHAPES[t.shape];
+        results = tool === "scale" ? row2("Comprimentos \xB7 k", fmt2(s.k)) + row2("\xC1reas \xB7 k\xB2", fmt2(s.k ** 2)) + row2("Volumes \xB7 k\xB3", fmt2(s.k ** 3)) : row2("Volume A", metricText(s, "volume") + " u.v.") + row2("Volume B", metricText(t, "volume") + " u.v.") + row2("Raz\xE3o V\u1D66 / V\u2090", s.hideAnswers ? "\u2014" : fmt2(n2.volume / m.volume, 3));
+        explanation = tool === "scale" ? `<p>V\u2090 = ${esc(metricText(s, "volume"))} e V\u1D66 = ${esc(metricText(t, "volume"))} u.v. Dobrar todos os comprimentos multiplica a \xE1rea por 4 e o volume por 8.</p>` : `<p>A: base ${esc(metricText(s, "base"))} u.a.; altura ${fmt2(m.height)}. B: base ${esc(value(n2.base, isRound(t)))} u.a.; altura ${fmt2(n2.height)}; raio/lado ${fmt2(t.a)}${t.shape === "prisma" ? "; largura " + fmt2(t.b) : ""}. ${s.link === "baseHeight" ? "Quando base e altura coincidem, o cone ou a pir\xE2mide t\xEAm \u2153 do volume do cilindro ou prisma correspondente." : ""}${t.shape !== s.second ? " O cubo foi convertido em prisma retangular para satisfazer os dois v\xEDnculos." : ""}${t.shape === "esfera" && ["base", "baseHeight"].includes(s.link) ? " A esfera n\xE3o tem base; esse v\xEDnculo n\xE3o se aplica." : ""}</p>`;
+      } else if (tool === "nested") {
+        let outer, inner, relationText;
+        const r = s.a;
+        if (s.nested === "sphereCube") {
+          outer = { ...s, shape: "cubo", a: 2 * r };
+          inner = { ...s, shape: "esfera", a: r };
+          relationText = "Aresta do cubo = 2r. A esfera toca o centro de cada uma das seis faces.";
+        } else if (s.nested === "coneCylinder") {
+          outer = { ...s, shape: "cilindro" };
+          inner = { ...s, shape: "cone", frustum: false };
+          relationText = "Mesmos raio e altura: Vcone = Vcilindro / 3. A geratriz satisfaz g\xB2 = r\xB2 + h\xB2.";
+        } else {
+          const half = r * s.nestedRatio;
+          outer = { ...s, shape: "esfera" };
+          inner = { ...s, shape: "cilindro", a: Math.sqrt(r * r - half * half), h: 2 * half };
+          relationText = `r\xB2cilindro + (h/2)\xB2 = R\xB2esfera. Raio do cilindro = ${fmt2(inner.a, 3)}; altura = ${fmt2(inner.h, 3)}.`;
+        }
+        inner = { ...inner, frustum: false, points: [], segments: [], planes: [], angles: [] };
+        outer = { ...outer, frustum: false };
+        if (s.nested === "cylinderSphere") {
+          const count = constructionPoints(inner).length;
+          inner.points = [{ p: [0, 0, 0], name: "O" }, { p: [0, inner.h / 2, 0], name: "M" }, { p: [inner.a, inner.h / 2, 0], name: "P" }];
+          inner.segments = [{ ids: [count, count + 1], name: "h/2", dx: -36, dy: -6, ends: "none" }, { ids: [count + 1, count + 2], name: "r", dx: 8, dy: -16, ends: "none" }, { ids: [count, count + 2], name: "R", dx: 36, dy: 12, ends: "none" }];
+          inner.angles = [{ ids: [count, count + 1, count + 2], name: "", dx: 0, dy: 20 }];
+        }
+        if (s.nested === "coneCylinder") inner.segments = [{ ids: [1, 2], name: "g", dx: 20, dy: -10, ends: "none" }];
+        const scaleSpan = spanFor(outer, inner);
+        first = renderSolid({ ...outer, fill: false, showMeasures: s.nested !== "cylinderSphere", showLabels: false, points: [], segments: [], planes: [], angles: [] }, { span: scaleSpan, origin: true }) + renderSolid({ ...inner, fill: true, showMeasures: s.nested !== "cylinderSphere", showLabels: false, hideAnswers: s.nested === "cylinderSphere" || s.hideAnswers }, { span: scaleSpan, origin: true, ghost: true });
+        captionA = SHAPES[inner.shape] + " em " + SHAPES[outer.shape].toLowerCase();
+        results = row2("Volume interno", value(measures(inner).volume, true) + " u.v.") + row2("Volume externo", value(measures(outer).volume, isRound(outer)) + " u.v.");
+        explanation = `<p>${relationText}</p>`;
+      } else if (tool === "cavalieri") {
+        const a = { ...s, shape: s.cavalieri === "cone" ? "cilindro" : "prisma", frustum: false, points: [], segments: [], planes: [], angles: [] }, b = { ...a, shape: s.cavalieri === "cone" ? "cone" : "prisma" }, am = model(a), bm = model(b), H = a.h, d = -H / 2 + s.level * H;
+        if (s.cavalieri === "shear") {
+          const shear = (p) => [p[0] + s.shear * (p[1] / H + 0.5), p[1], p[2]];
+          bm.faces = bm.faces.map((f) => ({ ...f, points: f.points.map(shear) }));
+          bm.vertices = bm.vertices.map(shear);
+        }
+        const sa = section(am.faces, [0, 1, 0], d), sb = section(bm.faces, [0, 1, 0], d), base = measures(a).base, other = s.cavalieri === "cone" ? base * (1 - s.level) ** 2 : base, span = Math.max(...am.vertices.concat(bm.vertices).map((p) => 2 * norm(p)));
+        first = renderSolid(a, { model: am, span, section: { ...sa, normal: [0, 1, 0], d, extent: a.a * 1.3 } });
+        second = renderSolid(b, { model: bm, span, section: { ...sb, normal: [0, 1, 0], d, extent: b.a * 1.3 } });
+        captionA = SHAPES[a.shape];
+        captionB = s.cavalieri === "cone" ? "Cone" : "Prisma obl\xEDquo";
+        results = row2("\xC1rea da se\xE7\xE3o A", value(base, s.cavalieri === "cone") + " u.a.") + row2("\xC1rea da se\xE7\xE3o B", value(other, s.cavalieri === "cone") + " u.a.") + row2("Altura comum", fmt2(H) + " u.c.");
+        explanation = s.cavalieri === "shear" ? `<p>Em toda altura t \u2208 [0, h], A\u2081(t) = A\u2082(t) = ab. As bases est\xE3o entre os mesmos planos paralelos; portanto, pelo princ\xEDpio de Cavalieri, V\u2081 = V\u2082 = ${esc(value(base * H))} u.v. A igualdade vale para todas as alturas, al\xE9m do corte exibido.</p>` : "<p>Acilindro(t) = \u03C0r\xB2 e Acone(t) = \u03C0r\xB2(1 \u2212 t/h)\xB2. As \xE1reas coincidem apenas na base. Assim, a hip\xF3tese de Cavalieri para volumes iguais n\xE3o \xE9 satisfeita; Vcone = Vcilindro / 3.</p>";
+      } else first = renderSolid(s);
+      if (tool === "decompose") {
+        explanation = `<div class="formula-parts" role="group" aria-label="Destacar parcelas da f\xF3rmula"><button data-highlight="base" aria-pressed="${s.highlight === "base"}">A\u1D66${m.topBase ? " + A\u1D66 menor" : ""} = ${esc(metricText(s, "base") + (m.topBase ? " + " + metricText(s, "topBase") : ""))}</button><span>+</span><button data-highlight="lateral" aria-pressed="${s.highlight === "lateral"}">A\u2097 = ${esc(metricText(s, "lateral"))}</button><span>= A\u209C</span><button data-highlight="volume" aria-pressed="${s.highlight === "volume"}">Volume</button></div><p>${s.shape === "esfera" ? "Esfera: A = 4\u03C0r\xB2; V = 4\u03C0r\xB3/3. A esfera n\xE3o tem bases." : isPyramid(s) ? s.frustum ? "Tronco: V = h(A\u1D66 + \u221A(A\u1D66A\u1D66 menor) + A\u1D66 menor)/3. A\u2097 = (P + Pmenor)g/2." : "Cone e pir\xE2mide: V = A\u1D66h/3. A\u2097 = Pg/2; g \xE9 a geratriz ou o ap\xF3tema lateral." : "Prisma e cilindro: V = A\u1D66h. A\u2097 = Ph; P \xE9 o per\xEDmetro da base."}</p>`;
+      }
+      if (!results) results = row2("\xC1rea total", metricText(s, "area") + " u.a.") + row2("Volume", metricText(s, "volume") + " u.v.") + (s.shape.startsWith("regular") ? row2("Ap\xF3tema da base", metricText(s, "apothem") + " u.c.") : "");
+      if (s.shape.startsWith("regular")) explanation += `<p>Base regular: P = ${s.n}a = ${esc(value(m.perimeter))}; ap = a / [2 tan(\u03C0/${s.n})]; A\u1D66 = P \xB7 ap / 2 = ${esc(metricText(s, "base"))} u.a.</p>`;
+      if (s.mode === "figure") explanation = `<p>A figura exportada tem ${fmt2(s.widthCm)} \xD7 ${fmt2(s.heightCm)} cm. O fundo \xE9 transparente; tra\xE7os e textos s\xE3o escuros para impress\xE3o.</p>`;
+      if (s.mode === "build") {
+        const pts = constructionPoints(s);
+        explanation = "<p>Selecione dois pontos para criar um segmento ou tr\xEAs para definir um plano ou medir um \xE2ngulo.</p>";
+        if (s.segments.length >= 2) {
+          const [a, b] = s.segments.slice(-2), ps = [...a.ids, ...b.ids].map((i) => pts[i]);
+          if (ps.every(Boolean)) {
+            const r = relation(...ps);
+            explanation += `<p>${esc(a.name)} ${r || "e"} ${esc(b.name)}: ${r === "\u2225" ? "segmentos paralelos" : r === "\u22A5" ? "segmentos perpendiculares" : "sem rela\xE7\xE3o de paralelismo ou perpendicularidade"}.</p>`;
+          }
+        }
+        $2("#selection-hint").textContent = s.selected.length ? "Selecionados: " + s.selected.map((i) => pointName(s, i)).join(", ") : "Selecione os pontos na figura ou pelos campos. No \xE2ngulo, o segundo ponto \xE9 o v\xE9rtice.";
+      }
+      $2("#studio-title").textContent = s.mode === "explore" ? TOOLS[tool] || title : MODES[s.mode] + " \xB7 " + title;
+      $2("#caption-a").textContent = captionA;
+      $2("#caption-b").textContent = captionB;
+      $2("#studio-solid").innerHTML = first;
+      $2("#studio-secondary").innerHTML = second;
+      $2("#second-figure").hidden = !second;
+      $2("#studio-canvases").classList.toggle("single", !second);
+      $2("#studio-canvases").classList.toggle("print-preview", s.mode === "figure");
+      $2("#studio-results").innerHTML = results;
+      $2("#studio-explanation").innerHTML = s.hideAnswers && s.mode === "explore" ? "<p>Valores ocultos. Desative \u201COcultar valores; manter letras\u201D em Apar\xEAncia e medidas para conferir os resultados.</p>" : explanation;
+      $2("#studio-hint").textContent = s.mode === "build" ? "Selecione os pontos \xB7 Arraste o fundo para girar" : s.mode === "figure" ? "Arraste os r\xF3tulos para ajustar \xB7 Setas giram a figura" : "Arraste para girar \xB7 Role para ampliar";
+      const fs = tool === "pair" ? model(s).faces : [], unique = [...new Map(fs.map((f) => [f.id, f])).values()];
+      $2("#face-picker").innerHTML = unique.length ? `<span>Relacionar faces</span><button data-pick-face="" aria-pressed="${!s.face}">Todas</button>` + unique.map((f, i) => `<button data-pick-face="${esc(f.id)}" aria-pressed="${s.face === f.id}">${f.group === "base" ? "Base " + (f.id === "base0" ? "1" : "2") : f.id === "lateral" ? "Lateral" : "Face " + (i + 1)}</button>`).join("") : "";
+      document.querySelectorAll("[data-pick-face]").forEach((el) => el.onclick = () => {
+        s.face = el.dataset.pickFace;
+        draw();
+      });
+      document.querySelectorAll("[data-highlight]").forEach((el) => el.onclick = () => {
+        s.face = "";
+        s.highlight = s.highlight === el.dataset.highlight ? "all" : el.dataset.highlight;
+        draw();
+      });
+    }
+    draw();
+    drawScenes();
+    common2();
+    return () => {
+      cleanups.forEach((fn) => fn());
+      removeExpanded();
+    };
+  }
+  function mountClassicScenes(ctx) {
+    const { $: $2, state: state2, render: render2, toast: toast2 } = ctx;
+    let scenes = getScenes();
+    $2(".stage-column").insertAdjacentHTML("beforeend", `<details class="lesson-sequence" open><summary>Cenas e sequ\xEAncia de aula</summary><div class="scene-tools">${field("classic-scene-title", "T\xEDtulo da cena", "Experimento")}${button("classic-save", "Guardar esta cena")}</div><ol id="classic-scenes" class="scene-list"></ol><div class="inline-actions">${button("classic-export", "Salvar aula em arquivo")}${button("classic-import", "Abrir arquivo de aula")}<input hidden type="file" id="classic-file" accept=".json,application/json"></div><p class="small" id="classic-scene-status">Guarde a abertura, a revolu\xE7\xE3o ou o corte junto das outras cenas da aula.</p></details>`);
+    const save = () => {
+      try {
+        localStorage.setItem("explore-geometry-scenes", JSON.stringify({ format: "explore-geometria", version: 1, scenes }));
+      } catch {
+        $2("#classic-scene-status").textContent = "O navegador n\xE3o permitiu salvar. Exporte a sequ\xEAncia em arquivo.";
+      }
+      list();
+    };
+    function list() {
+      $2("#classic-scenes").innerHTML = scenes.map((c, i) => `<li><button data-classic-load="${i}"><span>${esc(c.phase)}</span>${esc(c.title)}</button></li>`).join("");
+      $2("#classic-export").disabled = !scenes.length;
+      document.querySelectorAll("[data-classic-load]").forEach((el) => el.onclick = () => {
+        const i = +el.dataset.classicLoad, next = sanitizeStudio(scenes[i].state);
+        if (next.tool === "legacy" && next.legacy) Object.assign(state2.geometry, next.legacy);
+        state2.geometry.studio = next;
+        state2.geometry.studioSceneIndex = i;
+        render2();
+      });
+    }
+    $2("#classic-save").onclick = () => {
+      const title = $2("#classic-scene-title").value.trim();
+      if (!title) {
+        toast2("D\xEA um t\xEDtulo \xE0 cena.");
+        return;
+      }
+      if (scenes.length >= 40) {
+        toast2("Limite de 40 cenas. Remova uma cena no modo Explorar.");
+        return;
+      }
+      const { studio, studioSceneIndex, ...legacy } = state2.geometry;
+      scenes.push({ title: title.slice(0, 80), phase: "Experimento", state: sanitizeStudio({ ...studio, tool: "legacy", legacy }) });
+      save();
+      toast2("Cena guardada com os movimentos atuais.");
+    };
+    $2("#classic-export").onclick = () => download(JSON.stringify({ format: "explore-geometria", version: 1, scenes }, null, 2), "aula-geometria.json", "application/json");
+    $2("#classic-import").onclick = () => $2("#classic-file").click();
+    $2("#classic-file").onchange = async (e) => {
+      try {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 2e6) throw Error("O arquivo excede 2 MB.");
+        const next = readLesson(JSON.parse(await file.text()));
+        if (next.length + scenes.length > 40) throw Error("A sequ\xEAncia ultrapassa 40 cenas.");
+        scenes.push(...next);
+        save();
+        toast2("Cenas acrescentadas \xE0 sequ\xEAncia.");
+      } catch (error) {
+        toast2(error instanceof SyntaxError ? "Arquivo JSON inv\xE1lido." : error.message);
+      } finally {
+        e.target.value = "";
+      }
+    };
+    list();
+  }
+
+  // outputs/exploracao-matematica/assets/solid-formulas.js
   var v = (x) => `<mi>${x}</mi>`;
   var n = (x) => `<mn>${x}</mn>`;
   var op = (x) => `<mo>${x}</mo>`;
@@ -1544,8 +2640,22 @@
     return `<div class="solid-math">${math(label + op("=") + A)}${math(v("V") + op("=") + V)}</div><p>u.a.: unidades de \xE1rea \xB7 u.v.: unidades de volume.</p>`;
   }
 
-  // assets/geometry-lab.js
+  // outputs/exploracao-matematica/assets/geometry-lab.js
   function mountGeometry(ctx) {
+    if (ctx.state.geometry.studio?.tool !== "legacy") return mountWorkbench(ctx);
+    const cleanup = mountLegacyGeometry(ctx);
+    const nav = document.createElement("div");
+    nav.innerHTML = modeNav("explore");
+    document.querySelector(".workspace").before(nav);
+    nav.querySelectorAll("[data-mode]").forEach((el) => el.onclick = () => {
+      const s = ctx.state.geometry;
+      s.studio = { ...s.studio, mode: el.dataset.mode, tool: "pair", shape: s.type, a: s.a, b: s.b, h: s.h, top: s.top, frustum: s.frustum };
+      ctx.render();
+    });
+    mountClassicScenes(ctx);
+    return cleanup;
+  }
+  function mountLegacyGeometry(ctx) {
     const {
       $: $2,
       fmt: fmt2,
@@ -2152,7 +3262,7 @@
     svg.innerHTML = html;
   }
 
-  // assets/graph-analysis.js
+  // outputs/exploracao-matematica/assets/graph-analysis.js
   function findIntersections(curves, view) {
     const points = [], n2 = 600, span = view.xmax - view.xmin;
     const tolerance = Math.max(1e-10, (view.ymax - view.ymin) * 1e-9);
@@ -2275,101 +3385,7 @@
     return result.sort((a, b) => a.x - b.x);
   }
 
-  // assets/plot-utils.js
-  function cmToPixels(cm, dpi = 96) {
-    return Math.round(cm * dpi / 2.54);
-  }
-  function zoomWindow(view, factor, anchorX = (view.xmin + view.xmax) / 2, anchorY = (view.ymin + view.ymax) / 2) {
-    const sx = view.xmax - view.xmin, sy = view.ymax - view.ymin;
-    factor = Math.max(
-      1e-4 / Math.min(sx, sy),
-      Math.min(2e4 / Math.max(sx, sy), factor)
-    );
-    const axis = (lo, hi, anchor) => {
-      let a = anchor + (lo - anchor) * factor, b = anchor + (hi - anchor) * factor;
-      if (a < -1e4) {
-        b += -1e4 - a;
-        a = -1e4;
-      }
-      if (b > 1e4) {
-        a -= b - 1e4;
-        b = 1e4;
-      }
-      return [a, b];
-    };
-    const [xmin, xmax] = axis(view.xmin, view.xmax, anchorX), [ymin, ymax] = axis(view.ymin, view.ymax, anchorY);
-    return { xmin, xmax, ymin, ymax };
-  }
-  function crc32(bytes) {
-    let crc = 4294967295;
-    for (const byte of bytes) {
-      crc ^= byte;
-      for (let k = 0; k < 8; k++) crc = crc >>> 1 ^ (crc & 1 ? 3988292384 : 0);
-    }
-    return (crc ^ 4294967295) >>> 0;
-  }
-  function pngWithDpi(bytes, dpi = 300) {
-    const input = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-    if (input.length < 33 || input[0] !== 137 || input[1] !== 80)
-      throw Error("PNG inv\xE1lido.");
-    const chunk = new Uint8Array(21), v2 = new DataView(chunk.buffer);
-    v2.setUint32(0, 9);
-    chunk.set([112, 72, 89, 115], 4);
-    const ppm = Math.round(dpi / 0.0254);
-    v2.setUint32(8, ppm);
-    v2.setUint32(12, ppm);
-    chunk[16] = 1;
-    v2.setUint32(17, crc32(chunk.slice(4, 17)));
-    const parts = [input.slice(0, 33), chunk];
-    let offset = 33;
-    while (offset + 12 <= input.length) {
-      const len = new DataView(
-        input.buffer,
-        input.byteOffset + offset,
-        4
-      ).getUint32(0), end = offset + 12 + len;
-      if (end > input.length) throw Error("PNG incompleto.");
-      if (String.fromCharCode(...input.slice(offset + 4, offset + 8)) !== "pHYs")
-        parts.push(input.slice(offset, end));
-      offset = end;
-    }
-    const out = new Uint8Array(parts.reduce((n2, b) => n2 + b.length, 0));
-    let pos = 0;
-    for (const p of parts) {
-      out.set(p, pos);
-      pos += p.length;
-    }
-    return out;
-  }
-  function panWindow(view, dx, dy) {
-    dx = Math.max(-1e4 - view.xmin, Math.min(1e4 - view.xmax, dx));
-    dy = Math.max(-1e4 - view.ymin, Math.min(1e4 - view.ymax, dy));
-    return {
-      xmin: view.xmin + dx,
-      xmax: view.xmax + dx,
-      ymin: view.ymin + dy,
-      ymax: view.ymax + dy
-    };
-  }
-  function gestureWindow(view, geometry2, start, current2) {
-    const midpoint = (ps) => ({
-      x: ps.reduce((n2, p) => n2 + p.x, 0) / ps.length,
-      y: ps.reduce((n2, p) => n2 + p.y, 0) / ps.length
-    });
-    const a = midpoint(start), b = midpoint(current2);
-    const distance = (ps) => Math.hypot(ps[1].x - ps[0].x, ps[1].y - ps[0].y);
-    const factor = start.length === 2 ? Math.max(1, distance(start)) / Math.max(1, distance(current2)) : 1;
-    const anchorX = view.xmin + (a.x - geometry2.left) / geometry2.W * (view.xmax - view.xmin);
-    const anchorY = view.ymax - (a.y - geometry2.top) / geometry2.H * (view.ymax - view.ymin);
-    const next = zoomWindow(view, factor, anchorX, anchorY);
-    return panWindow(
-      next,
-      -(b.x - a.x) * (next.xmax - next.xmin) / geometry2.W,
-      (b.y - a.y) * (next.ymax - next.ymin) / geometry2.H
-    );
-  }
-
-  // assets/plot.js
+  // outputs/exploracao-matematica/assets/plot.js
   var xml = (s) => String(s).replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
@@ -2432,9 +3448,9 @@
     };
   }
   function curvePath(fn, o, breaks = []) {
-    const g = graphGeometry(o), { X, Y } = g, span = o.xmax - o.xmin, height = o.ymax - o.ymin;
+    const g = graphGeometry(o), { X, Y } = g, span = o.xmax - o.xmin, height2 = o.ymax - o.ymin;
     let d = "", last = null;
-    const valid = (p) => Number.isFinite(p.y) && Math.abs(p.y) < 1e100, inside = (p) => valid(p) && p.y >= o.ymin - height * 0.25 && p.y <= o.ymax + height * 0.25;
+    const valid = (p) => Number.isFinite(p.y) && Math.abs(p.y) < 1e100, inside = (p) => valid(p) && p.y >= o.ymin - height2 * 0.25 && p.y <= o.ymax + height2 * 0.25;
     const emit = (p, q) => {
       if (!valid(p) || !valid(q)) {
         last = null;
@@ -2448,7 +3464,7 @@
         last = null;
         return;
       }
-      if (!last || Math.abs(last.x - p.x) > span * 1e-8 || Math.abs(last.y - p.y) > height * 1e-8)
+      if (!last || Math.abs(last.x - p.x) > span * 1e-8 || Math.abs(last.y - p.y) > height2 * 1e-8)
         d += `M${X(p.x).toFixed(2)},${Y(p.y).toFixed(2)}`;
       d += `L${X(q.x).toFixed(2)},${Y(q.y).toFixed(2)}`;
       last = q;
@@ -2459,7 +3475,7 @@
         Math.abs(p.y - m.y),
         Math.abs(q.y - m.y)
       ) : Infinity;
-      if (depth < 9 && (!all || curvature > 1.4 || range2 > height * 0.7)) {
+      if (depth < 9 && (!all || curvature > 1.4 || range2 > height2 * 0.7)) {
         if (!valid(p) && !valid(q) && !valid(m)) {
           last = null;
           return;
@@ -2468,7 +3484,7 @@
         segment(m, q, depth + 1);
         return;
       }
-      if (!all || curvature > 40 || range2 > height * 4) {
+      if (!all || curvature > 40 || range2 > height2 * 4) {
         last = null;
         return;
       }
@@ -2856,17 +3872,17 @@
     };
   }
 
-  // assets/functions-lab.js
+  // outputs/exploracao-matematica/assets/functions-lab.js
   var names = ["f", "g", "h", "p", "q", "r"];
-  var field = (id, label, value, extra = "") => `<label class="field compact-field" for="${id}"><span>${label}</span><input id="${id}" value="${xml(value)}" ${extra}></label>`;
-  var numeric = (id, label, value, extra = "") => field(id, label, value, 'type="number" step="any" ' + extra);
+  var field2 = (id, label, value, extra = "") => `<label class="field compact-field" for="${id}"><span>${label}</span><input id="${id}" value="${xml(value)}" ${extra}></label>`;
+  var numeric = (id, label, value, extra = "") => field2(id, label, value, 'type="number" step="any" ' + extra);
   function viewportFields(o) {
     return `<div class="field-grid">${[
       ["xmin", "x m\xEDnimo"],
       ["xmax", "x m\xE1ximo"],
       ["ymin", "y m\xEDnimo"],
       ["ymax", "y m\xE1ximo"]
-    ].map(([k, l]) => field("window-" + k, l, decimal(o[k], 5))).join(
+    ].map(([k, l]) => field2("window-" + k, l, decimal(o[k], 5))).join(
       ""
     )}</div><button id="apply-window" class="wide-button">Aplicar janela</button><p class="small error" id="window-error" role="status"></p>`;
   }
@@ -2908,7 +3924,7 @@
     };
     function equationRows() {
       return rows.map(
-        (q, i) => `<div class="expression-row"><label class="expression-field" for="expression-${i}"><span>${names[i + (free ? 0 : 1)]}(x) =</span><input id="expression-${i}" value="${xml(q.expression)}" maxlength="240" placeholder="Digite uma fun\xE7\xE3o" autocomplete="off" spellcheck="false"></label><div class="expression-switches">${check2("visible-" + i, "Mostrar", q.visible)}${free ? check2("equation-" + i, "Mostrar equa\xE7\xE3o", q.showEquation) : ""}<button data-remove-expression="${i}" aria-label="Remover fun\xE7\xE3o ${names[i + (free ? 0 : 1)]}" ${rows.length === 1 ? "disabled" : ""}>\xD7</button></div>${free ? `<div class="equation-domain"><span>Dom\xEDnio de x</span>${field("min-" + i, "M\xEDnimo", q.min, 'placeholder="\u2212\u221E" aria-label="In\xEDcio do dom\xEDnio de ' + names[i] + '"')}${field("max-" + i, "M\xE1ximo", q.max, 'placeholder="+\u221E" aria-label="Fim do dom\xEDnio de ' + names[i] + '"')}</div>${numeric("stroke-" + i, "Espessura da curva (pt)", q.strokeWidth ?? 1, 'min="0.25" max="6" step="0.25"')}` : ""}<p class="small error" id="expression-error-${i}" role="status"></p></div>`
+        (q, i) => `<div class="expression-row"><label class="expression-field" for="expression-${i}"><span>${names[i + (free ? 0 : 1)]}(x) =</span><input id="expression-${i}" value="${xml(q.expression)}" maxlength="240" placeholder="Digite uma fun\xE7\xE3o" autocomplete="off" spellcheck="false"></label><div class="expression-switches">${check2("visible-" + i, "Mostrar", q.visible)}${free ? check2("equation-" + i, "Mostrar equa\xE7\xE3o", q.showEquation) : ""}<button data-remove-expression="${i}" aria-label="Remover fun\xE7\xE3o ${names[i + (free ? 0 : 1)]}" ${rows.length === 1 ? "disabled" : ""}>\xD7</button></div>${free ? `<div class="equation-domain"><span>Dom\xEDnio de x</span>${field2("min-" + i, "M\xEDnimo", q.min, 'placeholder="\u2212\u221E" aria-label="In\xEDcio do dom\xEDnio de ' + names[i] + '"')}${field2("max-" + i, "M\xE1ximo", q.max, 'placeholder="+\u221E" aria-label="Fim do dom\xEDnio de ' + names[i] + '"')}</div>${numeric("stroke-" + i, "Espessura da curva (pt)", q.strokeWidth ?? 1, 'min="0.25" max="6" step="0.25"')}` : ""}<p class="small error" id="expression-error-${i}" role="status"></p></div>`
       ).join("") + `<button id="add-expression" class="wide-button" ${rows.length >= 5 ? "disabled" : ""}>\uFF0B Adicionar fun\xE7\xE3o <span>${rows.length}/5</span></button>`;
     }
     function familyControls() {
@@ -2924,7 +3940,7 @@
       ) : ""}<div class="main-equation"><span class="symbolic-formula">${familyMathML(c)}</span>${check2("main-visible", "Mostrar", c.visible)}</div><div class="parameters">${PARAMS[c.type].map(([k, l, min, max, step]) => `<div class="parameter"><label for="coef-${k}"><b>${k}</b><span>${l}</span></label><div class="parameter-values"><input type="range" id="coef-${k}" min="${Math.min(min, c[k])}" max="${Math.max(max, c[k])}" step="${step}" value="${c[k]}" aria-label="Coeficiente ${k}"><input type="number" id="value-${k}" step="any" value="${Number(c[k].toFixed(4))}" aria-label="Valor de ${k}"><button id="play-${k}" aria-label="Animar coeficiente ${k}" aria-pressed="false">\u25B6</button></div></div>`).join("")}</div><button id="stop-animation" class="text-button compact-pause">Pausar anima\xE7\xF5es</button><p class="small error" id="family-error" role="status"></p><details class="control-section main-domain"><summary>Dom\xEDnio da fun\xE7\xE3o principal</summary><p id="natural-domain" class="small"></p>${check2("limit-domain", "Limitar intervalo", c.domain)}<div id="main-domain-fields" class="field-grid" ${c.domain ? "" : "hidden"}>${numeric("domain-min", "In\xEDcio", c.min)}${numeric("domain-max", "Fim", c.max)}</div></details><div class="control-section comparisons"><h2>Comparar com outras fun\xE7\xF5es</h2><p class="small">Digite at\xE9 5 express\xF5es. Use a, b, c e d para acompanhar os coeficientes.</p>${equationRows()}<button id="clear-functions" class="wide-button">Limpar fun\xE7\xF5es</button></div><details class="control-section"><summary>Janela do gr\xE1fico</summary>${viewportFields(s)}</details>${axisPositions()}${specialControls()}<div id="point-list">${pointList()}</div>`;
     }
     function assessmentControls() {
-      return `<div class="control-title">Gr\xE1fico para avalia\xE7\xF5es</div>${equationRows()}<details class="syntax-help"><summary>Como escrever as fun\xE7\xF5es</summary><p class="small">Use x^2, 2x, sen(x), cos(x), tan(x), sqrt(x), ln(x), log(x) e |x|. Use pi para \u03C0. Dom\xEDnio vazio mant\xE9m o dom\xEDnio natural.</p></details><details class="control-section"><summary>Janela do gr\xE1fico</summary>${viewportFields(f)}</details><details class="control-section"><summary>Eixos e tipografia</summary><div class="field-grid">${field("xlabel", "Nome do eixo x", f.xlabel, 'maxlength="30"')}${field("ylabel", "Nome do eixo y", f.ylabel, 'maxlength="30"')}</div>${axisPositions()}${field("x-step", "Passo do eixo x", f.xstep, 'placeholder="Autom\xE1tico \xB7 ex.: 1 ou pi/2"')}${field("y-step", "Passo do eixo y", f.ystep, 'placeholder="Autom\xE1tico \xB7 ex.: 1 ou 0,5"')}<p id="step-error" class="small error" role="status"></p>${select2(
+      return `<div class="control-title">Gr\xE1fico para avalia\xE7\xF5es</div>${equationRows()}<details class="syntax-help"><summary>Como escrever as fun\xE7\xF5es</summary><p class="small">Use x^2, 2x, sen(x), cos(x), tan(x), sqrt(x), ln(x), log(x) e |x|. Use pi para \u03C0. Dom\xEDnio vazio mant\xE9m o dom\xEDnio natural.</p></details><details class="control-section"><summary>Janela do gr\xE1fico</summary>${viewportFields(f)}</details><details class="control-section"><summary>Eixos e tipografia</summary><div class="field-grid">${field2("xlabel", "Nome do eixo x", f.xlabel, 'maxlength="30"')}${field2("ylabel", "Nome do eixo y", f.ylabel, 'maxlength="30"')}</div>${axisPositions()}${field2("x-step", "Passo do eixo x", f.xstep, 'placeholder="Autom\xE1tico \xB7 ex.: 1 ou pi/2"')}${field2("y-step", "Passo do eixo y", f.ystep, 'placeholder="Autom\xE1tico \xB7 ex.: 1 ou 0,5"')}<p id="step-error" class="small error" role="status"></p>${select2(
         "tick-mode",
         "Valores nos eixos",
         [
@@ -2932,7 +3948,7 @@
           ["points", "Apenas pontos destacados"]
         ],
         f.tickMode
-      )}${check2("show-origin", "Mostrar zero na origem", f.showOrigin)}${check2("axes-bold", "Nomes dos eixos em negrito", f.axesBold)}${check2("radians", "Eixo x em radianos", f.radians)}${check2("grid", "Mostrar malha", f.grid)}<p class="small">Fonte: Calibri, quando instalada; alternativa sem serifa nos demais dispositivos. Nomes dos eixos sem it\xE1lico.</p></details>${specialControls()}<details class="control-section" id="points-panel"><summary>Inserir coordenadas</summary><div class="field-grid">${field("point-x", "Coordenada x", "0")}${field("point-y", "Coordenada y", "0")}</div>${field("point-label", "Nome do ponto (opcional)", "", 'maxlength="24"')}${check2("point-project", "Proje\xE7\xF5es nos eixos", true)}<button id="add-point" class="wide-button" ${f.points.length >= 12 ? "disabled" : ""}>\uFF0B Inserir ponto</button><p class="small error" id="point-error" role="status"></p><div id="point-list">${pointList()}</div></details><details class="control-section" open><summary>Tamanho da figura \xB7 cm</summary><div class="field-grid">${numeric("width-cm", "Largura (cm)", f.widthCm, 'min="6" max="30"')}${numeric("height-cm", "Altura (cm)", f.heightCm, 'min="4" max="25"')}</div><button id="apply-size" class="wide-button">Aplicar tamanho</button><p class="small error" id="size-error" role="status"></p><p class="small">Fundo transparente \xB7 SVG em tamanho f\xEDsico \xB7 PNG a 300 dpi.</p></details>`;
+      )}${check2("show-origin", "Mostrar zero na origem", f.showOrigin)}${check2("axes-bold", "Nomes dos eixos em negrito", f.axesBold)}${check2("radians", "Eixo x em radianos", f.radians)}${check2("grid", "Mostrar malha", f.grid)}<p class="small">Fonte: Calibri, quando instalada; alternativa sem serifa nos demais dispositivos. Nomes dos eixos sem it\xE1lico.</p></details>${specialControls()}<details class="control-section" id="points-panel"><summary>Inserir coordenadas</summary><div class="field-grid">${field2("point-x", "Coordenada x", "0")}${field2("point-y", "Coordenada y", "0")}</div>${field2("point-label", "Nome do ponto (opcional)", "", 'maxlength="24"')}${check2("point-project", "Proje\xE7\xF5es nos eixos", true)}<button id="add-point" class="wide-button" ${f.points.length >= 12 ? "disabled" : ""}>\uFF0B Inserir ponto</button><p class="small error" id="point-error" role="status"></p><div id="point-list">${pointList()}</div></details><details class="control-section" open><summary>Tamanho da figura \xB7 cm</summary><div class="field-grid">${numeric("width-cm", "Largura (cm)", f.widthCm, 'min="6" max="30"')}${numeric("height-cm", "Altura (cm)", f.heightCm, 'min="4" max="25"')}</div><button id="apply-size" class="wide-button">Aplicar tamanho</button><p class="small error" id="size-error" role="status"></p><p class="small">Fundo transparente \xB7 SVG em tamanho f\xEDsico \xB7 PNG a 300 dpi.</p></details>`;
     }
     function specialControls() {
       return `<details class="control-section" id="special-panel"><summary>Fixar pontos especiais</summary>${select2(
@@ -3473,10 +4489,7 @@
           toast2(e.message);
         }
       };
-    const removeExpanded = bindExpandedView(
-      $2(".stage-column"),
-      $2("#expand-stage")
-    );
+    const removeExpanded = bindExpandedView($2(".stage-column"), $2("#expand-stage"));
     refreshPoints();
     $2("#find-special").onclick = () => {
       const found = findSpecialPoints(
@@ -3521,11 +4534,11 @@
     };
   }
 
-  // assets/app.js
+  // outputs/exploracao-matematica/assets/app.js
   var $ = (s) => document.querySelector(s);
   var fmt = (n2, d = 2) => n2 === null || !Number.isFinite(n2) ? "\u2014" : n2.toLocaleString("pt-BR", { maximumFractionDigits: d });
   var pct = (n2) => n2 === null ? "indefinida" : fmt(n2 * 100, 1) + "%";
-  var esc = (s) => String(s).replace(
+  var esc2 = (s) => String(s).replace(
     /[&<>"']/g,
     (c) => ({
       "&": "&amp;",
@@ -3863,7 +4876,7 @@
     $("#main").innerHTML = shell(
       "Estat\xEDstica",
       "Encontre hist\xF3rias nos dados. Investigue o que as medidas revelam.",
-      `<div class="control-title">Seus dados <span>\u25A5</span></div><label class="field" for="data"><span>Valores do conjunto</span><textarea id="data" spellcheck="false">${esc(s.text)}</textarea></label><p class="small">Separe com espa\xE7o ou ponto e v\xEDrgula. Use v\xEDrgula para decimais: 4; 5,5; 7. At\xE9 500 valores.</p><button id="apply-data" class="primary wide">Atualizar dados</button><p class="error" id="data-error" role="alert"></p><div class="control-section"><h2>Experimente</h2><div class="inline-actions"><button id="outlier">+ Valor extremo</button><button id="example">Outro conjunto</button></div>${select(
+      `<div class="control-title">Seus dados <span>\u25A5</span></div><label class="field" for="data"><span>Valores do conjunto</span><textarea id="data" spellcheck="false">${esc2(s.text)}</textarea></label><p class="small">Separe com espa\xE7o ou ponto e v\xEDrgula. Use v\xEDrgula para decimais: 4; 5,5; 7. At\xE9 500 valores.</p><button id="apply-data" class="primary wide">Atualizar dados</button><p class="error" id="data-error" role="alert"></p><div class="control-section"><h2>Experimente</h2><div class="inline-actions"><button id="outlier">+ Valor extremo</button><button id="example">Outro conjunto</button></div>${select(
         "variance-type",
         "C\xE1lculo da dispers\xE3o",
         [
@@ -3944,7 +4957,7 @@
       html += `<path d="M70 ${V(n2)}H740" stroke="#e0e6dc"/><text x="57" y="${V(n2) + 4}" text-anchor="end" class="plot-label">${fmt(n2, 1)}</text>`;
     }
     bins.forEach(
-      (b, i) => html += `<rect x="${X(b.x) - width / 2}" y="${V(b.n)}" width="${width}" height="${340 - V(b.n)}" rx="4" fill="#94b57f"><title>${esc(b.label)}: ${b.n}</title></rect><text x="${X(b.x)}" y="${V(b.n) - 9}" text-anchor="middle" class="plot-value">${b.n}</text>${bins.length <= 12 || i % 2 === 0 ? `<text x="${X(b.x)}" y="364" text-anchor="middle" class="plot-label">${fmt(b.x, 1)}</text>` : ""}`
+      (b, i) => html += `<rect x="${X(b.x) - width / 2}" y="${V(b.n)}" width="${width}" height="${340 - V(b.n)}" rx="4" fill="#94b57f"><title>${esc2(b.label)}: ${b.n}</title></rect><text x="${X(b.x)}" y="${V(b.n) - 9}" text-anchor="middle" class="plot-value">${b.n}</text>${bins.length <= 12 || i % 2 === 0 ? `<text x="${X(b.x)}" y="364" text-anchor="middle" class="plot-label">${fmt(b.x, 1)}</text>` : ""}`
     );
     html += `<path d="M${X(m.mean)} 45V341" stroke="#7557a4" stroke-width="2" stroke-dasharray="6 5"/><text x="${Math.max(90, Math.min(680, X(m.mean) + 8))}" y="48" fill="#7557a4" font-family="sans-serif" font-size="12">M\xE9dia ${fmt(m.mean)}</text><text x="400" y="400" text-anchor="middle" class="plot-label">${binned ? "Valores agrupados em 12 intervalos (r\xF3tulos nos centros)" : "Valor observado"}</text>`;
     $("#stats-plot").innerHTML = html;
@@ -4062,11 +5075,11 @@
   }
   function conditionalLab(subnav) {
     const s = state.conditional;
-    let field2 = (id, label) => `<label class="field" for="group-${id}"><span>${label}</span><input type="number" id="group-${id}" value="${s[id]}" min="0" max="1000" step="1"></label>`;
+    let field3 = (id, label) => `<label class="field" for="group-${id}"><span>${label}</span><input type="number" id="group-${id}" value="${s[id]}" min="0" max="1000" step="1"></label>`;
     $("#main").innerHTML = shell(
       "Probabilidade",
       "Quando sabemos algo, o espa\xE7o de possibilidades muda.",
-      `<div class="control-title">Uma turma fict\xEDcia</div><p class="small"><strong>A:</strong> gosta de matem\xE1tica.<br><strong>B:</strong> participa do clube de ci\xEAncias.</p><div class="two-cols">${field2("a", "A e B")}${field2("b", "A e n\xE3o B")}${field2("c", "N\xE3o A e B")}${field2("d", "Nem A nem B")}</div><p class="error" id="conditional-error" role="alert"></p><div class="control-section">${select(
+      `<div class="control-title">Uma turma fict\xEDcia</div><p class="small"><strong>A:</strong> gosta de matem\xE1tica.<br><strong>B:</strong> participa do clube de ci\xEAncias.</p><div class="two-cols">${field3("a", "A e B")}${field3("b", "A e n\xE3o B")}${field3("c", "N\xE3o A e B")}${field3("d", "Nem A nem B")}</div><p class="error" id="conditional-error" role="alert"></p><div class="control-section">${select(
         "condition",
         "O que queremos saber?",
         [
@@ -4216,7 +5229,7 @@
   }
   function shareFallback(url) {
     showDialog(
-      `<h2>Compartilhar explora\xE7\xE3o</h2><p>Copie o link abaixo. Ele abre os mesmos par\xE2metros; lan\xE7amentos simulados come\xE7am do zero.</p><label class="field"><span>Link da atividade</span><textarea readonly>${esc(url)}</textarea></label>`
+      `<h2>Compartilhar explora\xE7\xE3o</h2><p>Copie o link abaixo. Ele abre os mesmos par\xE2metros; lan\xE7amentos simulados come\xE7am do zero.</p><label class="field"><span>Link da atividade</span><textarea readonly>${esc2(url)}</textarea></label>`
     );
   }
   function restore() {

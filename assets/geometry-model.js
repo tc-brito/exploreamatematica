@@ -480,6 +480,7 @@ export function sanitizeGeometry(raw) {
   clamp("zoom", 0.4, 2);
   clamp("rx", -Math.PI, Math.PI);
   clamp("ry", -100, 100);
+  if (raw.studio && typeof raw.studio === "object" && JSON.stringify(raw.studio).length < 100000) s.studio = raw.studio;
   return s;
 }
 

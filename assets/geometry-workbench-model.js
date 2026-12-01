@@ -1,0 +1,166 @@
+import { sanitizeGeometry, solidScene, cuboidNet, pyramidNet, frustumNet, area3D, add, scale, cross, norm } from './geometry-model.js';
+import { solidMetrics } from './math.js';
+export { add, scale, cross, norm, area3D };
+export const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+export const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
+export const unit=v=>scale(v,1/(norm(v)||1));
+export const SHAPES={cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma regular',piramide:'Pirâmide quadrangular',regularPyramid:'Pirâmide regular',cilindro:'Cilindro',cone:'Cone',esfera:'Esfera'};
+export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
+export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
+export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
+export const defaults=()=>({mode:'explore',tool:'pair',shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:false,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:true,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
+const number=(v,d,lo,hi)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
+const choice=(v,list,d)=>list.includes(v)?v:d;
+const short=(v,d='')=>typeof v==='string'?v.slice(0,80):d;
+export function sanitizeStudio(raw={}) {
+  const d=defaults(),s={...d};
+  for(const k of Object.keys(d))if(typeof d[k]==='boolean'&&typeof raw[k]==='boolean')s[k]=raw[k];
+  for(const [k,lo,hi] of [['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
+  s.n=Math.round(s.n);s.top=Math.min(s.a,s.top);
+  s.shape=choice(raw.shape,Object.keys(SHAPES),'cubo');s.second=choice(raw.second,Object.keys(SHAPES),'cilindro');
+  s.mode=choice(raw.mode,['explore','build','figure'],'explore');
+  s.tool=choice(raw.tool,['pair','compare','decompose','slice','scale','nested','cavalieri','legacy'],'pair');
+  s.highlight=choice(raw.highlight,['all','base','lateral','volume'],'all');
+  s.link=choice(raw.link,['none','height','radius','base','baseHeight','volume'],'baseHeight');
+  s.nested=choice(raw.nested,['sphereCube','cylinderSphere','coneCylinder'],'sphereCube');
+  s.cavalieri=choice(raw.cavalieri,['shear','cone'],'shear');
+  s.construction=choice(raw.construction,['segment','plane','angle'],'segment');
+  s.sceneTitle=short(raw.sceneTitle,'Hipótese');s.scenePhase=choice(raw.scenePhase,['Hipótese','Experimento','Conclusão'],'Hipótese');s.face=short(raw.face);
+  const validPoint=p=>Array.isArray(p)&&p.length===3&&p.every(x=>Number.isFinite(x)&&Math.abs(x)<=100);
+  s.points=Array.isArray(raw.points)?raw.points.slice(0,24).filter(p=>p&&validPoint(p.p)).map(p=>({p:p.p,name:short(p.name,'P')})):[];
+  s.labels={};if(raw.labels&&typeof raw.labels==='object')for(const [k,v] of Object.entries(raw.labels).slice(0,100))if(/^\d+$/.test(k)&&v&&typeof v==='object')s.labels[k]={name:short(v.name),dx:number(v.dx,10,-180,180),dy:number(v.dy,-12,-180,180)};
+  const ids=v=>Array.isArray(v)&&v.every(i=>Number.isInteger(i)&&i>=0&&i<100);
+  for(const [key,count]of [['segments',2],['planes',3],['angles',3]])s[key]=Array.isArray(raw[key])?raw[key].slice(0,24).filter(v=>v&&ids(v.ids)&&v.ids.length===count&&new Set(v.ids).size===count).map(v=>({ids:v.ids,name:short(v.name,key==='segments'?'d':'α'),value:short(v.value),dx:number(v.dx,10,-180,180),dy:number(v.dy,-12,-180,180),ends:choice(v.ends,['dot','arrow','tick','none'],'dot')})):[];
+  if(raw.legacy && typeof raw.legacy === "object"){ const {studio, ...legacy}=raw.legacy; s.legacy=sanitizeGeometry(legacy); }
+  return s;
+}
+export function regularBase(a,n,y=0) {
+  const radius=a/(2*Math.sin(Math.PI/n));
+  return Array.from({length:n},(_,i)=>[radius*Math.cos(2*Math.PI*i/n-Math.PI/2-Math.PI/n),y,radius*Math.sin(2*Math.PI*i/n-Math.PI/2-Math.PI/n)]);
+}
+const face=(points,id,group='lateral',smooth=false)=>({points,id,group,smooth});
+export function model(s, net=false) {
+  const H=height(s),tr=s.frustum&&isPyramid(s),regular=s.shape.startsWith('regular');
+  let faces=[];
+  if(regular){
+    const n=s.n,base=regularBase(s.a,n,-H/2),pyramid=s.shape==='regularPyramid',upper=regularBase(pyramid?(tr?s.top:0):s.a,n,H/2);
+    if(!net){
+      faces=[face(base,'base0','base')];
+      if(!pyramid||tr)faces.push(face(upper,'base1','base'));
+      for(let i=0;i<n;i++)faces.push(face(pyramid&&!tr?[base[i],base[(i+1)%n],[0,H/2,0]]:[base[i],base[(i+1)%n],upper[(i+1)%n],upper[i]],'side'+i));
+    }else if(pyramid){
+      const flat=regularBase(s.a,n),apothem=s.a/(2*Math.tan(Math.PI/n)),topA=tr?s.top/(2*Math.tan(Math.PI/n)):0,g=Math.hypot(H,apothem-topA);
+      faces=[face(flat,'base0','base')];
+      for(let i=0;i<n;i++){
+        const p=flat[i],q=flat[(i+1)%n],mid=scale(add(p,q),.5),out=unit(mid),dir=unit(sub(q,p)),tip=add(mid,scale(out,g));
+        const u=add(tip,scale(dir,-(tr?s.top:0)/2)),v=add(tip,scale(dir,(tr?s.top:0)/2));
+        faces.push(face(tr?[p,q,v,u]:[p,q,tip],'side'+i));
+        if(tr&&i===0){const center=add(tip,scale(out,topA));faces.push(face(regularBase(s.top,n).map(x=>add(x,center)),'base1','base'));}
+      }
+    }else{
+      const ap=s.a/(2*Math.tan(Math.PI/n));
+      for(let i=0;i<n;i++){const x=(i-n/2)*s.a;faces.push(face([[x,0,0],[x+s.a,0,0],[x+s.a,0,H],[x,0,H]],'side'+i));}
+      const x=(.5-n/2)*s.a;
+      // The first edge is horizontal; reflect a congruent base across each strip edge.
+      const base2=regularBase(s.a,n),mid=scale(add(base2[0],base2[1]),.5),ang=Math.atan2(base2[1][2]-base2[0][2],base2[1][0]-base2[0][0]);
+      const canonical=base2.map(p=>{const q=sub(p,mid);return[q[0]*Math.cos(ang)+q[2]*Math.sin(ang),0,-q[0]*Math.sin(ang)+q[2]*Math.cos(ang)];});
+      faces.push(face(canonical.map(p=>[p[0]+x,0,-Math.abs(p[2])]),'base0','base'));
+      faces.push(face(canonical.map(p=>[p[0]+x,0,H+Math.abs(p[2])]),'base1','base'));
+    }
+  } else if(['cubo','prisma','piramide'].includes(s.shape)){
+    const fs=s.shape==='piramide'?(tr?frustumNet('piramide',s.a,s.top,H,net?1:0):pyramidNet(s.a,H,net?1:0)):cuboidNet(s.a,H,s.shape==='cubo'?s.a:s.b,net?1:0);
+    faces=fs.map((f,i)=>face(f.points.map(p=>add(p,[0,net?0:-H/2,0])),i===0?'base0':i===5?'base1':'side'+(i-1),i===0||i===5?'base':'lateral'));
+  } else {
+    if(net&&s.shape==='esfera')return{faces:[],vertices:[],edges:[]};
+    const fs=solidScene({...s,type:s.shape,view:net?'net':'solid',opening:100,part:'whole'}).faces;
+    let baseIndex=0;
+    faces=fs.map(f=>{const flat=f.points.every(p=>Math.abs(p[1]-f.points[0][1])<1e-7);const base=net?!f.smooth:s.shape!=='esfera'&&flat;
+      return face(f.points,base?'base'+baseIndex++:'lateral',base?'base':'lateral',f.smooth);});
+  }
+  const vertices=[],lookup=new Map(),edges=new Map();
+  const index=p=>{const k=p.map(x=>x.toFixed(7)).join(',');if(!lookup.has(k)){lookup.set(k,vertices.length);vertices.push(p);}return lookup.get(k);};
+  faces.forEach(f=>{f.indices=f.points.map(index);f.indices.forEach((a,i)=>{const b=f.indices[(i+1)%f.indices.length],key=[a,b].sort((x,y)=>x-y).join(',');if(!edges.has(key))edges.set(key,{a,b,faces:[]});edges.get(key).faces.push(f.id);});});
+  return {faces,vertices,edges:[...edges.values()]};
+}
+export function measures(s){
+  const H=height(s),tr=s.frustum&&isPyramid(s),pyramid=isPyramid(s),regular=s.shape.startsWith('regular'),round=isRound(s);
+  const n=regular?s.n:4,apothem=regular?s.a/(2*Math.tan(Math.PI/n)):s.a/2;
+  const base=s.shape==='esfera'?0:round?Math.PI*s.a*s.a:s.shape==='prisma'?s.a*s.b:regular?n*s.a*apothem/2:s.a*s.a;
+  const perimeter=round?2*Math.PI*s.a:s.shape==='prisma'?2*(s.a+s.b):n*s.a;
+  const topBase=tr?base*(s.top/s.a)**2:pyramid?0:base;
+  const g=pyramid?Math.hypot(H,(round?s.a:apothem)*(1-(tr?s.top/s.a:0))):H;
+  const lateral=s.shape==='esfera'?4*Math.PI*s.a*s.a:pyramid?perimeter*(1+(tr?s.top/s.a:0))*g/2:perimeter*H;
+  const volume=s.shape==='esfera'?4*Math.PI*s.a**3/3:pyramid?H*(base+topBase+Math.sqrt(base*topBase))/3:base*H;
+  return {base,topBase,perimeter,apothem,g,lateral,area:base+topBase+lateral,volume,height:H};
+}
+export function comparison(s){
+  const t={...s,shape:s.second,a:s.secondA,b:s.secondB,h:s.secondH,frustum:false,points:[],segments:[],planes:[],angles:[],labels:{}},m=measures(s);
+  if(['height','baseHeight'].includes(s.link)){t.h=m.height;if(t.shape==='cubo')t.a=m.height;if(t.shape==='esfera')t.a=m.height/2;}
+  if(s.link==='radius')t.a=s.a;
+  if(['base','baseHeight'].includes(s.link)&&t.shape!=='esfera'){
+    const factor=Math.sqrt(m.base/measures(t).base);t.a*=factor;if(t.shape==='prisma')t.b*=factor;
+  }
+  if(s.link==='volume'){
+    if(['esfera','cubo'].includes(t.shape))t.a*=Math.cbrt(m.volume/measures(t).volume);
+    else t.h*=m.volume/measures(t).volume;
+  }
+  // A cube cannot preserve two independent constraints. Use a rectangular prism.
+  if(s.link==='baseHeight'&&t.shape==='cubo'&&Math.abs(t.a-m.height)>1e-7){t.shape='prisma';t.b=t.a;t.h=m.height;}
+  return t;
+}
+export function planeNormal(tilt,azimuth){const t=tilt*Math.PI/180,a=azimuth*Math.PI/180;return[Math.sin(t)*Math.cos(a),Math.cos(t),Math.sin(t)*Math.sin(a)];}
+export function planeBasis(n){const u=unit(cross(n,Math.abs(n[1])<.9?[0,1,0]:[1,0,0]));return[u,unit(cross(n,u))];}
+export function planeThrough(points){const n=cross(sub(points[1],points[0]),sub(points[2],points[0]));if(norm(n)<1e-8)throw Error('Escolha três pontos não alinhados para definir um plano.');const normal=unit(n);return{normal,d:dot(normal,points[0])};}
+export function section(faces,normal,d){
+  const found=[],push=p=>{if(!found.some(q=>norm(sub(p,q))<1e-6))found.push(p);};
+  for(const f of faces)for(let i=0;i<f.points.length;i++){
+    const p=f.points[i],q=f.points[(i+1)%f.points.length],a=dot(normal,p)-d,b=dot(normal,q)-d;
+    if(Math.abs(a)<1e-7)push(p);if(a*b<0)push(add(p,scale(sub(q,p),a/(a-b))));
+  }
+  if(found.length<3)return{points:found,area:0,sides:[],flat:[]};
+  const c=scale(found.reduce((v,p)=>add(v,p),[0,0,0]),1/found.length),[u,v]=planeBasis(normal);
+  found.sort((a,b)=>Math.atan2(dot(sub(a,c),v),dot(sub(a,c),u))-Math.atan2(dot(sub(b,c),v),dot(sub(b,c),u)));
+  // Remove collinear mesh intersections, retaining only polygon corners.
+  let points=found.filter((p,i)=>norm(cross(sub(p,found[(i+found.length-1)%found.length]),sub(found[(i+1)%found.length],p)))>1e-7);
+  if(points.length<3)points=found;
+  return{points,area:area3D(points),sides:points.map((p,i)=>norm(sub(points[(i+1)%points.length],p))),flat:points.map(p=>[dot(sub(p,c),u),dot(sub(p,c),v)])};
+}
+export function mobileSection(s){const faces=model(s).faces,normal=planeNormal(s.tilt,s.azimuth),extent=Math.max(...faces.flatMap(f=>f.points.map(p=>Math.abs(dot(normal,p))))),d=s.offset*extent;return{...section(faces,normal,d),normal,d,extent};}
+export function exactNumber(x){if(Math.abs(x)<1e-9)return'0';if(Math.abs(x-Math.round(x))<1e-8)return String(Math.round(x));for(let d=2;d<=1000;d++)if(Math.abs(x*d-Math.round(x*d))<1e-8)return`${Math.round(x*d)}/${d}`;return String(+x.toFixed(4)).replace('.',',');}
+export function radical(x){const square=x*x;if(Math.abs(square-Math.round(square))<1e-7){let n=Math.round(square),k=1;for(let i=Math.floor(Math.sqrt(n));i>=2;i--)if(n%(i*i)===0){k=i;n/=i*i;break;}return n===1?String(k):`${k===1?'':k}√${n}`;}for(let d=1;d<=100;d++)if(Math.abs(square*d-Math.round(square*d))<1e-8)return`√(${Math.round(square*d)}${d===1?'':'/'+d})`;return'≈ '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}).format(x);}
+export function formatMeasure(value,s,pi=false){return s.exact?(pi?`${exactNumber(value/Math.PI)}π`:radical(value)):new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}).format(value);}
+export function constructionPoints(s){const m=model(s);const vertices=isRound(s)?(s.shape==='esfera'?[[0,0,0],[s.a,0,0],[0,s.a,0]]:[[0,-s.h/2,0],[s.a,-s.h/2,0],[0,s.h/2,0],...(s.shape==='cilindro'?[[s.a,s.h/2,0]]:[])]):m.vertices;return [...vertices,...s.points.map(p=>p.p)];}
+export function angleAt(a,b,c){const u=sub(a,b),v=sub(c,b);if(norm(u)*norm(v)<1e-9)throw Error('O ângulo precisa de três pontos distintos.');return Math.acos(Math.max(-1,Math.min(1,dot(u,v)/(norm(u)*norm(v)))))*180/Math.PI;}
+export function relation(a,b,c,d){const u=sub(b,a),v=sub(d,c),size=norm(u)*norm(v);if(size<1e-9)return'';if(norm(cross(u,v))/size<1e-7)return'∥';if(Math.abs(dot(u,v))/size<1e-7&&Math.abs(dot(sub(c,a),cross(u,v)))<1e-7)return'⊥';return'';}
+export function readLesson(raw){if(!raw||raw.format!=='explore-geometria'||raw.version!==1||!Array.isArray(raw.scenes)||raw.scenes.length>40)throw Error('Arquivo de aula inválido. Use uma sequência exportada por este laboratório (até 40 cenas).');return raw.scenes.map(x=>{if(!x||typeof x.title!=='string'||!x.state||typeof x.state!=='object')throw Error('Uma das cenas está incompleta.');return{title:short(x.title),phase:choice(x.phase,['Hipótese','Experimento','Conclusão'],'Experimento'),state:sanitizeStudio(x.state)};});}
+// Expressions keep irrational terms symbolic; approximations are explicitly selected.
+export function metricText(s,key){
+  const m=measures(s);if(s.hideAnswers)return'—';if(!s.exact)return new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}).format(m[key]);
+  const A=exactNumber(s.a),H=exactNumber(height(s)),T=exactNumber(s.top),tr=s.frustum&&isPyramid(s),pyramid=isPyramid(s),regular=s.shape.startsWith('regular');
+  const times=(a,b)=>a==='1'?b:b==='1'?a:`${a}·${b}`;
+  const baseAt=a=>s.shape==='esfera'?'0':isRound(s)?`${exactNumber(a*a)}π`:s.shape==='prisma'?exactNumber(a*s.b):regular?s.n===3?`${exactNumber(a*a/4)}√3`:s.n===4?exactNumber(a*a):s.n===6?`${exactNumber(3*a*a/2)}√3`:`${exactNumber(a*a/4)}√(25 + 10√5)`:exactNumber(a*a);
+  const base=baseAt(s.a),top=tr?baseAt(s.top):pyramid?'0':base;
+  if(key==='base')return base;if(key==='topBase')return top;
+  if(key==='perimeter')return isRound(s)?`${exactNumber(2*s.a)}π`:exactNumber(m.perimeter);
+  if(key==='apothem'&&regular)return s.n===3?`${exactNumber(s.a/6)}√3`:s.n===4?exactNumber(s.a/2):s.n===6?`${exactNumber(s.a/2)}√3`:`${A}/[2 tan(36°)]`;
+  if(key==='volume'){
+    if(s.shape==='esfera')return`${exactNumber(4*s.a**3/3)}π`;
+    if(isRound(s))return`${exactNumber(m.volume/Math.PI)}π`;
+    if(!regular||s.n===4)return exactNumber(m.volume);
+    return `${H}·(${base}${tr?' + √(('+base+')·('+top+')) + '+top:''})${pyramid?'/3':''}`;
+  }
+  const g=regular&&s.n===5?`√(${exactNumber(height(s)**2)} + [${exactNumber((s.a-(tr?s.top:0)))}/(2 tan(36°))]²)`:formatMeasure(m.g,s);
+  const lateral=s.shape==='esfera'?`${exactNumber(4*s.a*s.a)}π`:s.shape==='cilindro'?`${exactNumber(2*s.a*s.h)}π`:s.shape==='cone'?`${exactNumber(s.a+(tr?s.top:0))}π·${g}`:pyramid?times(exactNumber((regular?s.n:4)*(s.a+(tr?s.top:0))/2),g):exactNumber(m.lateral);
+  if(key==='lateral')return lateral;
+  if(key==='area'){
+    if(s.shape==='esfera'||s.shape==='cilindro')return`${exactNumber(m.area/Math.PI)}π`;
+    if(!regular&&!pyramid)return exactNumber(m.area);
+    return `${base}${top!=='0'?' + '+top:''} + ${lateral}`;
+  }
+  return formatMeasure(m[key],s);
+}
+export function reorderScenes(scenes,from,to,cursor){
+  if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=scenes.length||to>=scenes.length)return cursor;
+  const active=scenes[cursor];const [moved]=scenes.splice(from,1);scenes.splice(to,0,moved);
+  return active?scenes.indexOf(active):-1;
+}

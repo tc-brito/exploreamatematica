@@ -2554,261 +2554,131 @@ body.presenting .function-lab .function-notes {
 }
 
 /* Focused, keyboard-accessible visual workspace. */
-.icon-button,
-#expand-stage {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  padding: 8px;
-}
-#contrast-toggle {
-  flex-shrink: 0;
-  margin-left: 4px;
-}
-body.visual-expanded {
-  overflow: hidden;
-}
-.stage-column.expanded-visual {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 2000 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  max-height: none !important;
-  background: #fff;
-  display: flex !important;
-  flex-direction: column;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  overflow: hidden;
-}
-.expanded-visual .stage-top,
-.expanded-visual .metrics,
-.expanded-visual .formula-panel,
-.expanded-visual .export-toolbar,
-.expanded-visual .graph-summary {
-  display: none !important;
-}
-.stage-column.expanded-visual .stage {
-  flex: 1 !important;
-  width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  aspect-ratio: auto !important;
-  position: relative;
-  overflow: hidden;
-}
-.stage-column.expanded-visual .stage svg {
-  width: 100% !important;
-  height: 100% !important;
-  max-height: none !important;
-  min-height: 0 !important;
-  aspect-ratio: auto !important;
-  display: block;
-}
-.expanded-visual .plot-toolbar {
-  flex: none;
-  background: #fff;
-}
-.expanded-visual .stage-tools {
-  right: 20px;
-  bottom: 24px;
-  z-index: 5;
-}
-.expanded-visual .stage-tools button {
-  min-width: 44px;
-  min-height: 44px;
-}
-.expanded-visual .graph-gesture {
-  bottom: 8px;
-}
-.high-contrast {
-  --ink: #fff;
-  --muted: #fff;
-  --forest: #ffed00;
-  --lime: #ffed00;
-  --paper: #000;
-  --line: #fff;
-  color-scheme: dark;
-}
-.high-contrast body,
-.high-contrast .header,
-.high-contrast footer,
-.high-contrast .controls,
-.high-contrast .workspace,
-.high-contrast .stage-column,
-.high-contrast .formula-panel,
-.high-contrast .metrics,
-.high-contrast .topic-card,
-.high-contrast .card-body,
-.high-contrast .teacher-strip,
-.high-contrast .insight,
-.high-contrast .teacher-notes,
-.high-contrast .plot-toolbar,
-.high-contrast .graph-summary,
-.high-contrast .export-toolbar,
-.high-contrast dialog,
-.high-contrast .expression-row,
-.high-contrast .main-equation,
-.high-contrast .mobile-controls,
-.high-contrast .plot-palette {
-  background: #000;
-  color: #fff;
-  border-color: #fff;
-}
-.high-contrast :is(button, input, select, textarea) {
-  background: #000;
-  color: #fff;
-  border-color: #fff;
-  accent-color: #ffed00;
-}
-.high-contrast
-  :is(
-    p,
-    small,
-    label,
-    .small,
-    .control-title,
-    .breadcrumb,
-    .brand,
-    .footer-brand,
-    .symbolic-formula,
-    .formula-panel,
-    .metric,
-    .graph-summary,
-    .point-row
-  ) {
-  color: #fff;
-}
-.high-contrast a {
-  color: #ffed00;
-}
-.high-contrast button:hover,
-.high-contrast button[aria-pressed="true"],
-.high-contrast button.selected,
-.high-contrast .primary,
-.high-contrast .cta {
-  background: #ffed00;
-  color: #000;
-  border-color: #ffed00;
-}
-.high-contrast .parameter label b,
-.high-contrast .pill {
-  background: #ffed00;
-  color: #000;
-}
-.high-contrast :is(input, textarea)::placeholder {
-  color: #ddd;
-}
-.high-contrast :focus-visible {
-  outline-color: #00ffff;
-}
-.high-contrast ::selection {
-  background: #ffed00;
-  color: #000;
-}
-.high-contrast .stage {
-  background: #fff;
-  color: #000;
-  background-image: none;
-}
-.high-contrast .stage :is(.view-label, .stage-note, .graph-gesture) {
-  color: #000;
-}
-.high-contrast .stage svg {
-  filter: none;
-}
-.high-contrast .plot-curve-chip {
-  border: 1px solid #fff;
-}
-.high-contrast .muted {
-  opacity: 1;
-  text-decoration: line-through;
-}
-@media (max-width: 600px) {
-  .header {
-    gap: 10px;
-  }
-  .header #teacher-guide {
-    margin-left: auto;
-    font-size: 11px;
-    padding: 8px;
-  }
-  .header #contrast-toggle {
-    margin-left: 0;
-  }
-  .expanded-visual .stage-tools {
-    right: 10px;
-    bottom: 34px;
-  }
-  .expanded-visual .stage-note {
-    bottom: 10px;
-  }
+.icon-button,#expand-stage{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:8px}
+#contrast-toggle{flex-shrink:0;margin-left:4px}
+body.visual-expanded{overflow:hidden}
+.stage-column.expanded-visual{position:fixed!important;inset:0!important;z-index:2000!important;width:100vw!important;height:100dvh!important;max-height:none!important;background:#fff;display:flex!important;flex-direction:column;border:0;border-radius:0;padding:0;overflow:hidden}
+.expanded-visual .stage-top,.expanded-visual .metrics,.expanded-visual .formula-panel,.expanded-visual .export-toolbar,.expanded-visual .graph-summary{display:none!important}
+.stage-column.expanded-visual .stage{flex:1!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;position:relative;overflow:hidden}
+.stage-column.expanded-visual .stage svg{width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;display:block}
+.expanded-visual .plot-toolbar{flex:none;background:#fff}
+.expanded-visual .stage-tools{right:20px;bottom:24px;z-index:5}
+.expanded-visual .stage-tools button{min-width:44px;min-height:44px}
+.expanded-visual .graph-gesture{bottom:8px}
+@media(max-width:600px){.header{gap:10px}.header #teacher-guide{margin-left:auto;font-size:11px;padding:8px}.header #contrast-toggle{margin-left:0}.expanded-visual .stage-tools{right:10px;bottom:34px}.expanded-visual .stage-note{bottom:10px}}
+
+/* Geometry workbench: three tasks, one mathematical scene. */
+.studio-modes { display:flex; gap:6px; margin:0 0 20px; border-bottom:1px solid var(--line); padding-bottom:12px; }
+.studio-modes button { border-color:transparent; background:transparent; font-weight:650; padding:12px 20px; }
+.studio-modes button[aria-pressed=true] { background:var(--forest); color:white; }
+.geometry-workbench { align-items:start; }
+.geometry-workbench .stage-column { min-width:0; }
+.geometry-workbench .stage-top { flex-wrap:wrap; gap:12px; }
+.geometry-workbench .stage-top button { font-size:14px; padding:8px 12px; }
+.geometry-workbench .control-title { font-size:20px; }
+.geometry-workbench .controls summary { cursor:pointer; font-weight:650; padding:8px 0; }
+.geometry-workbench .controls details details { margin-top:12px; }
+.studio-canvases { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); background:#f9fbf7; border-block:1px solid var(--line); }
+.studio-canvases.single { grid-template-columns:minmax(0,1fr); }
+.studio-canvases figure { min-width:0; margin:0; padding:16px 4px 4px; }
+.studio-canvases figure + figure { border-left:1px solid var(--line); }
+.studio-canvases figure[hidden] { display:none; }
+.studio-canvases figcaption { padding:0 16px; font-size:14px; font-weight:600; min-height:44px; }
+.studio-canvases svg { width:100%; height:auto; min-height:260px; max-height:540px; display:block; touch-action:none; user-select:none; cursor:grab; }
+.studio-canvases.single svg { min-height:380px; }
+.solid-face { cursor:pointer; }
+.studio-canvases .solid-face:hover { stroke:#a46613; stroke-width:2; }
+.studio-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px; border-bottom:1px solid var(--line); }
+.studio-toolbar >span { font-size:14px; color:var(--muted); }
+.studio-toolbar >div { display:flex; gap:6px; }
+.studio-toolbar button { min-width:40px; min-height:40px; display:grid; place-items:center; padding:8px; }
+.face-picker { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:16px 20px; }
+.face-picker:empty { display:none; }
+.face-picker span { width:100%; font-size:14px; color:var(--muted); margin-bottom:2px; }
+.face-picker button { padding:6px 10px; font-size:14px; }
+.face-picker [aria-pressed=true],.formula-parts [aria-pressed=true] { background:var(--lime); border-color:var(--forest); color:var(--ink); }
+.studio-results { display:flex; flex-wrap:wrap; gap:24px; padding:20px; border-block:1px solid var(--line); }
+.studio-results >div { flex:1; min-width:140px; }
+.studio-results span { display:block; color:var(--muted); font-size:14px; }
+.studio-results strong { display:block; font-size:23px; font-weight:650; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.studio-explanation { padding:4px 20px 20px; }
+.studio-explanation p { max-width:75ch; }
+.formula-parts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:16px; }
+.studio-field { display:block; margin:12px 0; font-size:14px; font-weight:600; }
+.studio-field input { display:block; width:100%; margin-top:6px; padding:9px 10px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:white; }
+.coordinate-fields { display:flex; gap:10px; }
+.coordinate-fields >* { flex:1; min-width:0; }
+.lesson-sequence { margin:0 20px 20px; border-top:1px solid var(--line); padding-top:16px; }
+.lesson-sequence summary { cursor:pointer; font-weight:650; padding:8px 0; }
+.lesson-sequence summary span { font-weight:400; color:var(--muted); }
+.scene-tools { display:flex; gap:12px; align-items:end; flex-wrap:wrap; }
+.scene-tools >* { flex:1; min-width:130px; }
+.scene-tools button { margin-block:12px; }
+.scene-list { list-style:none; padding:0; margin:16px 0; }
+.scene-list li { display:flex; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); align-items:center; }
+.scene-list li button:first-child { flex:1; text-align:left; }
+.scene-list span { display:block; font-size:14px; color:var(--muted); }
+.scene-list button { font-size:14px; }
+.geometry-workbench .expanded-visual { overflow:auto; }
+.geometry-workbench .expanded-visual .studio-canvases svg { max-height:70vh; }
+.print-preview { background:white !important; color:#17211c !important; }
+.print-preview svg { filter:none !important; }
+:root { caret-color:var(--forest); scrollbar-color:#a3b4a9 var(--paper); }
+::selection { background:#d9e9b6; color:#142b23; }
+@media (max-width:1100px) and (min-width:851px) { .studio-canvases { grid-template-columns:1fr; } .studio-canvases figure+figure { border-left:0; border-top:1px solid var(--line); } }
+@media (max-width:600px) {
+  .studio-modes { gap:2px; } .studio-modes button { flex:1; padding:10px 7px; font-size:14px; }
+  .studio-canvases { grid-template-columns:1fr; } .studio-canvases figure+figure { border-left:0; border-top:1px solid var(--line); }
+  .studio-canvases.single svg { min-height:260px; } .studio-canvases svg { min-height:230px; }
+  .studio-toolbar { align-items:start; } .studio-toolbar >span { max-width:24ch; }
+  .studio-results { gap:16px; } .studio-results strong { font-size:21px; }
+  .scene-list li { flex-wrap:wrap; } .scene-list li button:first-child { flex-basis:100%; }
+  .geometry-workbench .stage-top { align-items:start; }
 }
 
-.stage #expand-stage svg {
-  width: 20px !important;
-  height: 20px !important;
-  min-height: 0 !important;
-  display: block;
-  filter: none;
+/* Bloomberg-inspired dark mode: charcoal surfaces, amber actions, clear data. */
+.high-contrast { --ink:#f2f2f2; --muted:#b2b6bc; --forest:#ffad33; --lime:#392b16; --paper:#101113; --line:#383b40; --purple:#c1a3f3; --orange:#ffad33; --blue:#85bff5; color-scheme:dark; scrollbar-color:#636870 #101113; caret-color:#ffad33; }
+.high-contrast body,.high-contrast .header,.high-contrast footer { background:#101113; color:var(--ink); border-color:var(--line); }
+.high-contrast :is(.controls,.workspace,.stage-column,.formula-panel,.metrics,.topic-card,.card-body,.teacher-strip,.insight,.teacher-notes,.plot-toolbar,.graph-summary,.export-toolbar,dialog,.expression-row,.main-equation,.mobile-controls,.plot-palette) { background:#191b1f; color:var(--ink); border-color:var(--line); }
+.high-contrast :is(button,input,select,textarea) { background:#202328; color:var(--ink); border-color:#555b64; accent-color:#ffad33; }
+.high-contrast :is(p,small,label,.small,.control-title,.breadcrumb,.brand,.footer-brand,.symbolic-formula,.formula-panel,.metric,.graph-summary,.point-row) { color:inherit; }
+.high-contrast :is(.small,.stage-note,.view-label,.studio-toolbar>span,.metric-label) { color:var(--muted); }
+.high-contrast a { color:#ffb94f; }
+.high-contrast button:hover { background:#30343b; border-color:#ffad33; color:#fff; }
+.high-contrast :is(button[aria-pressed=true],button.selected,.primary,.cta) { background:#ffad33; color:#101113; border-color:#ffad33; }
+.high-contrast .parameter label b,.high-contrast .pill { background:#392b16; color:#ffd08a; }
+.high-contrast :is(input,textarea)::placeholder { color:#aab0b8; }
+.high-contrast :focus-visible { outline-color:#85bff5; }
+.high-contrast ::selection { background:#ffad33; color:#101113; }
+.high-contrast .stage { background:#131518; color:#f2f2f2; background-image:none; }
+.high-contrast .stage svg { filter:invert(.9) hue-rotate(165deg); }
+.high-contrast .stage :is(.view-label,.stage-note,.graph-gesture) { color:#c7cbd1; }
+.high-contrast .studio-canvases { background:#131518; }
+.high-contrast .studio-canvases:not(.print-preview) svg { filter:invert(.9) hue-rotate(165deg); }
+.high-contrast .studio-canvases.print-preview figcaption { color:#26352e; }
+.high-contrast .plot-curve-chip { border-color:#60656d; }
+.high-contrast .muted { opacity:1; text-decoration:line-through; }
+.high-contrast .control-section,.high-contrast .stage-top,.high-contrast .lab-title { border-color:var(--line); }
+.high-contrast .brand svg,.high-contrast .footer-brand svg { color:#ffad33; }
+@media (prefers-reduced-motion:reduce) { .studio-modes button,.solid-face { transition:none; } }
+.high-contrast .field output { color:#ffd08a; background:#392b16; }
+.high-contrast .scene-list [aria-pressed=true] span { color:#32240e; }
+.high-contrast .skip { background:#202328; color:#ffd08a; }
+.geometry-workbench .field,.geometry-workbench .check,.geometry-workbench .control-section h2 { font-size:14px; }
+.geometry-workbench .control-title { text-transform:none; }
+@media(max-width:850px) {
+  .geometry-workbench .controls { width:100%; }
+  .geometry-workbench .mobile-controls { width:calc(100% - 30px); justify-content:space-between; }
+}
+@media(max-width:600px) {
+  .header #teacher-guide { width:auto; max-width:106px; min-width:0; font-size:12px; line-height:1.25; white-space:normal; padding:9px; }
+  .header #teacher-guide span { display:none; }
+  .header #contrast-toggle { width:40px; min-width:40px; padding:8px; }
+  .header .brand { min-width:0; flex-shrink:1; }
+  .header nav { width:100%; min-width:0; max-width:100%; }
 }
 
-.stage-column.expanded-visual:fullscreen {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-}
-@media (max-width: 640px) {
-  .header {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 44px 44px;
-    gap: 10px !important;
-    height: auto !important;
-    padding: 14px 16px !important;
-  }
-  .header .brand {
-    grid-column: 1;
-    grid-row: 1;
-    min-width: 0;
-  }
-  .header #teacher-guide {
-    grid-column: 2;
-    grid-row: 1;
-    width: 44px;
-    min-width: 44px;
-    font-size: 0 !important;
-    margin: 0 !important;
-    padding: 8px;
-  }
-  .header #teacher-guide span {
-    font-size: 20px;
-    margin: 0;
-  }
-  .header #contrast-toggle {
-    grid-column: 3;
-    grid-row: 1;
-    margin: 0;
-  }
-  .header nav {
-    grid-row: 2;
-    grid-column: 1/-1;
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    gap: 0;
-    justify-content: space-between;
-    overflow: visible !important;
-    font-size: 10px !important;
-  }
-  .header nav a {
-    white-space: nowrap;
-    padding: 8px 0;
-  }
-  .plot-toolbar {
-    flex-wrap: wrap;
-  }
-}
+/* Preserve production fullscreen sizing and toolbar icon bounds. */
+.stage #expand-stage svg{width:20px !important;height:20px !important;min-height:0 !important;display:block;filter:none}
+.stage-column.expanded-visual:fullscreen{width:100% !important;height:100% !important;max-width:none !important}
+@media(max-width:640px){.plot-toolbar{flex-wrap:wrap}}

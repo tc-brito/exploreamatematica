@@ -1,0 +1,555 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T17:02:20.246599+00:00",
+  "title": "Design System: Explore a Matemática",
+  "extensions": {
+    "colorMeta": {
+      "forest": {
+        "role": "primary",
+        "displayName": "Forest",
+        "tonalRamp": [
+          "oklch(15.000% 0.05811 174.744)",
+          "oklch(26.429% 0.05811 174.744)",
+          "oklch(37.857% 0.05811 174.744)",
+          "oklch(49.286% 0.05811 174.744)",
+          "oklch(60.714% 0.05811 174.744)",
+          "oklch(72.143% 0.05811 174.744)",
+          "oklch(83.571% 0.05811 174.744)",
+          "oklch(95.000% 0.05811 174.744)"
+        ]
+      },
+      "forest-hover": {
+        "role": "primary",
+        "displayName": "Forest hover",
+        "tonalRamp": [
+          "oklch(15.000% 0.07010 169.502)",
+          "oklch(26.429% 0.07010 169.502)",
+          "oklch(37.857% 0.07010 169.502)",
+          "oklch(49.286% 0.07010 169.502)",
+          "oklch(60.714% 0.07010 169.502)",
+          "oklch(72.143% 0.07010 169.502)",
+          "oklch(83.571% 0.07010 169.502)",
+          "oklch(95.000% 0.07010 169.502)"
+        ]
+      },
+      "lime": {
+        "role": "primary",
+        "displayName": "Lime",
+        "tonalRamp": [
+          "oklch(15.000% 0.07336 120.215)",
+          "oklch(26.429% 0.07336 120.215)",
+          "oklch(37.857% 0.07336 120.215)",
+          "oklch(49.286% 0.07336 120.215)",
+          "oklch(60.714% 0.07336 120.215)",
+          "oklch(72.143% 0.07336 120.215)",
+          "oklch(83.571% 0.07336 120.215)",
+          "oklch(95.000% 0.07336 120.215)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15.000% 0.03275 173.677)",
+          "oklch(26.429% 0.03275 173.677)",
+          "oklch(37.857% 0.03275 173.677)",
+          "oklch(49.286% 0.03275 173.677)",
+          "oklch(60.714% 0.03275 173.677)",
+          "oklch(72.143% 0.03275 173.677)",
+          "oklch(83.571% 0.03275 173.677)",
+          "oklch(95.000% 0.03275 173.677)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(15.000% 0.01717 164.276)",
+          "oklch(26.429% 0.01717 164.276)",
+          "oklch(37.857% 0.01717 164.276)",
+          "oklch(49.286% 0.01717 164.276)",
+          "oklch(60.714% 0.01717 164.276)",
+          "oklch(72.143% 0.01717 164.276)",
+          "oklch(83.571% 0.01717 164.276)",
+          "oklch(95.000% 0.01717 164.276)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "oklch(15.000% 0.00667 115.704)",
+          "oklch(26.429% 0.00667 115.704)",
+          "oklch(37.857% 0.00667 115.704)",
+          "oklch(49.286% 0.00667 115.704)",
+          "oklch(60.714% 0.00667 115.704)",
+          "oklch(72.143% 0.00667 115.704)",
+          "oklch(83.571% 0.00667 115.704)",
+          "oklch(95.000% 0.00667 115.704)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(15.000% 0.01368 134.902)",
+          "oklch(26.429% 0.01368 134.902)",
+          "oklch(37.857% 0.01368 134.902)",
+          "oklch(49.286% 0.01368 134.902)",
+          "oklch(60.714% 0.01368 134.902)",
+          "oklch(72.143% 0.01368 134.902)",
+          "oklch(83.571% 0.01368 134.902)",
+          "oklch(95.000% 0.01368 134.902)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "oklch(15.000% 0.00000 89.876)",
+          "oklch(26.429% 0.00000 89.876)",
+          "oklch(37.857% 0.00000 89.876)",
+          "oklch(49.286% 0.00000 89.876)",
+          "oklch(60.714% 0.00000 89.876)",
+          "oklch(72.143% 0.00000 89.876)",
+          "oklch(83.571% 0.00000 89.876)",
+          "oklch(95.000% 0.00000 89.876)"
+        ]
+      },
+      "button-hover": {
+        "role": "neutral",
+        "displayName": "Button hover",
+        "tonalRamp": [
+          "oklch(15.000% 0.01422 128.626)",
+          "oklch(26.429% 0.01422 128.626)",
+          "oklch(37.857% 0.01422 128.626)",
+          "oklch(49.286% 0.01422 128.626)",
+          "oklch(60.714% 0.01422 128.626)",
+          "oklch(72.143% 0.01422 128.626)",
+          "oklch(83.571% 0.01422 128.626)",
+          "oklch(95.000% 0.01422 128.626)"
+        ]
+      },
+      "purple": {
+        "role": "secondary",
+        "displayName": "Purple",
+        "tonalRamp": [
+          "oklch(15.000% 0.12087 300.237)",
+          "oklch(26.429% 0.12087 300.237)",
+          "oklch(37.857% 0.12087 300.237)",
+          "oklch(49.286% 0.12087 300.237)",
+          "oklch(60.714% 0.12087 300.237)",
+          "oklch(72.143% 0.12087 300.237)",
+          "oklch(83.571% 0.12087 300.237)",
+          "oklch(95.000% 0.12087 300.237)"
+        ]
+      },
+      "orange": {
+        "role": "secondary",
+        "displayName": "Orange",
+        "tonalRamp": [
+          "oklch(15.000% 0.12597 49.399)",
+          "oklch(26.429% 0.12597 49.399)",
+          "oklch(37.857% 0.12597 49.399)",
+          "oklch(49.286% 0.12597 49.399)",
+          "oklch(60.714% 0.12597 49.399)",
+          "oklch(72.143% 0.12597 49.399)",
+          "oklch(83.571% 0.12597 49.399)",
+          "oklch(95.000% 0.12597 49.399)"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Blue",
+        "tonalRamp": [
+          "oklch(15.000% 0.07742 237.427)",
+          "oklch(26.429% 0.07742 237.427)",
+          "oklch(37.857% 0.07742 237.427)",
+          "oklch(49.286% 0.07742 237.427)",
+          "oklch(60.714% 0.07742 237.427)",
+          "oklch(72.143% 0.07742 237.427)",
+          "oklch(83.571% 0.07742 237.427)",
+          "oklch(95.000% 0.07742 237.427)"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Focus",
+        "tonalRamp": [
+          "oklch(15.000% 0.16784 300.804)",
+          "oklch(26.429% 0.16784 300.804)",
+          "oklch(37.857% 0.16784 300.804)",
+          "oklch(49.286% 0.16784 300.804)",
+          "oklch(60.714% 0.16784 300.804)",
+          "oklch(72.143% 0.16784 300.804)",
+          "oklch(83.571% 0.16784 300.804)",
+          "oklch(95.000% 0.16784 300.804)"
+        ]
+      },
+      "dark-paper": {
+        "role": "neutral",
+        "displayName": "Dark paper",
+        "tonalRamp": [
+          "oklch(15.000% 0.00442 264.456)",
+          "oklch(26.429% 0.00442 264.456)",
+          "oklch(37.857% 0.00442 264.456)",
+          "oklch(49.286% 0.00442 264.456)",
+          "oklch(60.714% 0.00442 264.456)",
+          "oklch(72.143% 0.00442 264.456)",
+          "oklch(83.571% 0.00442 264.456)",
+          "oklch(95.000% 0.00442 264.456)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark surface",
+        "tonalRamp": [
+          "oklch(15.000% 0.00837 264.390)",
+          "oklch(26.429% 0.00837 264.390)",
+          "oklch(37.857% 0.00837 264.390)",
+          "oklch(49.286% 0.00837 264.390)",
+          "oklch(60.714% 0.00837 264.390)",
+          "oklch(72.143% 0.00837 264.390)",
+          "oklch(83.571% 0.00837 264.390)",
+          "oklch(95.000% 0.00837 264.390)"
+        ]
+      },
+      "dark-stage": {
+        "role": "neutral",
+        "displayName": "Dark stage",
+        "tonalRamp": [
+          "oklch(15.000% 0.00682 258.369)",
+          "oklch(26.429% 0.00682 258.369)",
+          "oklch(37.857% 0.00682 258.369)",
+          "oklch(49.286% 0.00682 258.369)",
+          "oklch(60.714% 0.00682 258.369)",
+          "oklch(72.143% 0.00682 258.369)",
+          "oklch(83.571% 0.00682 258.369)",
+          "oklch(95.000% 0.00682 258.369)"
+        ]
+      },
+      "dark-control": {
+        "role": "neutral",
+        "displayName": "Dark control",
+        "tonalRamp": [
+          "oklch(15.000% 0.01041 260.696)",
+          "oklch(26.429% 0.01041 260.696)",
+          "oklch(37.857% 0.01041 260.696)",
+          "oklch(49.286% 0.01041 260.696)",
+          "oklch(60.714% 0.01041 260.696)",
+          "oklch(72.143% 0.01041 260.696)",
+          "oklch(83.571% 0.01041 260.696)",
+          "oklch(95.000% 0.01041 260.696)"
+        ]
+      },
+      "dark-control-hover": {
+        "role": "neutral",
+        "displayName": "Dark control hover",
+        "tonalRamp": [
+          "oklch(15.000% 0.01361 261.720)",
+          "oklch(26.429% 0.01361 261.720)",
+          "oklch(37.857% 0.01361 261.720)",
+          "oklch(49.286% 0.01361 261.720)",
+          "oklch(60.714% 0.01361 261.720)",
+          "oklch(72.143% 0.01361 261.720)",
+          "oklch(83.571% 0.01361 261.720)",
+          "oklch(95.000% 0.01361 261.720)"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark line",
+        "tonalRamp": [
+          "oklch(15.000% 0.00959 260.719)",
+          "oklch(26.429% 0.00959 260.719)",
+          "oklch(37.857% 0.00959 260.719)",
+          "oklch(49.286% 0.00959 260.719)",
+          "oklch(60.714% 0.00959 260.719)",
+          "oklch(72.143% 0.00959 260.719)",
+          "oklch(83.571% 0.00959 260.719)",
+          "oklch(95.000% 0.00959 260.719)"
+        ]
+      },
+      "dark-control-line": {
+        "role": "neutral",
+        "displayName": "Dark control line",
+        "tonalRamp": [
+          "oklch(15.000% 0.01642 258.369)",
+          "oklch(26.429% 0.01642 258.369)",
+          "oklch(37.857% 0.01642 258.369)",
+          "oklch(49.286% 0.01642 258.369)",
+          "oklch(60.714% 0.01642 258.369)",
+          "oklch(72.143% 0.01642 258.369)",
+          "oklch(83.571% 0.01642 258.369)",
+          "oklch(95.000% 0.01642 258.369)"
+        ]
+      },
+      "dark-action": {
+        "role": "primary",
+        "displayName": "Dark action",
+        "tonalRamp": [
+          "oklch(15.000% 0.15849 71.529)",
+          "oklch(26.429% 0.15849 71.529)",
+          "oklch(37.857% 0.15849 71.529)",
+          "oklch(49.286% 0.15849 71.529)",
+          "oklch(60.714% 0.15849 71.529)",
+          "oklch(72.143% 0.15849 71.529)",
+          "oklch(83.571% 0.15849 71.529)",
+          "oklch(95.000% 0.15849 71.529)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark ink",
+        "tonalRamp": [
+          "oklch(15.000% 0.00000 89.876)",
+          "oklch(26.429% 0.00000 89.876)",
+          "oklch(37.857% 0.00000 89.876)",
+          "oklch(49.286% 0.00000 89.876)",
+          "oklch(60.714% 0.00000 89.876)",
+          "oklch(72.143% 0.00000 89.876)",
+          "oklch(83.571% 0.00000 89.876)",
+          "oklch(95.000% 0.00000 89.876)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark muted",
+        "tonalRamp": [
+          "oklch(15.000% 0.00962 258.342)",
+          "oklch(26.429% 0.00962 258.342)",
+          "oklch(37.857% 0.00962 258.342)",
+          "oklch(49.286% 0.00962 258.342)",
+          "oklch(60.714% 0.00962 258.342)",
+          "oklch(72.143% 0.00962 258.342)",
+          "oklch(83.571% 0.00962 258.342)",
+          "oklch(95.000% 0.00962 258.342)"
+        ]
+      },
+      "dark-highlight": {
+        "role": "primary",
+        "displayName": "Dark highlight",
+        "tonalRamp": [
+          "oklch(15.000% 0.03948 76.452)",
+          "oklch(26.429% 0.03948 76.452)",
+          "oklch(37.857% 0.03948 76.452)",
+          "oklch(49.286% 0.03948 76.452)",
+          "oklch(60.714% 0.03948 76.452)",
+          "oklch(72.143% 0.03948 76.452)",
+          "oklch(83.571% 0.03948 76.452)",
+          "oklch(95.000% 0.03948 76.452)"
+        ]
+      },
+      "dark-highlight-ink": {
+        "role": "primary",
+        "displayName": "Dark highlight ink",
+        "tonalRamp": [
+          "oklch(15.000% 0.10232 76.767)",
+          "oklch(26.429% 0.10232 76.767)",
+          "oklch(37.857% 0.10232 76.767)",
+          "oklch(49.286% 0.10232 76.767)",
+          "oklch(60.714% 0.10232 76.767)",
+          "oklch(72.143% 0.10232 76.767)",
+          "oklch(83.571% 0.10232 76.767)",
+          "oklch(95.000% 0.10232 76.767)"
+        ]
+      },
+      "dark-focus": {
+        "role": "secondary",
+        "displayName": "Dark focus",
+        "tonalRamp": [
+          "oklch(15.000% 0.09814 247.421)",
+          "oklch(26.429% 0.09814 247.421)",
+          "oklch(37.857% 0.09814 247.421)",
+          "oklch(49.286% 0.09814 247.421)",
+          "oklch(60.714% 0.09814 247.421)",
+          "oklch(72.143% 0.09814 247.421)",
+          "oklch(83.571% 0.09814 247.421)",
+          "oklch(95.000% 0.09814 247.421)"
+        ]
+      },
+      "print-ink": {
+        "role": "neutral",
+        "displayName": "Print ink",
+        "tonalRamp": [
+          "oklch(15.000% 0.01721 163.060)",
+          "oklch(26.429% 0.01721 163.060)",
+          "oklch(37.857% 0.01721 163.060)",
+          "oklch(49.286% 0.01721 163.060)",
+          "oklch(60.714% 0.01721 163.060)",
+          "oklch(72.143% 0.01721 163.060)",
+          "oklch(83.571% 0.01721 163.060)",
+          "oklch(95.000% 0.01721 163.060)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título geral; hero tem ajustes locais."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título do laboratório."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Título do painel da geometria."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrente."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rótulos de campos da geometria."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Resultados com algarismos tabulares."
+      },
+      "formula": {
+        "displayName": "Formula",
+        "purpose": "Fórmulas legadas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "plot-palette",
+        "value": "0 7px 20px #20383115",
+        "purpose": "Paleta de cores das curvas, fora do canvas geométrico."
+      }
+    ],
+    "motion": [
+      {
+        "name": "topic-card",
+        "value": "transform 0.2s, border-color 0.2s",
+        "purpose": "Hover do cartão; removido com prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "600px"
+      },
+      {
+        "name": "controls-collapse",
+        "value": "640px"
+      },
+      {
+        "name": "header-wrap",
+        "value": "760px"
+      },
+      {
+        "name": "geometry-controls-width",
+        "value": "850px"
+      },
+      {
+        "name": "controls-medium",
+        "value": "900px"
+      },
+      {
+        "name": "geometry-pair-stack-upper",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário claro",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Estado visual extraído do botão correspondente; variantes escuras usam as regras específicas de tema.",
+      "html": "<button class=\"ds-button-primary\">Baixar PNG</button>",
+      "css": ".ds-button-primary{font-family:\"DM Sans\",sans-serif;font-size:16px;line-height:1.55;font-weight:600;border:1px solid var(--line,#dce2d9);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--forest,#194c40);color:#fff;border-color:var(--forest,#194c40);}.ds-button-primary:hover{background:#286451;border-color:var(--forest,#194c40);}.ds-button-primary:focus-visible{outline:3px solid #9162d2;outline-offset:4px;}.ds-button-primary:disabled{opacity:.48;cursor:not-allowed;}"
+    },
+    {
+      "name": "Botão primário escuro",
+      "kind": "button",
+      "refersTo": "button-primary-dark",
+      "description": "Estado visual extraído do botão correspondente; variantes escuras usam as regras específicas de tema.",
+      "html": "<button class=\"ds-button-primary-dark\">Baixar PNG</button>",
+      "css": ".ds-button-primary-dark{font-family:\"DM Sans\",sans-serif;font-size:16px;line-height:1.55;font-weight:600;border:1px solid var(--line,#dce2d9);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;background:#ffad33;color:#101113;border-color:#ffad33;}.ds-button-primary-dark:hover{background:#ffad33;border-color:var(--forest,#194c40);}.ds-button-primary-dark:focus-visible{outline:3px solid #85bff5;outline-offset:4px;}.ds-button-primary-dark:disabled{opacity:.48;cursor:not-allowed;}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Estado visual extraído do botão correspondente; variantes escuras usam as regras específicas de tema.",
+      "html": "<button class=\"ds-button-secondary\">Baixar PNG</button>",
+      "css": ".ds-button-secondary{font-family:\"DM Sans\",sans-serif;font-size:16px;line-height:1.55;font-weight:600;border:1px solid var(--line,#dce2d9);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;background:#fff;color:var(--ink,#203831);}.ds-button-secondary:hover{background:#f0f5eb;border-color:var(--forest,#194c40);}.ds-button-secondary:focus-visible{outline:3px solid #9162d2;outline-offset:4px;}.ds-button-secondary:disabled{opacity:.48;cursor:not-allowed;}"
+    },
+    {
+      "name": "Botão quiet",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Estado visual extraído do botão correspondente; variantes escuras usam as regras específicas de tema.",
+      "html": "<button class=\"ds-button-quiet\">Baixar PNG</button>",
+      "css": ".ds-button-quiet{font-family:\"DM Sans\",sans-serif;font-size:16px;line-height:1.55;font-weight:600;border:1px solid var(--line,#dce2d9);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;background:transparent;color:var(--ink,#203831);border:0;}.ds-button-quiet:hover{background:#f0f5eb;border-color:var(--forest,#194c40);}.ds-button-quiet:focus-visible{outline:3px solid #9162d2;outline-offset:4px;}.ds-button-quiet:disabled{opacity:.48;cursor:not-allowed;}"
+    },
+    {
+      "name": "Campo de geometria",
+      "kind": "input",
+      "refersTo": "input-studio",
+      "description": "Rótulo e entrada de título de cena.",
+      "html": "<label class=\"ds-field\">Título da cena<input class=\"ds-input\" value=\"Experimento\" /></label>",
+      "css": ".ds-field{display:block;font:600 14px/1.55 \"DM Sans\",sans-serif;color:var(--ink,#203831);margin:12px 0}.ds-input{display:block;width:100%;margin-top:6px;padding:9px 10px;border:1px solid var(--line,#dce2d9);border-radius:6px;color:var(--ink,#203831);background:white;font:inherit}.ds-input:focus-visible{outline:3px solid #9162d2;outline-offset:4px;}"
+    },
+    {
+      "name": "Modos de geometria",
+      "kind": "nav",
+      "refersTo": "nav-task",
+      "description": "Três tarefas com seleção expressa por aria-pressed.",
+      "html": "<div class=\"ds-modes\" role=\"group\" aria-label=\"Tarefa de geometria\"><button aria-pressed=\"true\">Explorar</button><button aria-pressed=\"false\">Construir</button><button aria-pressed=\"false\">Preparar figura</button></div>",
+      "css": ".ds-modes{display:flex;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line,#dce2d9);font-family:\"DM Sans\",sans-serif}.ds-modes button{font-family:\"DM Sans\",sans-serif;font-size:16px;line-height:1.55;font-weight:600;border:1px solid var(--line,#dce2d9);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;padding:12px 20px;font-weight:650;background:transparent;border-color:transparent;color:var(--ink,#203831)}.ds-modes button:hover{background:#f0f5eb;border-color:var(--forest,#194c40)}.ds-modes button[aria-pressed=true]{background:var(--forest,#194c40);color:white}.ds-modes button:focus-visible{outline:3px solid #9162d2;outline-offset:4px;}@media(max-width:600px){.ds-modes{gap:2px}.ds-modes button{flex:1;padding:10px 7px;font-size:14px}}"
+    },
+    {
+      "name": "Etiqueta de tópico",
+      "kind": "chip",
+      "refersTo": "chip-topic",
+      "description": "Etiqueta informativa do cartão inicial.",
+      "html": "<span class=\"ds-tag\">Geometria</span>",
+      "css": ".ds-tag{display:inline-block;border:1px solid var(--line,#dce2d9);border-radius:5px;padding:3px 7px;font:400 10px/1.55 \"DM Sans\",sans-serif;color:#607267}"
+    },
+    {
+      "name": "Cartão de tópico",
+      "kind": "card",
+      "refersTo": "card-topic",
+      "description": "Contêiner do tópico com título e descrição.",
+      "html": "<a class=\"ds-card\" href=\"#geometria\"><div class=\"ds-card-body\"><h3>Geometria espacial</h3><p>Relacione representações, construa argumentos e prepare suas figuras.</p></div></a>",
+      "css": ".ds-card{display:flex;flex-direction:column;background:#fff;color:var(--ink,#203831);border:1px solid var(--line,#dce2d9);border-radius:15px;overflow:hidden;text-decoration:none;transition:transform .2s,border-color .2s}.ds-card:hover{transform:translateY(-4px);border-color:#8baf9f}.ds-card:focus-visible{outline:3px solid #9162d2;outline-offset:4px;}.ds-card-body{padding:23px 22px;font-family:\"DM Sans\",sans-serif}.ds-card h3{font:650 19px/1.17 Manrope,sans-serif;letter-spacing:-.6px;margin:0 0 10px}.ds-card p{font-size:13px;line-height:1.65;color:var(--muted,#65716b);margin:0 0 16px}@media(prefers-reduced-motion:reduce){.ds-card{transition:none}}"
+    },
+    {
+      "name": "Opções avançadas",
+      "kind": "custom",
+      "refersTo": "disclosure",
+      "description": "Disclosure nativo para aparência e medidas.",
+      "html": "<details class=\"ds-disclosure\"><summary>Aparência e medidas</summary><p>Escolher medidas visíveis</p></details>",
+      "css": ".ds-disclosure{font:400 16px/1.55 \"DM Sans\",sans-serif;color:var(--ink,#203831)}.ds-disclosure summary{cursor:pointer;font-weight:650;padding:8px 0}.ds-disclosure p{font-size:12px;color:var(--muted,#65716b)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Laboratório de matemática",
+    "overview": "Um laboratório visual para experimentar, observar e explicar relações matemáticas. O tema claro preserva papel suave, verde profundo e superfícies brancas. O tema escuro Bloomberg solicitado usa grafite, ações em âmbar e texto claro, mantendo a mesma organização de tarefas e representações.\n\nA geometria organiza o trabalho em Explorar, Construir e Preparar figura. Controles da tarefa ficam próximos da cena; opções de aparência e medidas aparecem por expansão progressiva. As figuras matemáticas usam SVG, com uma ou duas representações correspondentes e resultados abaixo.",
+    "keyCharacteristics": [
+      "Dois temas sobre a mesma estrutura operacional.",
+      "SVG como representação matemática manipulável.",
+      "Controles por tarefa e opções avançadas recolhíveis.",
+      "Prévia de impressão branca, independente do tema."
+    ],
+    "rules": [],
+    "dos": [
+      "Do preservar o verde do tema claro e o grafite/âmbar do tema escuro.",
+      "Do manter os controles pertinentes à tarefa e agrupar opções avançadas em disclosure.",
+      "Do relacionar as representações por seleção de faces e apresentar resultados junto da cena.",
+      "Do preservar foco visível e a possibilidade de expandir a figura.",
+      "Do manter a prévia de impressão branca e os arquivos de figura com fundo transparente."
+    ],
+    "donts": [
+      "Don't aplicar o filtro escuro à prévia de impressão.",
+      "Don't usar os tons da interface escura como cores fixas de exportação.",
+      "Don't sobrepor r, h/2 e R no triângulo auxiliar do cilindro inscrito na esfera.",
+      "Don't mostrar respostas numéricas na seção quando a ocultação estiver ativa."
+    ]
+  }
+}

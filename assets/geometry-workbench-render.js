@@ -1,0 +1,65 @@
+import {model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase} from './geometry-workbench-model.js';
+export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function pointName(s,i){return s.labels[i]?.name||s.points[i-constructionPoints({...s,points:[]}).length]?.name||String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');}
+export function project(s,points,flat=false,span=0,origin=false){
+  const rx=flat?Math.PI/2:s.rx,ry=flat?0:s.ry;
+  const rotate=([x,y,z])=>{const u=x*Math.cos(ry)+z*Math.sin(ry),v=-x*Math.sin(ry)+z*Math.cos(ry);return[u,y*Math.cos(rx)-v*Math.sin(rx),y*Math.sin(rx)+v*Math.cos(rx)];};
+  const p=points.map(rotate),min=[0,1].map(i=>Math.min(...p.map(v=>v[i]))),max=[0,1].map(i=>Math.max(...p.map(v=>v[i]))),cx=origin?0:(min[0]+max[0])/2,cy=origin?0:(min[1]+max[1])/2;
+  const factor=Math.min(440/Math.max(span,max[0]-min[0],1),300/Math.max(span,max[1]-min[1],1))*s.zoom;
+  const at=p=>{const v=rotate(p);return[300+(v[0]-cx)*factor,195-(v[1]-cy)*factor];};
+  return{rotate,at,factor,points:ps=>ps.map(at).map(p=>p.map(x=>x.toFixed(3)).join(',')).join(' ')};
+}
+const palette=['#7cae91','#79a4bd','#b49a6f','#9a88b5','#91b7b0','#afbc7e','#ca9a7c','#89a7c7'];
+export function renderSolid(s,opts={}){
+  const net=!!opts.net,m=opts.model||model(s,net),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net?cp:[]);
+  if(!all.length)return'<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planificação exata</text>';
+  const pr=project(s,all,net,opts.span||0,opts.origin),{at,points,rotate}=pr,ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
+  const center=scale(all.reduce((a,p)=>add(a,p),[0,0,0]),1/all.length);
+  const faceData=m.faces.map((f,i)=>{const c=scale(f.points.reduce((a,p)=>add(a,p),[0,0,0]),1/f.points.length);let n=[0,0,0];for(let j=1;j<f.points.length-1&&norm(n)<1e-8;j++)n=cross(sub(f.points[j],f.points[0]),sub(f.points[j+1],f.points[0]));if(dot(n,sub(c,center))<0)n=scale(n,-1);return{...f,i,z:rotate(c)[2],front:net||rotate(n)[2]>=-1e-8};});
+  const active=f=>s.face?f.id===s.face:s.highlight==='all'||s.highlight==='volume'||f.group===s.highlight;
+  let html='<defs><marker id="segment-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#365c96" stroke-width="1.5"/></marker></defs>';
+  for(const f of [...faceData].sort((a,b)=>a.z-b.z)){
+    const selected=s.face===f.id,color=selected?'#e8a33c':f.group==='base'?'#81b89f':f.id.startsWith('side')?palette[(Number(f.id.slice(4))+1)%palette.length]:'#9ab4a5';
+    html+=`<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill||net?color:'transparent'}" fill-opacity="${active(f)?opts.ghost?.2:.88:.16}" stroke="${net?ink:f.smooth&&s.fill&&!opts.ghost?color:'none'}" stroke-width="${net?lineWidth:.35}" class="solid-face"><title>${f.group==='base'?'Base':'Superfície lateral'} ${esc(f.id)}</title></polygon>`;
+  }
+  if(!net){
+    for(const e of m.edges){const adjacent=faceData.filter(f=>f.indices?.includes(e.a)&&f.indices?.includes(e.b));const visible=adjacent.some(f=>f.front),smooth=adjacent.length&&adjacent.every(f=>f.smooth),silhouette=adjacent.some(f=>f.front)&&adjacent.some(f=>!f.front);
+      if(smooth&&!silhouette)continue;if(!visible&&!s.hiddenEdges)continue;
+      const p=at(m.vertices[e.a]),q=at(m.vertices[e.b]);html+=`<path d="M${p}L${q}" fill="none" stroke="${ink}" stroke-width="${lineWidth}" ${visible?'':'stroke-dasharray="5 5" opacity=".65"'}/>`;
+    }
+  }
+  const text=(p,label,color=ink,dx=0,dy=0,extra='')=>{const [x,y]=at(p);return`<text x="${x+dx}" y="${y+dy}" fill="${color}" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" ${extra}>${esc(label)}</text>`;};
+  const segment=(p,q,label='',color='#365c96',dash=false,dx=0,dy=-12,ends='none')=>{const a=at(p),b=at(q);let out=`<path d="M${a}L${b}" fill="none" stroke="${color}" stroke-width="${lineWidth}" ${dash?'stroke-dasharray="6 4"':''} ${ends==='arrow'?'marker-start="url(#segment-arrow)" marker-end="url(#segment-arrow)"':''}/>`;
+    for(const v of [a,b])if(ends==='dot')out+=`<circle cx="${v[0]}" cy="${v[1]}" r="3" fill="${color}"/>`;else if(ends==='tick'){const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);out+=`<path d="M${v[0]-4*Math.sin(angle)},${v[1]+4*Math.cos(angle)}L${v[0]+4*Math.sin(angle)},${v[1]-4*Math.cos(angle)}" stroke="${color}"/>`;}
+    if(label)out+=text(scale(add(p,q),.5),label,color,dx,dy);return out;};
+  if(opts.section){const sec=opts.section,[u,v]=planeBasis(sec.normal),c=scale(sec.normal,sec.d),extent=sec.extent||Math.max(s.a,height(s))*.7;const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>add(c,add(scale(u,x*extent),scale(v,y*extent))));
+    html+=`<polygon points="${points(corners)}" fill="#d39226" fill-opacity=".12" stroke="#a56c13" stroke-dasharray="5 4"/>`;
+    if(sec.points.length>=3)html+=`<polygon points="${points(sec.points)}" fill="#e8a33c" fill-opacity=".65" stroke="#8e5713" stroke-width="2.5"/>`;
+  }
+  if(!net){
+    if(s.showMeasures){
+      const H=height(s),a=s.a,curved=isRound(s),regular=s.shape.startsWith('regular'),base=regular?regularBase(a,s.n,-H/2):null;
+      if(s.measureA){const p=curved?[0,s.shape==='esfera'?0:-H/2,0]:regular?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2],q=curved?[a,s.shape==='esfera'?0:-H/2,0]:regular?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];html+=segment(p,q,`${curved?'r':'a'}${s.hideAnswers?'':' = '+formatMeasure(a,s)}`,'#754813',false,0,24,'tick');}
+      if(s.measureH&&!['cubo','esfera'].includes(s.shape))html+=segment([0,-H/2,0],[0,H/2,0],`h${s.hideAnswers?'':' = '+formatMeasure(H,s)}`,'#65428d',true,-24,0,'tick');
+      if(s.measureB&&s.shape==='prisma')html+=segment([a/2,-H/2,-s.b/2],[a/2,-H/2,s.b/2],`b${s.hideAnswers?'':' = '+formatMeasure(s.b,s)}`,'#365c96',false,20,12,'tick');
+      if(regular){const mid=scale(add(base[0],base[1]),.5);html+=segment([0,-H/2,0],mid,`ap${s.hideAnswers?'':' = '+formatMeasure(norm(sub(mid,[0,-H/2,0])),s)}`,'#754813',true,0,-12);}
+    }
+    for(const plane of s.planes){const ps=plane.ids.map(i=>cp[i]);if(ps.some(p=>!p))continue;try{const p=planeThrough(ps),cut=section(m.faces,p.normal,p.d);if(cut.points.length>=3)html+=`<polygon points="${points(cut.points)}" fill="#8e79b0" fill-opacity=".3" stroke="#65428d" stroke-width="2"/>`;}catch{}}
+    for(let i=0;i<s.segments.length;i++){const seg=s.segments[i],[p,q]=seg.ids.map(j=>cp[j]);if(!p||!q)continue;const label=seg.name+(s.hideAnswers?'':' = '+(seg.value||formatMeasure(norm(sub(p,q)),s)));html+=segment(p,q,label,'#365c96',false,seg.dx,seg.dy,seg.ends);}
+    for(const angle of s.angles){const ps=angle.ids.map(i=>cp[i]);if(ps.some(p=>!p))continue;const [a,b,c]=ps;let theta;try{theta=angleAt(a,b,c);}catch{continue;}const r=Math.min(norm(sub(a,b)),norm(sub(c,b)))*.18,u=scale(unit(sub(a,b)),r),v=scale(unit(sub(c,b)),r);
+      html+=segment(a,b,'','#65428d')+segment(b,c,'','#65428d');if(Math.abs(theta-90)<1e-6)html+=`<polyline points="${points([add(b,u),add(add(b,u),v),add(b,v)])}" stroke="#65428d" stroke-width="2" fill="none"/>`;
+      html+=text(add(b,add(u,v)),`${angle.name}${s.hideAnswers?'':' = '+theta.toFixed(1).replace('.',',')+'°'}`,'#65428d',angle.dx,angle.dy);
+    }
+    if(s.segments.length>=2){const [a,b]=s.segments.slice(-2),ps=[...a.ids,...b.ids].map(i=>cp[i]);if(ps.every(Boolean)){const rel=relation(...ps);if(rel)html+=`<text x="300" y="365" text-anchor="middle" font-size="18" fill="${ink}">${esc(a.name)} ${rel} ${esc(b.name)}</text>`;}}
+    if(s.showLabels||s.mode==='build')cp.forEach((p,i)=>{const [x,y]=at(p),label=s.labels[i]||{};html+=`<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode==='build'?7:3}" fill="${s.selected.includes(i)?'#e8a33c':ink}" stroke="white" stroke-width="1.2"/>`;html+=text(p,pointName(s,i),ink,label.dx??10,label.dy??-12,`data-label="${i}" style="cursor:move"`);});
+  }
+  return html;
+}
+export function renderSection(sec,s){
+  if(sec.flat.length<3||sec.area<1e-8)return'<text x="300" y="190" text-anchor="middle" fill="currentColor">O plano não forma uma seção com área.</text>';
+  const xs=sec.flat.map(p=>p[0]),ys=sec.flat.map(p=>p[1]);
+  const f=Math.min(400/Math.max(1,Math.max(...xs)-Math.min(...xs)),260/Math.max(1,Math.max(...ys)-Math.min(...ys))),cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;
+  const pts=sec.flat.map(([x,y])=>[300+(x-cx)*f,190-(y-cy)*f]);
+  let out=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="#efd19a" stroke="#9b641d" stroke-width="2"/>`;
+  if(!isRound(s))pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length],x=(p[0]+q[0])/2,y=(p[1]+q[1])/2;out+=`<text x="${x}" y="${y-10}" text-anchor="middle" fill="#513514" stroke="#fff" stroke-width="3" paint-order="stroke" font-size="16">${esc(s.hideAnswers?'ℓ'+(i+1):formatMeasure(sec.sides[i],s))}</text>`;});return out;
+}

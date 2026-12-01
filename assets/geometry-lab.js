@@ -1,3 +1,4 @@
+import { mountWorkbench, mountClassicScenes, modeNav } from "./geometry-workbench.js";
 import {
   expandButton,
   bindExpandedView,
@@ -29,6 +30,17 @@ import {
   coneNet,
 } from "./geometry-model.js";
 export function mountGeometry(ctx) {
+  if (ctx.state.geometry.studio?.tool !== "legacy") return mountWorkbench(ctx);
+  const cleanup = mountLegacyGeometry(ctx);
+  const nav = document.createElement("div"); nav.innerHTML = modeNav("explore");
+  document.querySelector(".workspace").before(nav);
+  nav.querySelectorAll("[data-mode]").forEach(el => el.onclick = () => {
+    const s=ctx.state.geometry; s.studio={...s.studio,mode:el.dataset.mode,tool:"pair",shape:s.type,a:s.a,b:s.b,h:s.h,top:s.top,frustum:s.frustum}; ctx.render();
+  });
+  mountClassicScenes(ctx);
+  return cleanup;
+}
+function mountLegacyGeometry(ctx) {
   const {
       $,
       fmt,

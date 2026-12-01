@@ -722,10 +722,7 @@ export function mountFunctions(ctx) {
         toast(e.message);
       }
     };
-  const removeExpanded = bindExpandedView(
-    $(".stage-column"),
-    $("#expand-stage"),
-  );
+  const removeExpanded = bindExpandedView($(".stage-column"), $("#expand-stage"));
   refreshPoints();
   $("#find-special").onclick = () => {
     const found = findSpecialPoints(
