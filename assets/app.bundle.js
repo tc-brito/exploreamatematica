@@ -883,7 +883,7 @@
       dx,
       dy
     });
-    const midpoint = (p, q) => mix(p, q, 0.5), center = (f) => f.points.reduce(
+    const midpoint = (p, q) => mix(p, q, 0.5), center2 = (f) => f.points.reduce(
       (sum2, p) => add(sum2, scale(p, 1 / f.points.length)),
       [0, 0, 0]
     );
@@ -927,7 +927,7 @@
       for (let i = 0; i < disks.length; i++) {
         const d = disks[i], r = truncated && i === 1 ? s.top : s.a;
         line(
-          center(d),
+          center2(d),
           d.points[Math.floor(d.points.length / 4)],
           `${truncated ? i === 0 ? "R" : "r" : "r"} = ${fmt2(r)}`,
           0,
@@ -1263,12 +1263,12 @@
         pos++;
         continue;
       }
-      const sub2 = text.slice(pos);
+      const sub3 = text.slice(pos);
       let m;
-      if (m = sub2.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/)) {
+      if (m = sub3.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/)) {
         tokens.push({ type: "num", v: Number(m[0]) });
         pos += m[0].length;
-      } else if (m = sub2.match(/^[a-z]+/)) {
+      } else if (m = sub3.match(/^[a-z]+/)) {
         const word = m[0];
         if (!["x", "pi", "e", ...parameterNames, ...Object.keys(funcs)].includes(
           word
@@ -1562,8 +1562,8 @@
           const u = add(tip, scale(dir, -(tr ? s.top : 0) / 2)), v2 = add(tip, scale(dir, (tr ? s.top : 0) / 2));
           faces.push(face2(tr ? [p, q, v2, u] : [p, q, tip], "side" + i));
           if (tr && i === 0) {
-            const center = add(tip, scale(out, topA));
-            faces.push(face2(regularBase(s.top, n2).map((x) => add(x, center)), "base1", "base"));
+            const center2 = add(tip, scale(out, topA));
+            faces.push(face2(regularBase(s.top, n2).map((x) => add(x, center2)), "base1", "base"));
           }
         }
       } else {
@@ -1765,6 +1765,243 @@
     return active ? scenes.indexOf(active) : -1;
   }
 
+  // outputs/exploracao-matematica/assets/geometry-ar-model.js
+  var AR_UNIT_METERS = 0.05;
+  function arSolid(geometry2) {
+    const studio = geometry2.studio;
+    if (studio && studio.tool !== "legacy") {
+      const s2 = sanitizeStudio(studio);
+      return { faces: model(s2).faces, name: (s2.frustum && ["cone", "piramide", "regularPyramid"].includes(s2.shape) ? "Tronco de " : "") + SHAPES[s2.shape] };
+    }
+    const s = sanitizeGeometry(geometry2);
+    s.view = "solid";
+    return { faces: solidScene(s).faces, name: (s.frustum ? "Tronco de " : "") + SOLID_NAMES[s.type] };
+  }
+  var sub2 = (a, b) => a.map((x, i) => x - b[i]);
+  var cross2 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  var dot2 = (a, b) => a.reduce((v2, x, i) => v2 + x * b[i], 0);
+  var center = (points) => points.reduce((a, p) => a.map((v2, i) => v2 + p[i] / points.length), [0, 0, 0]);
+  var colors = [[0.33, 0.58, 0.43, 1], [0.35, 0.54, 0.68, 1], [0.63, 0.46, 0.28, 1], [0.55, 0.43, 0.68, 1], [0.3, 0.57, 0.54, 1], [0.62, 0.65, 0.35, 1]];
+  function solidGLB({ faces, name }) {
+    const all = faces.flatMap((f) => f.points);
+    if (!all.length || all.some((p) => p.length !== 3 || p.some((v2) => !Number.isFinite(v2)))) throw Error("O s\xF3lido n\xE3o tem uma geometria v\xE1lida para AR.");
+    const c = center(all), floor = Math.min(...all.map((p) => p[1])), positions = [], normals = [], vertexColors = [];
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    faces.forEach((f, fi) => {
+      const faceCenter = center(f.points), color = f.group === "base" ? colors[0] : colors[(fi + 1) % colors.length];
+      for (let i = 1; i < f.points.length - 1; i++) {
+        let tri = [f.points[0], f.points[i], f.points[i + 1]], n2 = cross2(sub2(tri[1], tri[0]), sub2(tri[2], tri[0]));
+        let length = Math.hypot(...n2);
+        if (length < 1e-10) continue;
+        if (dot2(n2, sub2(faceCenter, c)) < 0) {
+          tri = [tri[0], tri[2], tri[1]];
+          n2 = n2.map((v2) => -v2);
+        }
+        n2 = n2.map((v2) => v2 / length);
+        for (const p of tri) {
+          const q = [(p[0] - c[0]) * AR_UNIT_METERS, (p[1] - floor) * AR_UNIT_METERS, (p[2] - c[2]) * AR_UNIT_METERS];
+          positions.push(...q);
+          normals.push(...n2);
+          vertexColors.push(...color);
+          q.forEach((v2, j) => {
+            min[j] = Math.min(min[j], v2);
+            max[j] = Math.max(max[j], v2);
+          });
+        }
+      }
+    });
+    if (!positions.length) throw Error("O s\xF3lido n\xE3o tem superf\xEDcie para AR.");
+    const buffers = [positions, normals, vertexColors].map((a) => new Float32Array(a));
+    let offset = 0;
+    const views = buffers.map((a) => {
+      const b = { buffer: 0, byteOffset: offset, byteLength: a.byteLength, target: 34962 };
+      offset += a.byteLength;
+      return b;
+    });
+    const json = { asset: { version: "2.0", generator: "Explore a Matem\xE1tica" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name }], meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1, COLOR_0: 2 }, material: 0, mode: 4 }] }], materials: [{ name: "Faces do s\xF3lido", doubleSided: true, pbrMetallicRoughness: { metallicFactor: 0, roughnessFactor: 0.8 } }], buffers: [{ byteLength: offset }], bufferViews: views, accessors: [{ bufferView: 0, componentType: 5126, count: positions.length / 3, type: "VEC3", min, max }, { bufferView: 1, componentType: 5126, count: positions.length / 3, type: "VEC3" }, { bufferView: 2, componentType: 5126, count: positions.length / 3, type: "VEC4" }] };
+    const encoded = new TextEncoder().encode(JSON.stringify(json)), jsonSize = Math.ceil(encoded.length / 4) * 4, total = 12 + 8 + jsonSize + 8 + offset, out = new Uint8Array(total), view = new DataView(out.buffer);
+    view.setUint32(0, 1179937895, true);
+    view.setUint32(4, 2, true);
+    view.setUint32(8, total, true);
+    view.setUint32(12, jsonSize, true);
+    view.setUint32(16, 1313821514, true);
+    out.fill(32, 20, 20 + jsonSize);
+    out.set(encoded, 20);
+    let at = 20 + jsonSize;
+    view.setUint32(at, offset, true);
+    view.setUint32(at + 4, 5130562, true);
+    at += 8;
+    for (const b of buffers) {
+      out.set(new Uint8Array(b.buffer), at);
+      at += b.byteLength;
+    }
+    return out;
+  }
+
+  // outputs/exploracao-matematica/assets/geometry-ar.js
+  var viewerPromise;
+  function loadViewer() {
+    if (customElements.get("model-viewer")) return Promise.resolve();
+    if (!viewerPromise) viewerPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.type = "module";
+      script.src = new URL("./assets/vendor/model-viewer-4.2.0.min.js", document.baseURI).href;
+      const timer = setTimeout(() => {
+        script.remove();
+        viewerPromise = null;
+        reject(Error("O visualizador demorou para carregar. Verifique a conex\xE3o e tente novamente."));
+      }, 3e4);
+      script.onload = () => {
+        clearTimeout(timer);
+        if (customElements.get("model-viewer")) resolve();
+        else {
+          viewerPromise = null;
+          reject(Error("Este navegador n\xE3o conseguiu carregar o visualizador AR."));
+        }
+      };
+      script.onerror = () => {
+        clearTimeout(timer);
+        script.remove();
+        viewerPromise = null;
+        reject(Error("N\xE3o foi poss\xEDvel carregar o visualizador AR. Tente novamente."));
+      };
+      document.head.append(script);
+    });
+    return viewerPromise;
+  }
+  function bindGeometryAR(ctx) {
+    const toolbar = document.querySelector(".studio-toolbar>div") || document.querySelector(".geometry-stage .stage-tools");
+    if (!toolbar) return () => {
+    };
+    const button2 = document.createElement("button");
+    button2.type = "button";
+    button2.className = "geometry-ar-button";
+    button2.textContent = "AR";
+    button2.title = "Ver o s\xF3lido em realidade aumentada";
+    button2.setAttribute("aria-haspopup", "dialog");
+    toolbar.append(button2);
+    let dialog = null, blobURL = null, disposed = false, supportTimer = 0;
+    const close = () => {
+      clearInterval(supportTimer);
+      supportTimer = 0;
+      if (dialog) {
+        const d = dialog;
+        dialog = null;
+        if (d.open) d.close();
+        d.remove();
+      }
+      if (blobURL) {
+        URL.revokeObjectURL(blobURL);
+        blobURL = null;
+      }
+      if (!disposed && button2.isConnected) button2.focus({ preventScroll: true });
+    };
+    button2.onclick = async () => {
+      if (dialog) return;
+      const geometry2 = JSON.parse(JSON.stringify(ctx.state.geometry));
+      const d = document.createElement("dialog");
+      dialog = d;
+      d.className = "geometry-ar-dialog";
+      d.setAttribute("aria-labelledby", "ar-title");
+      d.innerHTML = '<div class="ar-heading"><h2 id="ar-title">AR</h2><button type="button" class="ar-close" aria-label="Fechar AR">Fechar</button></div><p class="ar-status" role="status">Preparando o s\xF3lido atual\u2026</p><div class="ar-preview"></div><p class="ar-scale-note">Escala inicial: 1 unidade = 5 cm. No ambiente, amplie ou reduza com dois dedos.</p><div class="ar-actions"><button type="button" class="ar-launch primary" disabled>AR</button><button type="button" class="ar-copy">Copiar link para celular</button></div>';
+      document.body.append(d);
+      d.showModal();
+      d.querySelector(".ar-close").onclick = close;
+      d.addEventListener("cancel", (e) => {
+        e.preventDefault();
+        close();
+      });
+      const status = d.querySelector(".ar-status"), preview = d.querySelector(".ar-preview"), launch = d.querySelector(".ar-launch");
+      d.querySelector(".ar-copy").onclick = async () => {
+        const url = new URL(location.href);
+        url.hash = "geometria?s=" + encodeURIComponent(JSON.stringify(geometry2));
+        try {
+          await navigator.clipboard.writeText(url.href);
+          status.textContent = "Link copiado. Abra no celular e toque em AR.";
+        } catch {
+          let input = d.querySelector(".ar-link");
+          if (!input) {
+            input = document.createElement("input");
+            input.className = "ar-link";
+            input.readOnly = true;
+            input.setAttribute("aria-label", "Link para abrir no celular");
+            d.append(input);
+          }
+          input.value = url.href;
+          input.focus();
+          input.select();
+          status.textContent = "Copie o link abaixo e abra no celular.";
+        }
+      };
+      try {
+        const solid = arSolid(geometry2), bytes = solidGLB(solid);
+        d.querySelector("#ar-title").textContent = "AR \xB7 " + solid.name;
+        await loadViewer();
+        if (disposed || dialog !== d) return;
+        blobURL = URL.createObjectURL(new Blob([bytes], { type: "model/gltf-binary" }));
+        const viewer = document.createElement("model-viewer");
+        viewer.setAttribute("ar", "");
+        viewer.setAttribute("ar-modes", "webxr quick-look");
+        viewer.setAttribute("camera-orbit", "35deg 65deg auto");
+        viewer.setAttribute("camera-controls", "");
+        viewer.setAttribute("shadow-intensity", ".7");
+        viewer.setAttribute("ar-placement", "floor");
+        viewer.setAttribute("alt", solid.name + " com as dimens\xF5es atuais");
+        viewer.setAttribute("loading", "eager");
+        const hidden = document.createElement("span");
+        hidden.slot = "ar-button";
+        viewer.append(hidden);
+        viewer.addEventListener("load", () => {
+          if (dialog !== d) return;
+          let attempts = 0;
+          clearInterval(supportTimer);
+          supportTimer = setInterval(() => {
+            if (dialog !== d || ++attempts > 30) {
+              clearInterval(supportTimer);
+              return;
+            }
+            if (viewer.canActivateAR) {
+              launch.disabled = false;
+              status.textContent = "Toque em AR e aponte para uma mesa ou para o ch\xE3o. Permita o acesso \xE0 c\xE2mera quando solicitado.";
+              clearInterval(supportTimer);
+            }
+          }, 100);
+          launch.disabled = !viewer.canActivateAR;
+          status.textContent = viewer.canActivateAR ? "Toque em AR e aponte para uma mesa ou para o ch\xE3o. Permita o acesso \xE0 c\xE2mera quando solicitado." : "AR indispon\xEDvel neste navegador. Abra o link no Safari do iPhone/iPad ou no Chrome de um Android compat\xEDvel com ARCore. Voc\xEA pode explorar o s\xF3lido nesta pr\xE9via.";
+        });
+        viewer.addEventListener("error", () => {
+          launch.disabled = true;
+          status.textContent = "N\xE3o foi poss\xEDvel mostrar o s\xF3lido. Feche e toque em AR para tentar novamente.";
+        });
+        viewer.addEventListener("ar-status", (e) => {
+          if (e.detail.status === "failed") {
+            status.textContent = "N\xE3o foi poss\xEDvel iniciar AR. Confira a permiss\xE3o da c\xE2mera e use um celular compat\xEDvel.";
+            launch.disabled = !viewer.canActivateAR;
+          } else if (e.detail.status === "session-started") status.textContent = "Mova o celular devagar para reconhecer uma superf\xEDcie.";
+          else if (e.detail.status === "object-placed") status.textContent = "S\xF3lido posicionado. Caminhe ao redor para observar suas faces.";
+          else if (e.detail.status === "not-presenting" && viewer.loaded) {
+            launch.disabled = !viewer.canActivateAR;
+          }
+        });
+        launch.onclick = () => {
+          if (!viewer.canActivateAR) return;
+          viewer.activateAR().catch(() => {
+            status.textContent = "AR n\xE3o iniciou. Verifique as permiss\xF5es e tente novamente.";
+          });
+        };
+        preview.append(viewer);
+        viewer.src = blobURL;
+      } catch (error) {
+        if (dialog === d) status.textContent = error.message;
+      }
+    };
+    return () => {
+      disposed = true;
+      close();
+      button2.remove();
+    };
+  }
+
   // outputs/exploracao-matematica/assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function pointName(s, i) {
@@ -1789,12 +2026,12 @@
     const net = !!opts.net, m = opts.model || model(s, net), cp = constructionPoints(s), all = m.faces.flatMap((f) => f.points).concat(!net ? cp : []);
     if (!all.length) return '<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planifica\xE7\xE3o exata</text>';
     const pr = project(s, all, net, opts.span || 0, opts.origin), { at, points, rotate } = pr, ink = s.mode === "figure" ? "#17211c" : "#244e42", lineWidth = s.lineWidth;
-    const center = scale(all.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / all.length);
+    const center2 = scale(all.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / all.length);
     const faceData = m.faces.map((f, i) => {
       const c = scale(f.points.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / f.points.length);
       let n2 = [0, 0, 0];
       for (let j = 1; j < f.points.length - 1 && norm(n2) < 1e-8; j++) n2 = cross(sub(f.points[j], f.points[0]), sub(f.points[j + 1], f.points[0]));
-      if (dot(n2, sub(c, center)) < 0) n2 = scale(n2, -1);
+      if (dot(n2, sub(c, center2)) < 0) n2 = scale(n2, -1);
       return { ...f, i, z: rotate(c)[2], front: net || rotate(n2)[2] >= -1e-8 };
     });
     const active = (f) => s.face ? f.id === s.face : s.highlight === "all" || s.highlight === "volume" || f.group === s.highlight;
@@ -2644,7 +2881,13 @@
 
   // outputs/exploracao-matematica/assets/geometry-lab.js
   function mountGeometry(ctx) {
-    if (ctx.state.geometry.studio?.tool !== "legacy") return mountWorkbench(ctx);
+    if (ctx.state.geometry.studio?.tool !== "legacy") {
+      const cleanup2 = mountWorkbench(ctx), removeAR2 = bindGeometryAR(ctx);
+      return () => {
+        removeAR2();
+        cleanup2();
+      };
+    }
     const cleanup = mountLegacyGeometry(ctx);
     const nav = document.createElement("div");
     nav.innerHTML = modeNav("explore");
@@ -2655,7 +2898,11 @@
       ctx.render();
     });
     mountClassicScenes(ctx);
-    return cleanup;
+    const removeAR = bindGeometryAR(ctx);
+    return () => {
+      removeAR();
+      cleanup();
+    };
   }
   function mountLegacyGeometry(ctx) {
     const {

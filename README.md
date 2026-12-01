@@ -128,3 +128,11 @@ Os 56 grupos de testes verificam cálculos, distribuições, planificações, co
 - Dimensões principais dos sólidos chegam a 20. Cone e pirâmide oferecem troncos com base menor ajustável, planificação dinâmica e métricas próprias; o cone também admite revolução de um trapézio.
 - Fórmulas de área e volume são linhas MathML separadas. A diagonal da base quadrada mantém a forma exata a√2.
 - Testes automatizados cobrem gestos de dois ponteiros. A inspeção visual cobre navegador e largura de celular; não substitui um teste de toque em aparelho físico.
+
+## AR · realidade aumentada
+
+O botão **AR** na barra 3D prepara o sólido principal com suas dimensões e abre uma prévia. Toque em **AR** nessa prévia para iniciar a câmera em aparelhos compatíveis: Chrome/Android com WebXR e ARCore; Safari/iPhone ou iPad com Quick Look. A câmera só é solicitada ao iniciar AR. No computador, é possível copiar o link da configuração para abri-lo no celular.
+
+A geometria é gerada localmente em GLB, com escala inicial de 1 unidade = 5 cm. O usuário pode redimensionar no ambiente. O componente oficial `@google/model-viewer` 4.2.0 é distribuído em `assets/vendor/`, com licença Apache 2.0, e só carrega ao tocar em AR. No iOS, ele converte o modelo para USDZ no próprio aparelho. Scene Viewer não é utilizado porque os modelos dinâmicos são gerados no navegador, sem endereço público de arquivo.
+
+A primeira versão leva o sólido completo; cortes inclinados, planificações, rótulos, seleções e construções auxiliares permanecem no laboratório. O rastreamento da câmera e o posicionamento físico exigem validação em celular real; as verificações nesta entrega cobrem os arquivos 3D, dimensões, prévia e interface responsiva.

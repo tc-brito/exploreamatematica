@@ -1,3 +1,4 @@
+import { bindGeometryAR } from "./geometry-ar.js";
 import { mountWorkbench, mountClassicScenes, modeNav } from "./geometry-workbench.js";
 import {
   expandButton,
@@ -30,7 +31,10 @@ import {
   coneNet,
 } from "./geometry-model.js";
 export function mountGeometry(ctx) {
-  if (ctx.state.geometry.studio?.tool !== "legacy") return mountWorkbench(ctx);
+  if (ctx.state.geometry.studio?.tool !== "legacy") {
+    const cleanup=mountWorkbench(ctx), removeAR=bindGeometryAR(ctx);
+    return()=>{removeAR();cleanup();};
+  }
   const cleanup = mountLegacyGeometry(ctx);
   const nav = document.createElement("div"); nav.innerHTML = modeNav("explore");
   document.querySelector(".workspace").before(nav);
@@ -38,7 +42,8 @@ export function mountGeometry(ctx) {
     const s=ctx.state.geometry; s.studio={...s.studio,mode:el.dataset.mode,tool:"pair",shape:s.type,a:s.a,b:s.b,h:s.h,top:s.top,frustum:s.frustum}; ctx.render();
   });
   mountClassicScenes(ctx);
-  return cleanup;
+  const removeAR=bindGeometryAR(ctx);
+  return()=>{removeAR();cleanup();};
 }
 function mountLegacyGeometry(ctx) {
   const {
