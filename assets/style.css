@@ -2711,3 +2711,28 @@ body.visual-expanded{overflow:hidden}
 
 /* Requested removal of classroom investigation strip. */
 .insight,.teacher-notes{display:none!important}
+/* Geometry: prioritize manipulation and keep controls within reach. */
+.geometry-workbench :is(.studio-results,.studio-explanation,.lesson-sequence),.stage-column:has(#solid) :is(.metrics,.formula-panel,.lesson-sequence){display:none}
+.geometry-workbench .control-title{display:none}
+@media(min-width:851px){
+ .workspace.geometry-workbench{grid-template-columns:246px minmax(0,1fr)}
+ .lab:has(.geometry-workbench) .breadcrumb,.lab:has(.geometry-workbench) .lab-title p{display:none}
+ .lab:has(.geometry-workbench) .lab-title{margin:0 0 12px}
+ .lab:has(.geometry-workbench) .lab-title h1{font-size:26px;margin:0;line-height:1.3}
+ .lab:has(.geometry-workbench) .studio-modes{margin-bottom:12px;padding-bottom:8px}
+ .lab:has(.geometry-workbench) .studio-modes button{padding:8px 16px}
+ .geometry-workbench .controls{padding:14px 16px;max-height:calc(100dvh - 195px)}
+ .geometry-workbench .field{margin:9px 0 12px;font-size:14px}
+ .geometry-workbench .field>span{margin-bottom:5px}
+ .geometry-workbench select{min-height:36px;padding:7px 9px;font-size:14px}
+ .geometry-workbench .control-section{margin-top:12px;padding-top:10px}
+ .geometry-workbench .control-section h2{margin:0 0 9px;font-size:14px}
+ .geometry-workbench .controls summary{padding:6px 0;font-size:14px}
+ .geometry-workbench .controls .small{font-size:13px;line-height:1.4;margin:8px 0}
+ .geometry-workbench .check{margin-block:8px;font-size:14px}
+ .geometry-workbench .studio-canvases svg,.geometry-workbench .studio-canvases.single svg{height:clamp(280px,calc(100dvh - 435px),560px);min-height:0}
+ .geometry-workbench .studio-toolbar{padding:6px 16px}
+ .geometry-workbench .stage-top{padding:8px 16px;min-height:46px}
+ .geometry-workbench .face-picker{padding:9px 16px}
+}
+.geometry-workbench .expanded-visual .studio-canvases svg{height:70dvh}
