@@ -5325,7 +5325,7 @@
     else if (current === "estatistica") statisticsLab();
     else probabilityLab();
   }
-  $("#teacher-guide").onclick = guide;
+  if ($("#teacher-guide")) $("#teacher-guide").onclick = guide;
   $("#dialog .dialog-close").onclick = () => $("#dialog").close();
   $("#dialog").addEventListener("click", (e) => {
     if (e.target === $("#dialog")) {

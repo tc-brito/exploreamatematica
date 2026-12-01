@@ -2708,3 +2708,6 @@ body.visual-expanded{overflow:hidden}
  .geometry-workbench .control-title{margin-bottom:16px}
 }
 @media(min-width:851px) and (max-width:1100px){.geometry-workbench .studio-canvases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.geometry-workbench .studio-canvases figure+figure{border-top:0;border-left:1px solid var(--line)}}
+
+/* Requested removal of classroom investigation strip. */
+.insight,.teacher-notes{display:none!important}
