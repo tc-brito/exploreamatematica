@@ -2485,6 +2485,7 @@
         }
         $2("#selection-hint").textContent = s.selected.length ? "Selecionados: " + s.selected.map((i) => pointName(s, i)).join(", ") : "Selecione os pontos na figura ou pelos campos. No \xE2ngulo, o segundo ponto \xE9 o v\xE9rtice.";
       }
+      $2(".geometry-workbench").classList.toggle("face-study", tool === "pair");
       $2("#studio-title").textContent = s.mode === "explore" ? TOOLS[tool] || title : MODES[s.mode] + " \xB7 " + title;
       $2("#caption-a").textContent = captionA;
       $2("#caption-b").textContent = captionB;

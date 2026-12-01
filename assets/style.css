@@ -2682,3 +2682,29 @@ body.visual-expanded{overflow:hidden}
 .stage #expand-stage svg{width:20px !important;height:20px !important;min-height:0 !important;display:block;filter:none}
 .stage-column.expanded-visual:fullscreen{width:100% !important;height:100% !important;max-width:none !important}
 @media(max-width:640px){.plot-toolbar{flex-wrap:wrap}}
+
+/* Keep the face study focused on its two representations. */
+.geometry-workbench.face-study :is(.studio-results,.studio-explanation,.lesson-sequence){display:none}
+@media(min-width:851px){
+ body:has(.geometry-workbench) .header{padding-block:12px;min-height:68px;height:auto}
+ .lab:has(.geometry-workbench){padding-top:18px}
+ .lab:has(.geometry-workbench) .breadcrumb{margin-bottom:10px}
+ .lab:has(.geometry-workbench) .lab-title{margin-bottom:16px;gap:16px}
+ .lab:has(.geometry-workbench) .lab-title h1{font-size:28px;line-height:1.2;margin-bottom:6px}
+ .lab:has(.geometry-workbench) .lab-title p{margin:0;font-size:15px}
+ .lab:has(.geometry-workbench) .studio-modes{margin-bottom:14px;padding-bottom:10px}
+ .lab:has(.geometry-workbench) .studio-modes button{padding:9px 18px}
+ .geometry-workbench .stage-top{padding:10px 18px;min-height:50px}
+ .geometry-workbench .studio-canvases figure{padding-top:10px}
+ .geometry-workbench .studio-canvases figcaption{min-height:30px}
+ .geometry-workbench .studio-canvases svg{height:clamp(220px,calc(100dvh - 550px),380px);min-height:0;max-height:none}
+ .geometry-workbench .studio-canvases.single svg{height:clamp(260px,calc(100dvh - 550px),440px);min-height:0}
+ .geometry-workbench .studio-toolbar{padding:8px 18px}
+ .geometry-workbench .face-picker{padding:12px 18px;gap:6px}
+ .geometry-workbench .face-picker span{width:auto;margin:0 8px 0 0}
+ .geometry-workbench .controls{padding:20px;max-height:calc(100dvh - 245px);overflow-y:auto}
+ .geometry-workbench .control-section{margin-top:18px;padding-top:16px}
+ .geometry-workbench .field{margin-bottom:14px}
+ .geometry-workbench .control-title{margin-bottom:16px}
+}
+@media(min-width:851px) and (max-width:1100px){.geometry-workbench .studio-canvases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.geometry-workbench .studio-canvases figure+figure{border-top:0;border-left:1px solid var(--line)}}
