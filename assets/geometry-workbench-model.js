@@ -8,14 +8,14 @@ export const SHAPES={cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma
 export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
 export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
 export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
-export const defaults=()=>({mode:'explore',tool:'pair',shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:false,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:true,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
+export const defaults=()=>({mode:'explore',tool:'pair',netOpening:100,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:false,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:true,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
 const number=(v,d,lo,hi)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 const choice=(v,list,d)=>list.includes(v)?v:d;
 const short=(v,d='')=>typeof v==='string'?v.slice(0,80):d;
 export function sanitizeStudio(raw={}) {
   const d=defaults(),s={...d};
   for(const k of Object.keys(d))if(typeof d[k]==='boolean'&&typeof raw[k]==='boolean')s[k]=raw[k];
-  for(const [k,lo,hi] of [['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
+  for(const [k,lo,hi] of [['netOpening',0,100],['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
   s.n=Math.round(s.n);s.top=Math.min(s.a,s.top);
   s.shape=choice(raw.shape,Object.keys(SHAPES),'cubo');s.second=choice(raw.second,Object.keys(SHAPES),'cilindro');
   s.mode=choice(raw.mode,['explore','build','figure'],'explore');
@@ -39,40 +39,37 @@ export function regularBase(a,n,y=0) {
   return Array.from({length:n},(_,i)=>[radius*Math.cos(2*Math.PI*i/n-Math.PI/2-Math.PI/n),y,radius*Math.sin(2*Math.PI*i/n-Math.PI/2-Math.PI/n)]);
 }
 const face=(points,id,group='lateral',smooth=false)=>({points,id,group,smooth});
-export function model(s, net=false) {
+export function model(s, net=false, opening=100) {
+  const t=Math.max(0,Math.min(100,opening))/100;
   const H=height(s),tr=s.frustum&&isPyramid(s),regular=s.shape.startsWith('regular');
   let faces=[];
   if(regular){
-    const n=s.n,base=regularBase(s.a,n,-H/2),pyramid=s.shape==='regularPyramid',upper=regularBase(pyramid?(tr?s.top:0):s.a,n,H/2);
+    const n=s.n,base=regularBase(s.a,n,net?0:-H/2),pyramid=s.shape==='regularPyramid',upper=regularBase(pyramid?(tr?s.top:0):s.a,n,net?H:H/2);
+    faces=[face(base,'base0','base')];
     if(!net){
-      faces=[face(base,'base0','base')];
       if(!pyramid||tr)faces.push(face(upper,'base1','base'));
       for(let i=0;i<n;i++)faces.push(face(pyramid&&!tr?[base[i],base[(i+1)%n],[0,H/2,0]]:[base[i],base[(i+1)%n],upper[(i+1)%n],upper[i]],'side'+i));
-    }else if(pyramid){
-      const flat=regularBase(s.a,n),apothem=s.a/(2*Math.tan(Math.PI/n)),topA=tr?s.top/(2*Math.tan(Math.PI/n)):0,g=Math.hypot(H,apothem-topA);
-      faces=[face(flat,'base0','base')];
-      for(let i=0;i<n;i++){
-        const p=flat[i],q=flat[(i+1)%n],mid=scale(add(p,q),.5),out=unit(mid),dir=unit(sub(q,p)),tip=add(mid,scale(out,g));
-        const u=add(tip,scale(dir,-(tr?s.top:0)/2)),v=add(tip,scale(dir,(tr?s.top:0)/2));
-        faces.push(face(tr?[p,q,v,u]:[p,q,tip],'side'+i));
-        if(tr&&i===0){const center=add(tip,scale(out,topA));faces.push(face(regularBase(s.top,n).map(x=>add(x,center)),'base1','base'));}
-      }
     }else{
-      const ap=s.a/(2*Math.tan(Math.PI/n));
-      for(let i=0;i<n;i++){const x=(i-n/2)*s.a;faces.push(face([[x,0,0],[x+s.a,0,0],[x+s.a,0,H],[x,0,H]],'side'+i));}
-      const x=(.5-n/2)*s.a;
-      // The first edge is horizontal; reflect a congruent base across each strip edge.
-      const base2=regularBase(s.a,n),mid=scale(add(base2[0],base2[1]),.5),ang=Math.atan2(base2[1][2]-base2[0][2],base2[1][0]-base2[0][0]);
-      const canonical=base2.map(p=>{const q=sub(p,mid);return[q[0]*Math.cos(ang)+q[2]*Math.sin(ang),0,-q[0]*Math.sin(ang)+q[2]*Math.cos(ang)];});
-      faces.push(face(canonical.map(p=>[p[0]+x,0,-Math.abs(p[2])]),'base0','base'));
-      faces.push(face(canonical.map(p=>[p[0]+x,0,H+Math.abs(p[2])]),'base1','base'));
+      const ap=s.a/(2*Math.tan(Math.PI/n)),delta=pyramid?ap*(1-(tr?s.top/s.a:0)):0;
+      const angle=(pyramid?Math.PI-Math.atan2(H,delta):Math.PI/2)*t;
+      const distance=H*Math.sin(angle)-delta*Math.cos(angle),y=H*Math.cos(angle)+delta*Math.sin(angle);
+      for(let i=0;i<n;i++){
+        const p=base[i],q=base[(i+1)%n],mid=scale(add(p,q),.5),out=unit(mid),dir=unit(sub(q,p));
+        const at=u=>add(add(mid,scale(out,distance)),[dir[0]*u,y,dir[2]*u]);
+        faces.push(face(pyramid&&!tr?[p,q,at(0)]:[p,q,at((pyramid?s.top:s.a)/2),at(-(pyramid?s.top:s.a)/2)],'side'+i));
+        if(i===0&&(!pyramid||tr)){
+          const top=regularBase(pyramid?s.top:s.a,n,H),topMid=scale(add(top[0],top[1]),.5),capAngle=Math.PI*t;
+          const points=top.map(v=>{const rel=sub(v,topMid),u=dot(rel,dir),w=dot(rel,out);return add(at(u),add(scale(out,w*Math.cos(capAngle)),[0,-w*Math.sin(capAngle),0]));});
+          faces.push(face(points,'base1','base'));
+        }
+      }
     }
   } else if(['cubo','prisma','piramide'].includes(s.shape)){
-    const fs=s.shape==='piramide'?(tr?frustumNet('piramide',s.a,s.top,H,net?1:0):pyramidNet(s.a,H,net?1:0)):cuboidNet(s.a,H,s.shape==='cubo'?s.a:s.b,net?1:0);
+    const fs=s.shape==='piramide'?(tr?frustumNet('piramide',s.a,s.top,H,net?t:0):pyramidNet(s.a,H,net?t:0)):cuboidNet(s.a,H,s.shape==='cubo'?s.a:s.b,net?t:0);
     faces=fs.map((f,i)=>face(f.points.map(p=>add(p,[0,net?0:-H/2,0])),i===0?'base0':i===5?'base1':'side'+(i-1),i===0||i===5?'base':'lateral'));
   } else {
     if(net&&s.shape==='esfera')return{faces:[],vertices:[],edges:[]};
-    const fs=solidScene({...s,type:s.shape,view:net?'net':'solid',opening:100,part:'whole'}).faces;
+    const fs=solidScene({...s,type:s.shape,view:net?'net':'solid',opening:t*100,part:'whole'}).faces;
     let baseIndex=0;
     faces=fs.map(f=>{const flat=f.points.every(p=>Math.abs(p[1]-f.points[0][1])<1e-7);const base=net?!f.smooth:s.shape!=='esfera'&&flat;
       return face(f.points,base?'base'+baseIndex++:'lateral',base?'base':'lateral',f.smooth);});

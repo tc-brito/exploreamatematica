@@ -11,9 +11,10 @@ export function project(s,points,flat=false,span=0,origin=false){
 }
 const palette=['#7cae91','#79a4bd','#b49a6f','#9a88b5','#91b7b0','#afbc7e','#ca9a7c','#89a7c7'];
 export function renderSolid(s,opts={}){
-  const net=!!opts.net,m=opts.model||model(s,net),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net?cp:[]);
+  const net=!!opts.net,m=opts.model||model(s,net,opts.opening??100),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net?cp:[]);
   if(!all.length)return'<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planificação exata</text>';
-  const pr=project(s,all,net,opts.span||0,opts.origin),{at,points,rotate}=pr,ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
+  const t=net?(opts.opening??100)/100:0,netCamera=net?{...s,rx:s.rx*(1-t)+Math.PI/2*t,ry:s.ry*(1-t)}:s;
+  const pr=project(netCamera,all,false,opts.span||0,opts.origin),{at,points,rotate}=pr,ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
   const center=scale(all.reduce((a,p)=>add(a,p),[0,0,0]),1/all.length);
   const faceData=m.faces.map((f,i)=>{const c=scale(f.points.reduce((a,p)=>add(a,p),[0,0,0]),1/f.points.length);let n=[0,0,0];for(let j=1;j<f.points.length-1&&norm(n)<1e-8;j++)n=cross(sub(f.points[j],f.points[0]),sub(f.points[j+1],f.points[0]));if(dot(n,sub(c,center))<0)n=scale(n,-1);return{...f,i,z:rotate(c)[2],front:net||rotate(n)[2]>=-1e-8};});
   const active=f=>s.face?f.id===s.face:s.highlight==='all'||s.highlight==='volume'||f.group===s.highlight;

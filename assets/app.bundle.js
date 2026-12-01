@@ -1504,14 +1504,14 @@
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
-  var defaults = () => ({ mode: "explore", tool: "pair", shape: "cubo", a: 4, b: 3, h: 6, n: 5, frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondA: 4, secondH: 6, secondB: 3, link: "baseHeight", nested: "sphereCube", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: false, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: true, hideAnswers: false, measureA: true, measureH: true, measureB: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var defaults = () => ({ mode: "explore", tool: "pair", netOpening: 100, shape: "cubo", a: 4, b: 3, h: 6, n: 5, frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondA: 4, secondH: 6, secondB: 3, link: "baseHeight", nested: "sphereCube", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: false, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: true, hideAnswers: false, measureA: true, measureH: true, measureB: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
   var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
   var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
   var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
   function sanitizeStudio(raw = {}) {
     const d = defaults(), s = { ...d };
     for (const k of Object.keys(d)) if (typeof d[k] === "boolean" && typeof raw[k] === "boolean") s[k] = raw[k];
-    for (const [k, lo, hi] of [["a", 0.5, 20], ["h", 0.5, 20], ["b", 0.5, 20], ["top", 0.1, 20], ["n", 3, 6], ["rx", -Math.PI, Math.PI], ["ry", -100, 100], ["zoom", 0.4, 2.5], ["k", 0.25, 3], ["tilt", -90, 90], ["azimuth", -180, 180], ["offset", -1, 1], ["secondA", 0.5, 20], ["secondH", 0.5, 20], ["secondB", 0.5, 20], ["nestedRatio", 0.1, 0.95], ["level", 0, 1], ["shear", -8, 8], ["lineWidth", 0.5, 5], ["widthCm", 3, 30], ["heightCm", 3, 25], ["vertexIndex", 0, 100], ["segmentIndex", 0, 40]]) s[k] = number(raw[k], d[k], lo, hi);
+    for (const [k, lo, hi] of [["netOpening", 0, 100], ["a", 0.5, 20], ["h", 0.5, 20], ["b", 0.5, 20], ["top", 0.1, 20], ["n", 3, 6], ["rx", -Math.PI, Math.PI], ["ry", -100, 100], ["zoom", 0.4, 2.5], ["k", 0.25, 3], ["tilt", -90, 90], ["azimuth", -180, 180], ["offset", -1, 1], ["secondA", 0.5, 20], ["secondH", 0.5, 20], ["secondB", 0.5, 20], ["nestedRatio", 0.1, 0.95], ["level", 0, 1], ["shear", -8, 8], ["lineWidth", 0.5, 5], ["widthCm", 3, 30], ["heightCm", 3, 25], ["vertexIndex", 0, 100], ["segmentIndex", 0, 40]]) s[k] = number(raw[k], d[k], lo, hi);
     s.n = Math.round(s.n);
     s.top = Math.min(s.a, s.top);
     s.shape = choice(raw.shape, Object.keys(SHAPES), "cubo");
@@ -1545,48 +1545,40 @@
     return Array.from({ length: n2 }, (_, i) => [radius * Math.cos(2 * Math.PI * i / n2 - Math.PI / 2 - Math.PI / n2), y, radius * Math.sin(2 * Math.PI * i / n2 - Math.PI / 2 - Math.PI / n2)]);
   }
   var face2 = (points, id, group = "lateral", smooth = false) => ({ points, id, group, smooth });
-  function model(s, net = false) {
+  function model(s, net = false, opening = 100) {
+    const t = Math.max(0, Math.min(100, opening)) / 100;
     const H = height(s), tr = s.frustum && isPyramid(s), regular = s.shape.startsWith("regular");
     let faces = [];
     if (regular) {
-      const n2 = s.n, base = regularBase(s.a, n2, -H / 2), pyramid = s.shape === "regularPyramid", upper = regularBase(pyramid ? tr ? s.top : 0 : s.a, n2, H / 2);
+      const n2 = s.n, base = regularBase(s.a, n2, net ? 0 : -H / 2), pyramid = s.shape === "regularPyramid", upper = regularBase(pyramid ? tr ? s.top : 0 : s.a, n2, net ? H : H / 2);
+      faces = [face2(base, "base0", "base")];
       if (!net) {
-        faces = [face2(base, "base0", "base")];
         if (!pyramid || tr) faces.push(face2(upper, "base1", "base"));
         for (let i = 0; i < n2; i++) faces.push(face2(pyramid && !tr ? [base[i], base[(i + 1) % n2], [0, H / 2, 0]] : [base[i], base[(i + 1) % n2], upper[(i + 1) % n2], upper[i]], "side" + i));
-      } else if (pyramid) {
-        const flat = regularBase(s.a, n2), apothem = s.a / (2 * Math.tan(Math.PI / n2)), topA = tr ? s.top / (2 * Math.tan(Math.PI / n2)) : 0, g = Math.hypot(H, apothem - topA);
-        faces = [face2(flat, "base0", "base")];
+      } else {
+        const ap = s.a / (2 * Math.tan(Math.PI / n2)), delta = pyramid ? ap * (1 - (tr ? s.top / s.a : 0)) : 0;
+        const angle = (pyramid ? Math.PI - Math.atan2(H, delta) : Math.PI / 2) * t;
+        const distance = H * Math.sin(angle) - delta * Math.cos(angle), y = H * Math.cos(angle) + delta * Math.sin(angle);
         for (let i = 0; i < n2; i++) {
-          const p = flat[i], q = flat[(i + 1) % n2], mid = scale(add(p, q), 0.5), out = unit(mid), dir = unit(sub(q, p)), tip = add(mid, scale(out, g));
-          const u = add(tip, scale(dir, -(tr ? s.top : 0) / 2)), v2 = add(tip, scale(dir, (tr ? s.top : 0) / 2));
-          faces.push(face2(tr ? [p, q, v2, u] : [p, q, tip], "side" + i));
-          if (tr && i === 0) {
-            const center2 = add(tip, scale(out, topA));
-            faces.push(face2(regularBase(s.top, n2).map((x) => add(x, center2)), "base1", "base"));
+          const p = base[i], q = base[(i + 1) % n2], mid = scale(add(p, q), 0.5), out = unit(mid), dir = unit(sub(q, p));
+          const at = (u) => add(add(mid, scale(out, distance)), [dir[0] * u, y, dir[2] * u]);
+          faces.push(face2(pyramid && !tr ? [p, q, at(0)] : [p, q, at((pyramid ? s.top : s.a) / 2), at(-(pyramid ? s.top : s.a) / 2)], "side" + i));
+          if (i === 0 && (!pyramid || tr)) {
+            const top = regularBase(pyramid ? s.top : s.a, n2, H), topMid = scale(add(top[0], top[1]), 0.5), capAngle = Math.PI * t;
+            const points = top.map((v2) => {
+              const rel = sub(v2, topMid), u = dot(rel, dir), w = dot(rel, out);
+              return add(at(u), add(scale(out, w * Math.cos(capAngle)), [0, -w * Math.sin(capAngle), 0]));
+            });
+            faces.push(face2(points, "base1", "base"));
           }
         }
-      } else {
-        const ap = s.a / (2 * Math.tan(Math.PI / n2));
-        for (let i = 0; i < n2; i++) {
-          const x2 = (i - n2 / 2) * s.a;
-          faces.push(face2([[x2, 0, 0], [x2 + s.a, 0, 0], [x2 + s.a, 0, H], [x2, 0, H]], "side" + i));
-        }
-        const x = (0.5 - n2 / 2) * s.a;
-        const base2 = regularBase(s.a, n2), mid = scale(add(base2[0], base2[1]), 0.5), ang = Math.atan2(base2[1][2] - base2[0][2], base2[1][0] - base2[0][0]);
-        const canonical = base2.map((p) => {
-          const q = sub(p, mid);
-          return [q[0] * Math.cos(ang) + q[2] * Math.sin(ang), 0, -q[0] * Math.sin(ang) + q[2] * Math.cos(ang)];
-        });
-        faces.push(face2(canonical.map((p) => [p[0] + x, 0, -Math.abs(p[2])]), "base0", "base"));
-        faces.push(face2(canonical.map((p) => [p[0] + x, 0, H + Math.abs(p[2])]), "base1", "base"));
       }
     } else if (["cubo", "prisma", "piramide"].includes(s.shape)) {
-      const fs = s.shape === "piramide" ? tr ? frustumNet("piramide", s.a, s.top, H, net ? 1 : 0) : pyramidNet(s.a, H, net ? 1 : 0) : cuboidNet(s.a, H, s.shape === "cubo" ? s.a : s.b, net ? 1 : 0);
+      const fs = s.shape === "piramide" ? tr ? frustumNet("piramide", s.a, s.top, H, net ? t : 0) : pyramidNet(s.a, H, net ? t : 0) : cuboidNet(s.a, H, s.shape === "cubo" ? s.a : s.b, net ? t : 0);
       faces = fs.map((f, i) => face2(f.points.map((p) => add(p, [0, net ? 0 : -H / 2, 0])), i === 0 ? "base0" : i === 5 ? "base1" : "side" + (i - 1), i === 0 || i === 5 ? "base" : "lateral"));
     } else {
       if (net && s.shape === "esfera") return { faces: [], vertices: [], edges: [] };
-      const fs = solidScene({ ...s, type: s.shape, view: net ? "net" : "solid", opening: 100, part: "whole" }).faces;
+      const fs = solidScene({ ...s, type: s.shape, view: net ? "net" : "solid", opening: t * 100, part: "whole" }).faces;
       let baseIndex = 0;
       faces = fs.map((f) => {
         const flat = f.points.every((p) => Math.abs(p[1] - f.points[0][1]) < 1e-7);
@@ -2031,9 +2023,10 @@
   }
   var palette = ["#7cae91", "#79a4bd", "#b49a6f", "#9a88b5", "#91b7b0", "#afbc7e", "#ca9a7c", "#89a7c7"];
   function renderSolid(s, opts = {}) {
-    const net = !!opts.net, m = opts.model || model(s, net), cp = constructionPoints(s), all = m.faces.flatMap((f) => f.points).concat(!net ? cp : []);
+    const net = !!opts.net, m = opts.model || model(s, net, opts.opening ?? 100), cp = constructionPoints(s), all = m.faces.flatMap((f) => f.points).concat(!net ? cp : []);
     if (!all.length) return '<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planifica\xE7\xE3o exata</text>';
-    const pr = project(s, all, net, opts.span || 0, opts.origin), { at, points, rotate } = pr, ink = s.mode === "figure" ? "#17211c" : "#244e42", lineWidth = s.lineWidth;
+    const t = net ? (opts.opening ?? 100) / 100 : 0, netCamera = net ? { ...s, rx: s.rx * (1 - t) + Math.PI / 2 * t, ry: s.ry * (1 - t) } : s;
+    const pr = project(netCamera, all, false, opts.span || 0, opts.origin), { at, points, rotate } = pr, ink = s.mode === "figure" ? "#17211c" : "#244e42", lineWidth = s.lineWidth;
     const center2 = scale(all.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / all.length);
     const faceData = m.faces.map((f, i) => {
       const c = scale(f.points.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / f.points.length);
@@ -2280,6 +2273,7 @@
     let controls = `<div class="control-title">${MODES[s.mode]}</div>${s.mode === "explore" ? sel("studio-tool", "Experi\xEAncia", TOOLS, s.tool) : '<p class="small">Use pontos e segmentos para preparar a explica\xE7\xE3o.</p>'}${nestedTool ? "" : sel("studio-shape", "S\xF3lido", SHAPES, s.shape)}`;
     controls += `<div class="control-section"><h2>Dimens\xF5es</h2>${range2("studio-a", nestedTool ? "Raio de refer\xEAncia (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${(nestedTool ? s.nested === "coneCylinder" : !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Estudar tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
     if (s.mode === "explore") {
+      if (s.tool === "pair" && s.shape !== "esfera") controls += `<div class="control-section"><h2>Planifica\xE7\xE3o</h2>${range2("studio-netOpening", "Abertura", s.netOpening, 0, 100, 1, "%")}<div class="range-ends"><span>Fechado</span><span>Aberto</span></div></div>`;
       if (s.tool === "decompose") controls += sel("studio-highlight", "Destacar regi\xE3o", { all: "S\xF3lido completo", base: "Bases", lateral: "Superf\xEDcie lateral", volume: "Volume" }, s.highlight);
       if (s.tool === "compare") controls += `<div class="control-section"><h2>Segundo s\xF3lido</h2>${sel("studio-second", "Comparar com", SHAPES, s.second)}${sel("studio-link", "Manter iguais", { ...s.shape === "esfera" || s.second === "esfera" ? {} : { baseHeight: "\xC1rea da base e altura", base: "\xC1rea da base" }, height: "Altura", radius: "Raio / lado da base", volume: "Volume", none: "Ajustar livremente" }, s.link)}${range2("studio-secondA", "Raio / lado inicial", s.secondA, 0.5, 20, 0.1)}${range2("studio-secondH", "Altura inicial", s.secondH, 0.5, 20, 0.1)}${s.second === "prisma" ? range2("studio-secondB", "Largura inicial", s.secondB, 0.5, 20, 0.1) : ""}<p class="small">O v\xEDnculo recalcula as dimens\xF5es do segundo s\xF3lido. As duas figuras usam a mesma escala.</p></div>`;
       if (s.tool === "slice") controls += `<div class="control-section"><h2>Posi\xE7\xE3o do plano</h2>${range2("studio-tilt", "Inclina\xE7\xE3o", s.tilt, -90, 90, 1, "\xB0")}${range2("studio-azimuth", "Dire\xE7\xE3o", s.azimuth, -180, 180, 1, "\xB0")}${range2("studio-offset", "Deslocamento relativo", s.offset, -1, 1, 0.01)}<p class="small">0 atravessa o centro; \u22121 e 1 s\xE3o planos de apoio. A se\xE7\xE3o aparece isolada ao lado.</p></div>`;
@@ -2343,7 +2337,7 @@
       if (s.shape === "esfera" && s.link === "baseHeight") s.link = "volume";
       remount();
     });
-    for (const key of ["a", "h", "b", "top", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "k", "nestedRatio", "level", "shear", "lineWidth"]) on("studio-" + key, "input", (e) => {
+    for (const key of ["netOpening", "a", "h", "b", "top", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "k", "nestedRatio", "level", "shear", "lineWidth"]) on("studio-" + key, "input", (e) => {
       s[key] = +e.target.value;
       if (key === "a") {
         s.top = Math.min(s.top, s.a);
@@ -2354,7 +2348,7 @@
           $2("#studio-top-out").textContent = fmt2(s.top);
         }
       }
-      $2("#studio-" + key + "-out").textContent = fmt2(s[key]) + (key === "tilt" || key === "azimuth" ? "\xB0" : "");
+      $2("#studio-" + key + "-out").textContent = fmt2(s[key]) + (key === "tilt" || key === "azimuth" ? "\xB0" : key === "netOpening" ? "%" : "");
       draw();
     });
     for (const key of ["showLabels", "showMeasures", "exact", "hideAnswers", "fill", "hiddenEdges", "measureA", "measureH", "measureB"]) on("studio-" + key, "change", (e) => {
@@ -2649,8 +2643,8 @@
       if (tool === "pair") {
         first = renderSolid(s);
         if (s.shape !== "esfera") {
-          second = renderSolid(s, { net: true });
-          captionB = "Planifica\xE7\xE3o \xB7 mesma face em destaque";
+          second = renderSolid(s, { net: true, opening: s.netOpening });
+          captionB = "Planifica\xE7\xE3o \xB7 abertura " + fmt2(s.netOpening) + "%";
           explanation = "<p>Selecione uma face em qualquer representa\xE7\xE3o. As bases aparecem em verde; as faces laterais t\xEAm cores distintas.</p>";
         } else explanation = "<p>A esfera n\xE3o possui planifica\xE7\xE3o plana exata sem deforma\xE7\xE3o. Explore suas se\xE7\xF5es, escala ou constru\xE7\xE3o por revolu\xE7\xE3o.</p>";
       } else if (tool === "slice") {

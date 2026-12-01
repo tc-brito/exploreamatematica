@@ -60,3 +60,16 @@ test('scene reorder keeps active identity and previous/next navigation correct',
  cursor=reorderScenes(scenes,1,0,cursor);assert.equal(cursor,1);assert.equal(scenes[cursor].title,'B');
  assert.equal(reorderScenes(scenes,-1,0,cursor),1);
 });
+test('unfolding slider conserves each face area from closed to fully open',()=>{
+ for(const shape of ['cubo','prisma','piramide','regularPrism','regularPyramid','cilindro','cone'])for(const n of [3,4,5,6])for(const frustum of [false,true]){
+  const s={...defaults(),shape,n,frustum},full=model(s,true,100);
+  for(const opening of [0,25,50,75,100]){
+   const current=model(s,true,opening);assert.equal(current.faces.length,full.faces.length);
+   current.faces.forEach((f,i)=>{assert.ok(f.points.flat().every(Number.isFinite));near(area3D(f.points),area3D(full.faces[i].points),.015);});
+   if(opening===100)assert.ok(current.vertices.every(p=>Math.abs(p[1])<1e-7));
+  }
+ }
+});
+test('unfolding position survives scene and shared state sanitization',()=>{
+ assert.equal(sanitizeStudio({netOpening:37}).netOpening,37);assert.equal(sanitizeStudio({netOpening:300}).netOpening,100);assert.equal(sanitizeStudio({netOpening:-10}).netOpening,0);
+});
