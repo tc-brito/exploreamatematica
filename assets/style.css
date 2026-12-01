@@ -2719,7 +2719,7 @@ body.visual-expanded {
   color: #000;
 }
 .high-contrast .stage svg {
-  filter: contrast(1.65);
+  filter: none;
 }
 .high-contrast .plot-curve-chip {
   border: 1px solid #fff;

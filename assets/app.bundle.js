@@ -2126,9 +2126,9 @@
     })).sort((a, b) => a.z - b.z), html = "";
     for (const f of ordered) {
       const shade = Math.max(48, Math.min(82, 68 + f.z * 2));
-      const fill = f.cutSurface ? "#f0c681" : f.removed ? "#cfdfcc" : s.faces ? f.smooth ? `hsl(94 25% ${shade}%)` : f.color : `hsl(110 14% ${shade}%)`;
+      const fill = f.cutSurface ? "#f0c681" : f.removed ? "#8aa784" : s.faces ? f.smooth ? `hsl(94 25% ${shade}%)` : f.color : `hsl(110 14% ${shade}%)`;
       const stroke = f.cutSurface ? "#8a4b24" : f.removed ? f.smooth ? fill : "#54704e" : poly && s.edges ? "#385431" : f.smooth ? fill : "none";
-      html += `<polygon points="${pts(f.points)}" fill="${fill}" fill-opacity="${f.removed ? 0.6 : 1}" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
+      html += `<polygon points="${pts(f.points)}" fill="${fill}" fill-opacity="1" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
       if (poly && s.vertices)
         for (const p of f.points) {
           const [x, y] = proj(p);

@@ -728,7 +728,7 @@ function renderScene(s, svg, fmt) {
     const fill = f.cutSurface
       ? "#f0c681"
       : f.removed
-        ? "#cfdfcc"
+        ? "#8aa784"
         : s.faces
           ? f.smooth
             ? `hsl(94 25% ${shade}%)`
@@ -745,7 +745,7 @@ function renderScene(s, svg, fmt) {
           : f.smooth
             ? fill
             : "none";
-    html += `<polygon points="${pts(f.points)}" fill="${fill}" fill-opacity="${f.removed ? 0.6 : 1}" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
+    html += `<polygon points="${pts(f.points)}" fill="${fill}" fill-opacity="1" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
     if (poly && s.vertices)
       for (const p of f.points) {
         const [x, y] = proj(p);
