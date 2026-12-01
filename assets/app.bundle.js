@@ -1770,7 +1770,14 @@
   function arSolid(geometry2) {
     const studio = geometry2.studio;
     if (studio && studio.tool !== "legacy") {
-      const s2 = sanitizeStudio(studio);
+      let s2 = sanitizeStudio(studio);
+      if (s2.tool === "nested") {
+        const R = s2.a;
+        const inner = s2.nested === "sphereCube" ? { shape: "esfera", a: R } : s2.nested === "coneCylinder" ? { shape: "cone" } : { shape: "cilindro", a: R * Math.sqrt(1 - s2.nestedRatio ** 2), h: 2 * R * s2.nestedRatio };
+        s2 = { ...s2, ...inner, frustum: false };
+        const name = s2.nested === "sphereCube" ? "Esfera inscrita no cubo" : s2.nested === "coneCylinder" ? "Cone inscrito no cilindro" : "Cilindro inscrito na esfera";
+        return { faces: model(s2).faces, name };
+      }
       return { faces: model(s2).faces, name: (s2.frustum && ["cone", "piramide", "regularPyramid"].includes(s2.shape) ? "Tronco de " : "") + SHAPES[s2.shape] };
     }
     const s = sanitizeGeometry(geometry2);

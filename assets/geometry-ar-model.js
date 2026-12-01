@@ -5,7 +5,14 @@ export const AR_UNIT_METERS = .05;
 export function arSolid(geometry) {
   const studio = geometry.studio;
   if (studio && studio.tool !== 'legacy') {
-    const s = sanitizeStudio(studio);
+    let s = sanitizeStudio(studio);
+    if(s.tool==='nested') {
+      const R=s.a;
+      const inner=s.nested==='sphereCube'?{shape:'esfera',a:R}:s.nested==='coneCylinder'?{shape:'cone'}:{shape:'cilindro',a:R*Math.sqrt(1-s.nestedRatio**2),h:2*R*s.nestedRatio};
+      s={...s,...inner,frustum:false};
+      const name=s.nested==='sphereCube'?'Esfera inscrita no cubo':s.nested==='coneCylinder'?'Cone inscrito no cilindro':'Cilindro inscrito na esfera';
+      return {faces:model(s).faces,name};
+    }
     return { faces: model(s).faces, name: (s.frustum && ['cone','piramide','regularPyramid'].includes(s.shape) ? 'Tronco de ' : '') + SHAPES[s.shape] };
   }
   const s = sanitizeGeometry(geometry);
