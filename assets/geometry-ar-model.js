@@ -6,6 +6,7 @@ export function arSolid(geometry) {
   const studio = geometry.studio;
   if (studio && studio.tool !== 'legacy') {
     let s = sanitizeStudio(studio);
+    if(s.tool==='cavalieri') s={...s,shape:s.cavalieri==='cone'?'cilindro':'prisma',frustum:false};
     if(s.tool==='nested') {
       const R=s.a;
       const inner=s.nested==='sphereCube'?{shape:'esfera',a:R}:s.nested==='coneCylinder'?{shape:'cone'}:{shape:'cilindro',a:R*Math.sqrt(1-s.nestedRatio**2),h:2*R*s.nestedRatio};

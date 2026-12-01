@@ -1771,6 +1771,7 @@
     const studio = geometry2.studio;
     if (studio && studio.tool !== "legacy") {
       let s2 = sanitizeStudio(studio);
+      if (s2.tool === "cavalieri") s2 = { ...s2, shape: s2.cavalieri === "cone" ? "cilindro" : "prisma", frustum: false };
       if (s2.tool === "nested") {
         const R = s2.a;
         const inner = s2.nested === "sphereCube" ? { shape: "esfera", a: R } : s2.nested === "coneCylinder" ? { shape: "cone" } : { shape: "cilindro", a: R * Math.sqrt(1 - s2.nestedRatio ** 2), h: 2 * R * s2.nestedRatio };

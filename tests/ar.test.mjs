@@ -32,3 +32,8 @@ test('AR exports the studied inner solid in inscribed-solid experiences',()=>{
   const s={...defaults(),tool:'nested',nested,a:4,h:6,nestedRatio:.7},solid=arSolid({studio:s}),{json}=parse(solidGLB(solid));assert.ok(/inscrit/.test(solid.name));const a=json.accessors[0];const expected=nested==='sphereCube'?8:nested==='coneCylinder'?6:5.6;assert.ok(Math.abs(a.max[1]-expected*AR_UNIT_METERS)<1e-6);
  }
 });
+
+test('Cavalieri AR uses the first displayed solid and its actual height',()=>{
+ const s={...defaults(),shape:'cubo',tool:'cavalieri',a:4,h:7,b:3};
+ for(const cavalieri of ['shear','cone']){const solid=arSolid({studio:{...s,cavalieri}}),a=parse(solidGLB(solid)).json.accessors[0];assert.equal(solid.name,cavalieri==='cone'?'Cilindro':'Prisma retangular');assert.ok(Math.abs(a.max[1]-7*AR_UNIT_METERS)<1e-6);}
+});
