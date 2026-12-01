@@ -38,6 +38,8 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      - name: Aguardar disponibilidade do pacote
+        run: sleep 30
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
