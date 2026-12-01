@@ -1,3 +1,4 @@
+import { appearance, faceColor } from './geometry-appearance.js';
 import { bindGeometryAR } from "./geometry-ar.js";
 import { mountWorkbench, mountClassicScenes, modeNav } from "./geometry-workbench.js";
 import {
@@ -469,6 +470,7 @@ function mountLegacyGeometry(ctx) {
   };
 }
 function renderScene(s, svg, fmt) {
+  const style=appearance(s.studio||{});
   let { faces, poly } = solidScene(s),
     { rx, ry } = cameraAngles(s),
     frame = faces.flatMap((f) => f.points),
@@ -731,8 +733,8 @@ function renderScene(s, svg, fmt) {
         .map((p) => p.map((v) => v.toFixed(2)).join(","))
         .join(" ");
   let ordered = faces
-      .map((f) => ({
-        ...f,
+      .map((f,faceIndex) => ({
+        ...f,faceIndex,
         z: f.points.reduce(
           (sum, p) => sum + rotation(p)[2] / f.points.length,
           0,
@@ -742,15 +744,8 @@ function renderScene(s, svg, fmt) {
     html = "";
   for (const f of ordered) {
     const shade = Math.max(48, Math.min(82, 68 + f.z * 2));
-    const fill = f.cutSurface
-      ? "#f0c681"
-      : f.removed
-        ? "#8aa784"
-        : s.faces
-          ? f.smooth
-            ? `hsl(94 25% ${shade}%)`
-            : f.color
-          : `hsl(110 14% ${shade}%)`;
+    const isBase=f.points.every(p=>Math.abs(p[1]-f.points[0][1])<1e-7);
+    const fill=f.cutSurface?'#f0c681':f.removed?'#8aa784':faceColor({group:isBase?'base':'lateral',id:'side'+f.faceIndex,smooth:f.smooth},f.faceIndex,style);
     const stroke = f.cutSurface
       ? "#8a4b24"
       : f.removed
@@ -762,7 +757,7 @@ function renderScene(s, svg, fmt) {
           : f.smooth
             ? fill
             : "none";
-    html += `<polygon points="${pts(f.points)}" fill="${fill}" fill-opacity="1" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
+    html += `<polygon points="${pts(f.points)}" fill="${fill}" fill-opacity="${1-style.transparency/100}" stroke="${style.edges?stroke:'none'}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
     if (poly && s.vertices)
       for (const p of f.points) {
         const [x, y] = proj(p);

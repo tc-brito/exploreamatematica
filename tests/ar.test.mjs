@@ -8,7 +8,7 @@ test('AR exports finite aligned GLBs for all solids, bases and frusta without ex
  for(const shape of Object.keys(SHAPES))for(const frustum of [false,true])for(const n of [3,5,6]){
   const solid=arSolid({studio:{...defaults(),shape,frustum,n}}),{json,bin}=parse(solidGLB(solid));
   assert.equal(json.buffers[0].uri,undefined);assert.equal(json.images,undefined);
-  for(const a of json.accessors){const v=json.bufferViews[a.bufferView];assert.equal(v.byteOffset%4,0);assert.ok(v.byteOffset+v.byteLength<=bin.length);const data=new Float32Array(bin.buffer,bin.byteOffset+v.byteOffset,v.byteLength/4);assert.ok([...data].every(Number.isFinite));if(a.bufferView===1)for(let i=0;i<data.length;i+=3)assert.ok(Math.abs(Math.hypot(...data.slice(i,i+3))-1)<1e-6);}
+  for(const a of json.accessors.filter((v,i,all)=>all.findIndex(x=>x.bufferView===v.bufferView)===i)){const v=json.bufferViews[a.bufferView];assert.equal(v.byteOffset%4,0);assert.ok(v.byteOffset+v.byteLength<=bin.length);const data=new Float32Array(bin.buffer,bin.byteOffset+v.byteOffset,v.byteLength/4);assert.ok([...data].every(Number.isFinite));if(a.bufferView===1)for(let i=0;i<data.length;i+=3)assert.ok(Math.abs(Math.hypot(...data.slice(i,i+3))-1)<1e-6);}
   assert.equal(json.accessors[0].count%3,0);assert.equal(json.accessors[0].min[1],0);assert.ok(json.accessors[0].max[1]>0);
  }
 });
@@ -36,4 +36,10 @@ test('AR exports the studied inner solid in inscribed-solid experiences',()=>{
 test('Cavalieri AR uses the first displayed solid and its actual height',()=>{
  const s={...defaults(),shape:'cubo',tool:'cavalieri',a:4,h:7,b:3};
  for(const cavalieri of ['shear','cone']){const solid=arSolid({studio:{...s,cavalieri}}),a=parse(solidGLB(solid)).json.accessors[0];assert.equal(solid.name,cavalieri==='cone'?'Cilindro':'Prisma retangular');assert.ok(Math.abs(a.max[1]-7*AR_UNIT_METERS)<1e-6);}
+});
+test('AR opacity uses native blend materials while edge tubes stay opaque',()=>{
+ const solid=arSolid({studio:{...defaults(),transparency:65,palette:'blue',outlineEdges:true}}),{json}=parse(solidGLB(solid));
+ const surface=json.materials.filter(m=>m.name!=='Arestas'),edge=json.materials.find(m=>m.name==='Arestas');assert.ok(surface.length);surface.forEach(m=>{assert.equal(m.alphaMode,'BLEND');assert.ok(Math.abs(m.pbrMetallicRoughness.baseColorFactor[3]-.35)<1e-7);});assert.ok(edge);assert.equal(edge.pbrMetallicRoughness.baseColorFactor[3],1);
+ assert.ok(json.meshes[0].primitives.every(p=>p.mode===4));
+ const without=parse(solidGLB(arSolid({studio:{...defaults(),outlineEdges:false}}))).json;assert.ok(!without.materials.some(m=>m.name==='Arestas'));
 });

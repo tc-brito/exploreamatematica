@@ -1,3 +1,4 @@
+import { appearance } from './geometry-appearance.js';
 import { sanitizeGeometry, solidScene, cuboidNet, pyramidNet, frustumNet, area3D, add, scale, cross, norm } from './geometry-model.js';
 import { solidMetrics } from './math.js';
 export { add, scale, cross, norm, area3D };
@@ -8,7 +9,7 @@ export const SHAPES={cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma
 export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
 export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
 export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
-export const defaults=()=>({mode:'explore',tool:'pair',netOpening:100,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:false,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:true,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
+export const defaults=()=>({mode:'explore',tool:'pair',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:false,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:true,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
 const number=(v,d,lo,hi)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 const choice=(v,list,d)=>list.includes(v)?v:d;
 const short=(v,d='')=>typeof v==='string'?v.slice(0,80):d;
@@ -32,6 +33,7 @@ export function sanitizeStudio(raw={}) {
   const ids=v=>Array.isArray(v)&&v.every(i=>Number.isInteger(i)&&i>=0&&i<100);
   for(const [key,count]of [['segments',2],['planes',3],['angles',3]])s[key]=Array.isArray(raw[key])?raw[key].slice(0,24).filter(v=>v&&ids(v.ids)&&v.ids.length===count&&new Set(v.ids).size===count).map(v=>({ids:v.ids,name:short(v.name,key==='segments'?'d':'α'),value:short(v.value),dx:number(v.dx,10,-180,180),dy:number(v.dy,-12,-180,180),ends:choice(v.ends,['dot','arrow','tick','none'],'dot')})):[];
   if(raw.legacy && typeof raw.legacy === "object"){ const {studio, ...legacy}=raw.legacy; s.legacy=sanitizeGeometry(legacy); }
+  const style=appearance(raw);s.palette=style.palette;s.solidColor=style.color;s.transparency=style.transparency;s.outlineEdges=style.edges;
   return s;
 }
 export function regularBase(a,n,y=0) {

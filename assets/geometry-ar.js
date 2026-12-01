@@ -1,3 +1,4 @@
+import { appearance, SOLID_PALETTES } from './geometry-appearance.js';
 import { arSolid, solidGLB } from './geometry-ar-model.js';
 let viewerPromise;
 function loadViewer() {
@@ -14,14 +15,16 @@ export function bindGeometryAR(ctx) {
   const toolbar=document.querySelector('.studio-toolbar>div')||document.querySelector('.geometry-stage .stage-tools');
   if(!toolbar)return()=>{};
   const button=document.createElement('button');button.type='button';button.className='geometry-ar-button';button.textContent='AR';button.title='Ver o sólido em realidade aumentada';button.setAttribute('aria-haspopup','dialog');toolbar.append(button);
-  let dialog=null,blobURL=null,disposed=false,supportTimer=0;
-  const close=()=>{clearInterval(supportTimer);supportTimer=0;if(dialog){const d=dialog;dialog=null;if(d.open)d.close();d.remove();}if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null;}if(!disposed&&button.isConnected)button.focus({preventScroll:true});};
+  let dialog=null,blobURL=null,disposed=false,supportTimer=0,styleTimer=0,changed=false;
+  const close=()=>{clearInterval(supportTimer);clearTimeout(styleTimer);supportTimer=0;if(dialog){const d=dialog;dialog=null;if(d.open)d.close();d.remove();}if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null;}if(!disposed&&changed){changed=false;ctx.render();document.querySelector('.geometry-ar-button')?.focus({preventScroll:true});}else if(!disposed&&button.isConnected)button.focus({preventScroll:true});};
   button.onclick=async()=>{
     if(dialog)return;
     const geometry=JSON.parse(JSON.stringify(ctx.state.geometry));
     const d=document.createElement('dialog');dialog=d;d.className='geometry-ar-dialog';d.setAttribute('aria-labelledby','ar-title');
     d.innerHTML='<div class="ar-heading"><h2 id="ar-title">AR</h2><button type="button" class="ar-close" aria-label="Fechar AR">Fechar</button></div><p class="ar-status" role="status">Preparando o sólido atual…</p><div class="ar-preview"></div><p class="ar-scale-note">Escala inicial: 1 unidade = 5 cm. No ambiente, amplie ou reduza com dois dedos.</p><div class="ar-actions"><button type="button" class="ar-launch primary" disabled>AR</button><button type="button" class="ar-copy">Copiar link para celular</button></div>';
     document.body.append(d);d.showModal();d.querySelector('.ar-close').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close();});
+    const style=appearance(geometry.studio||geometry);
+    const controls=document.createElement('div');controls.className='ar-style-controls';controls.innerHTML=`<label>Cores<select class="ar-palette">${Object.entries(SOLID_PALETTES).map(([v,label])=>`<option value="${v}" ${style.palette===v?'selected':''}>${label}</option>`).join('')}</select></label><label class="ar-custom" ${style.palette==='custom'?'':'hidden'}>Cor personalizada<input type="color" class="ar-color" value="${style.color}"></label><label class="ar-transparency-field">Transparência <output>${style.transparency}%</output><input type="range" class="ar-transparency" min="0" max="85" step="5" value="${style.transparency}"></label><label class="ar-edges-field"><input type="checkbox" class="ar-edges" ${style.edges?'checked':''}> Arestas e contornos</label>`;controls.querySelectorAll('input,select').forEach(el=>el.disabled=true);d.querySelector('.ar-preview').after(controls);
     const status=d.querySelector('.ar-status'),preview=d.querySelector('.ar-preview'),launch=d.querySelector('.ar-launch');
     d.querySelector('.ar-copy').onclick=async()=>{
       const url=new URL(location.href);url.hash='geometria?s='+encodeURIComponent(JSON.stringify(geometry));
@@ -51,6 +54,14 @@ export function bindGeometryAR(ctx) {
       });
       launch.onclick=()=>{if(!viewer.canActivateAR)return;viewer.activateAR().catch(()=>{status.textContent='AR não iniciou. Verifique as permissões e tente novamente.';});};
       preview.append(viewer);viewer.src=blobURL;
+      controls.querySelectorAll('input,select').forEach(el=>el.disabled=false);
+      const apply=()=>{if(dialog!==d)return;changed=true;const saved={palette:style.palette,solidColor:style.color,transparency:style.transparency,outlineEdges:style.edges};Object.assign(geometry.studio ||= {},saved);Object.assign(ctx.state.geometry.studio ||= {},saved);launch.disabled=true;const next=URL.createObjectURL(new Blob([solidGLB({...solid,appearance:style})],{type:'model/gltf-binary'}));const previous=blobURL;blobURL=next;viewer.src=next;if(previous)URL.revokeObjectURL(previous);};
+      controls.querySelector('.ar-palette').onchange=e=>{style.palette=e.target.value;controls.querySelector('.ar-custom').hidden=style.palette!=='custom';apply();};
+      controls.querySelector('.ar-color').oninput=e=>{style.color=e.target.value;clearTimeout(styleTimer);styleTimer=setTimeout(apply,120);};
+      controls.querySelector('.ar-transparency').oninput=e=>{style.transparency=+e.target.value;controls.querySelector('output').textContent=style.transparency+'%';clearTimeout(styleTimer);styleTimer=setTimeout(apply,120);};
+      controls.querySelector('.ar-edges').onchange=e=>{style.edges=e.target.checked;apply();};
+      if(solid.roundSphere)d.querySelector('.ar-scale-note').prepend('Na esfera, os contornos são linhas de referência; ela não possui arestas. ');
+
     }catch(error){if(dialog===d)status.textContent=error.message;}
   };
   return()=>{disposed=true;close();button.remove();};

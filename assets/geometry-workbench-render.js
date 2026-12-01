@@ -1,3 +1,4 @@
+import { appearance, faceColor } from './geometry-appearance.js';
 import {model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase} from './geometry-workbench-model.js';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function pointName(s,i){return s.labels[i]?.name||s.points[i-constructionPoints({...s,points:[]}).length]?.name||String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');}
@@ -9,7 +10,6 @@ export function project(s,points,flat=false,span=0,origin=false){
   const at=p=>{const v=rotate(p);return[300+(v[0]-cx)*factor,195-(v[1]-cy)*factor];};
   return{rotate,at,factor,points:ps=>ps.map(at).map(p=>p.map(x=>x.toFixed(3)).join(',')).join(' ')};
 }
-const palette=['#7cae91','#79a4bd','#b49a6f','#9a88b5','#91b7b0','#afbc7e','#ca9a7c','#89a7c7'];
 export function renderSolid(s,opts={}){
   const net=!!opts.net,m=opts.model||model(s,net,opts.opening??100),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net?cp:[]);
   if(!all.length)return'<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planificação exata</text>';
@@ -17,13 +17,14 @@ export function renderSolid(s,opts={}){
   const pr=project(netCamera,all,false,opts.span||0,opts.origin),{at,points,rotate}=pr,ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
   const center=scale(all.reduce((a,p)=>add(a,p),[0,0,0]),1/all.length);
   const faceData=m.faces.map((f,i)=>{const c=scale(f.points.reduce((a,p)=>add(a,p),[0,0,0]),1/f.points.length);let n=[0,0,0];for(let j=1;j<f.points.length-1&&norm(n)<1e-8;j++)n=cross(sub(f.points[j],f.points[0]),sub(f.points[j+1],f.points[0]));if(dot(n,sub(c,center))<0)n=scale(n,-1);return{...f,i,z:rotate(c)[2],front:net||rotate(n)[2]>=-1e-8};});
+  const style=appearance(s);
   const active=f=>s.face?f.id===s.face:s.highlight==='all'||s.highlight==='volume'||f.group===s.highlight;
   let html='<defs><marker id="segment-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#365c96" stroke-width="1.5"/></marker></defs>';
   for(const f of [...faceData].sort((a,b)=>a.z-b.z)){
-    const selected=s.face===f.id,color=selected?'#e8a33c':f.group==='base'?'#81b89f':f.id.startsWith('side')?palette[(Number(f.id.slice(4))+1)%palette.length]:'#9ab4a5';
-    html+=`<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill||net?color:'transparent'}" fill-opacity="${active(f)?opts.ghost?.2:.88:.16}" stroke="${net?ink:f.smooth&&s.fill&&!opts.ghost?color:'none'}" stroke-width="${net?lineWidth:.35}" class="solid-face"><title>${f.group==='base'?'Base':'Superfície lateral'} ${esc(f.id)}</title></polygon>`;
+    const selected=s.face===f.id,color=selected?'#e8a33c':faceColor(f,f.i,style);
+    html+=`<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill||net?color:'transparent'}" fill-opacity="${(active(f)?opts.ghost?.2:.88:.16)*(1-style.transparency/100)}" stroke="${net?ink:'none'}" stroke-width="${net?lineWidth:.35}" class="solid-face"><title>${f.group==='base'?'Base':'Superfície lateral'} ${esc(f.id)}</title></polygon>`;
   }
-  if(!net){
+  if(!net&&style.edges){
     for(const e of m.edges){const adjacent=faceData.filter(f=>f.indices?.includes(e.a)&&f.indices?.includes(e.b));const visible=adjacent.some(f=>f.front),smooth=adjacent.length&&adjacent.every(f=>f.smooth),silhouette=adjacent.some(f=>f.front)&&adjacent.some(f=>!f.front);
       if(smooth&&!silhouette)continue;if(!visible&&!s.hiddenEdges)continue;
       const p=at(m.vertices[e.a]),q=at(m.vertices[e.b]);html+=`<path d="M${p}L${q}" fill="none" stroke="${ink}" stroke-width="${lineWidth}" ${visible?'':'stroke-dasharray="5 5" opacity=".65"'}/>`;

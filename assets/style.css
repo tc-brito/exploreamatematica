@@ -2752,3 +2752,20 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .ar-link{width:100%;margin-top:14px;padding:10px}
 .high-contrast .ar-preview{background:#252930}
 @media(max-width:600px){dialog.geometry-ar-dialog{padding:16px}.ar-heading h2{font-size:20px}.ar-actions button{flex:1;min-height:44px}.studio-toolbar>span{max-width:20ch}}
+.solid-style input[type=color]{display:block;width:100%;height:36px;padding:3px;border:1px solid var(--line);border-radius:6px}
+.ar-style-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-top:14px;align-items:end}
+.ar-style-controls label{font-size:14px;font-weight:600}
+.ar-style-controls select,.ar-style-controls input[type=color]{display:block;width:100%;margin-top:5px;min-height:36px}
+.ar-style-controls input[type=range]{display:block;width:100%;margin-top:8px;accent-color:var(--forest)}
+.ar-style-controls output{float:right;font-variant-numeric:tabular-nums;color:var(--forest)}
+.ar-style-controls .ar-edges-field{display:flex;align-items:center;gap:8px;min-height:40px}
+.ar-style-controls [hidden]{display:none}
+.ar-style-controls .ar-transparency-field{grid-column:1}
+@media(max-width:600px){.ar-preview model-viewer{height:30dvh;min-height:200px}.ar-style-controls{gap:10px}.ar-style-controls label{font-size:14px}}
+
+.ar-preview model-viewer{height:clamp(220px,36dvh,320px)}
+.high-contrast .studio-canvases:not(.print-preview) svg{filter:none}
+.high-contrast .studio-canvases:not(.print-preview) svg [stroke="#244e42"]{stroke:#c0cec6}
+.high-contrast .studio-canvases:not(.print-preview) svg [fill="#244e42"]{fill:#e3eae5}
+.high-contrast .studio-canvases:not(.print-preview) svg text{stroke:#131518}
+@media(max-width:600px){.ar-preview model-viewer{height:30dvh;min-height:200px}}

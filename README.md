@@ -136,3 +136,9 @@ O botão **AR** na barra 3D prepara o sólido principal com suas dimensões e ab
 A geometria é gerada localmente em GLB, com escala inicial de 1 unidade = 5 cm. O usuário pode redimensionar no ambiente. O componente oficial `@google/model-viewer` 4.2.0 é distribuído em `assets/vendor/`, com licença Apache 2.0, e só carrega ao tocar em AR. No iOS, ele converte o modelo para USDZ no próprio aparelho. Scene Viewer não é utilizado porque os modelos dinâmicos são gerados no navegador, sem endereço público de arquivo.
 
 Nas experiências de sólidos inscritos, AR mostra o sólido interno com as dimensões calculadas. A primeira versão leva o sólido completo; cortes inclinados, planificações, rótulos, seleções e construções auxiliares permanecem no laboratório. O rastreamento da câmera e o posicionamento físico exigem validação em celular real; as verificações nesta entrega cobrem os arquivos 3D, dimensões, prévia e interface responsiva.
+
+## Cores, transparência e arestas no 3D
+
+Em **Cor e transparência**, escolha Bases e faces (bases verdes e laterais em cores distintas), uma das cinco cores ou uma cor personalizada. O controle de transparência vai de 0% a 85%, com arestas independentes. As mesmas opções estão na prévia AR e são preservadas no link da configuração. Na esfera, os contornos do AR são linhas de referência, não arestas.
+
+O modelo AR usa materiais com cor e transparência e arestas tubulares, exportadas como superfícies para compatibilidade com Quick Look. A câmera e a aparência no ambiente ainda exigem conferência em aparelho real; a prévia foi verificada no navegador.
