@@ -36,7 +36,8 @@
       button.setAttribute("aria-pressed", "true");
       button.focus({ preventScroll: true });
       try {
-        if (target.requestFullscreen) await target.requestFullscreen();
+        if (target.requestFullscreen && window.matchMedia("(min-width: 700px)").matches)
+          await target.requestFullscreen();
       } catch {
       }
     };
@@ -2126,7 +2127,7 @@
     for (const f of ordered) {
       const shade = Math.max(48, Math.min(82, 68 + f.z * 2));
       const fill = f.cutSurface ? "#f0c681" : f.removed ? "#cfdfcc" : s.faces ? f.smooth ? `hsl(94 25% ${shade}%)` : f.color : `hsl(110 14% ${shade}%)`;
-      const stroke = f.cutSurface ? "#8a4b24" : f.removed ? "#54704e" : poly && s.edges ? "#385431" : f.smooth ? fill : "none";
+      const stroke = f.cutSurface ? "#8a4b24" : f.removed ? f.smooth ? fill : "#54704e" : poly && s.edges ? "#385431" : f.smooth ? fill : "none";
       html += `<polygon points="${pts(f.points)}" fill="${fill}" fill-opacity="${f.removed ? 0.6 : 1}" stroke="${stroke}" stroke-width="${f.smooth ? 0.45 : 1.4}" stroke-linejoin="round"/>`;
       if (poly && s.vertices)
         for (const p of f.points) {
@@ -3696,7 +3697,7 @@
           "Dobrar o raio quadruplica a \xE1rea e multiplica o volume por 8. A superf\xEDcie esf\xE9rica n\xE3o pode ser planificada sem deforma\xE7\xE3o."
         ]
       };
-      if (state.geometry.frustum && ["cone", "piramide"].includes(type))
+      if ((state.geometry.frustum || state.geometry.view === "section") && ["cone", "piramide"].includes(type))
         lessons[type] = [
           "Um tronco como diferen\xE7a de s\xF3lidos",
           "Se a medida da base menor for metade da maior, a parte retirada tem metade do volume do s\xF3lido original?",

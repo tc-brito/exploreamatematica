@@ -202,7 +202,10 @@ function lessonPlan() {
         "Dobrar o raio quadruplica a área e multiplica o volume por 8. A superfície esférica não pode ser planificada sem deformação.",
       ],
     };
-    if (state.geometry.frustum && ["cone", "piramide"].includes(type))
+    if (
+      (state.geometry.frustum || state.geometry.view === "section") &&
+      ["cone", "piramide"].includes(type)
+    )
       lessons[type] = [
         "Um tronco como diferença de sólidos",
         "Se a medida da base menor for metade da maior, a parte retirada tem metade do volume do sólido original?",

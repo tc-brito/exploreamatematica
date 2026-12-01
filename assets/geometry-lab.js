@@ -737,7 +737,9 @@ function renderScene(s, svg, fmt) {
     const stroke = f.cutSurface
       ? "#8a4b24"
       : f.removed
-        ? "#54704e"
+        ? f.smooth
+          ? fill
+          : "#54704e"
         : poly && s.edges
           ? "#385431"
           : f.smooth

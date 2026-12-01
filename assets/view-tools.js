@@ -36,7 +36,11 @@ export function bindExpandedView(target, button) {
     button.focus({ preventScroll: true });
     // A fixed viewport remains available when the browser has no Fullscreen API.
     try {
-      if (target.requestFullscreen) await target.requestFullscreen();
+      if (
+        target.requestFullscreen &&
+        window.matchMedia("(min-width: 700px)").matches
+      )
+        await target.requestFullscreen();
     } catch {}
   };
   const changed = () => {
