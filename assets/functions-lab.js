@@ -175,9 +175,10 @@ export function mountFunctions(ctx) {
         (el.onclick = () => {
           const target = el.dataset.labelTarget,
             dir = el.dataset.labelDir;
+          const valueTarget=target.match(/^value-([xy])-(\d+)$/);
           const isPoint = target.startsWith("point-");
-          const obj = isPoint ? pinned[Number(target.slice(6))] : windowState;
-          const prefix = isPoint ? "label" : target + "label";
+          const obj = valueTarget ? pinned[+valueTarget[2]] : isPoint ? pinned[Number(target.slice(6))] : windowState;
+          const prefix = valueTarget ? valueTarget[1]+'Value' : isPoint ? "label" : target + "label";
           if (!obj) return;
           for (const [suffix, delta] of [
             ["Dx", dir === "left" ? -4 : dir === "right" ? 4 : 0],
@@ -190,6 +191,7 @@ export function mountFunctions(ctx) {
                     -200,
                     Math.min(200, (obj[prefix + suffix] || 0) + delta),
                   );
+          if(valueTarget){const axis=valueTarget[1];for(const p of pinned)if(Math.abs(p[axis]-obj[axis])<1e-9){p[prefix+'Dx']=obj[prefix+'Dx'];p[prefix+'Dy']=obj[prefix+'Dy'];}}
           draw();
         }),
     );
@@ -197,7 +199,7 @@ export function mountFunctions(ctx) {
   function refreshPoints() {
     $("#point-list").innerHTML = pointList();
     bindPositions();
-    document.querySelectorAll('[data-point-option]').forEach(el=>el.onchange=()=>{pinned[+el.dataset.pointIndex][el.dataset.pointOption]=el.checked;draw();});
+    document.querySelectorAll('[data-point-option]').forEach(el=>el.onchange=()=>{const index=el.dataset.pointIndex,key=el.dataset.pointOption;pinned[+index][key]=el.checked;refreshPoints();draw();document.querySelector(`[data-point-index="${index}"][data-point-option="${key}"]`)?.focus({preventScroll:true});});
     if ($("#add-point")) $("#add-point").disabled = pinned.length >= 12;
     document.querySelectorAll("[data-remove-point]").forEach(
       (el) =>
@@ -208,11 +210,15 @@ export function mountFunctions(ctx) {
         }),
     );
   }
+  function pointPositions(p,i){
+    const name=p.label||'P'+(i+1),showValues=p.axisValues!==false;
+    return `${p.label||(p.showCoordinates??!p.label)?positionButtons('point-'+i,'texto de '+name):''}${showValues&&Math.abs(p.x)>1e-9?positionButtons('value-x-'+i,'valor x de '+name):''}${showValues&&Math.abs(p.y)>1e-9?positionButtons('value-y-'+i,'valor y de '+name):''}`;
+  }
   function pointList() {
     return pinned
       .map(
         (p, i) =>
-          `<div class="point-row"><span>${xml(p.label || "P" + (i + 1))}: (${decimal(p.x)}; ${decimal(p.y)})</span><button data-remove-point="${i}" aria-label="Remover ponto ${i + 1}">×</button></div><div class="point-display-options" role="group" aria-label="Exibição do ponto ${xml(p.label || 'P'+(i+1))}"><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="axisValues" ${p.axisValues!==false?'checked':''}> Valores nos eixos</label><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="showCoordinates" ${(p.showCoordinates??!p.label)?'checked':''}> Coordenadas junto ao ponto</label></div>${positionButtons("point-" + i, "texto de " + (p.label || "P" + (i + 1)))}`,
+          `<div class="point-row"><span>${xml(p.label || "P" + (i + 1))}: (${decimal(p.x)}; ${decimal(p.y)})</span><button data-remove-point="${i}" aria-label="Remover ponto ${i + 1}">×</button></div><div class="point-display-options" role="group" aria-label="Exibição do ponto ${xml(p.label || 'P'+(i+1))}"><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="axisValues" ${p.axisValues!==false?'checked':''}> Valores nos eixos</label><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="showCoordinates" ${(p.showCoordinates??!p.label)?'checked':''}> Coordenadas junto ao ponto</label></div>${pointPositions(p,i)}`,
       )
       .join("");
   }

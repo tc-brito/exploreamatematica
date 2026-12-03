@@ -558,6 +558,10 @@ export function sanitizeFunctions(raw) {
         project: p.project !== false,
         axisValues: typeof p.axisValues === "boolean" ? p.axisValues : p.project !== false || Math.abs(p.x)<1e-9 || Math.abs(p.y)<1e-9,
         showCoordinates: typeof p.showCoordinates === "boolean" ? p.showCoordinates : !p.label,
+        xValueDx: finite(p.xValueDx, 0, -200, 200),
+        xValueDy: finite(p.xValueDy, 0, -200, 200),
+        yValueDx: finite(p.yValueDx, 0, -200, 200),
+        yValueDy: finite(p.yValueDy, 0, -200, 200),
         labelDx: finite(p.labelDx, 0, -200, 200),
         labelDy: finite(p.labelDy, 0, -200, 200),
       }));
@@ -632,7 +636,11 @@ export function sanitizeFunctions(raw) {
           project: p.project !== false,
         axisValues: typeof p.axisValues === "boolean" ? p.axisValues : p.project !== false || Math.abs(p.x)<1e-9 || Math.abs(p.y)<1e-9,
         showCoordinates: typeof p.showCoordinates === "boolean" ? p.showCoordinates : !p.label,
-          labelDx: finite(p.labelDx, 0, -200, 200),
+          xValueDx: finite(p.xValueDx, 0, -200, 200),
+        xValueDy: finite(p.xValueDy, 0, -200, 200),
+        yValueDx: finite(p.yValueDx, 0, -200, 200),
+        yValueDy: finite(p.yValueDy, 0, -200, 200),
+        labelDx: finite(p.labelDx, 0, -200, 200),
           labelDy: finite(p.labelDy, 0, -200, 200),
         }));
     if (out.free.xmin >= out.free.xmax) {

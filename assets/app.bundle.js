@@ -1258,6 +1258,10 @@
         project: p.project !== false,
         axisValues: typeof p.axisValues === "boolean" ? p.axisValues : p.project !== false || Math.abs(p.x) < 1e-9 || Math.abs(p.y) < 1e-9,
         showCoordinates: typeof p.showCoordinates === "boolean" ? p.showCoordinates : !p.label,
+        xValueDx: finite(p.xValueDx, 0, -200, 200),
+        xValueDy: finite(p.xValueDy, 0, -200, 200),
+        yValueDx: finite(p.yValueDx, 0, -200, 200),
+        yValueDy: finite(p.yValueDy, 0, -200, 200),
         labelDx: finite(p.labelDx, 0, -200, 200),
         labelDy: finite(p.labelDy, 0, -200, 200)
       }));
@@ -1329,6 +1333,10 @@
           project: p.project !== false,
           axisValues: typeof p.axisValues === "boolean" ? p.axisValues : p.project !== false || Math.abs(p.x) < 1e-9 || Math.abs(p.y) < 1e-9,
           showCoordinates: typeof p.showCoordinates === "boolean" ? p.showCoordinates : !p.label,
+          xValueDx: finite(p.xValueDx, 0, -200, 200),
+          xValueDy: finite(p.xValueDy, 0, -200, 200),
+          yValueDx: finite(p.yValueDx, 0, -200, 200),
+          yValueDy: finite(p.yValueDy, 0, -200, 200),
           labelDx: finite(p.labelDx, 0, -200, 200),
           labelDy: finite(p.labelDy, 0, -200, 200)
         }));
@@ -3355,15 +3363,17 @@
       (p) => p.x >= o.xmin && p.x <= o.xmax && p.y >= o.ymin && p.y <= o.ymax
     );
     const ticks = (values, axis, step) => {
-      const special = visiblePoints.filter((p) => typeof p.axisValues === "boolean" ? p.axisValues : p.project || Math.abs(p[axis === "x" ? "y" : "x"]) < 1e-9).map((p) => p[axis]);
+      const special = visiblePoints.filter((p) => typeof p.axisValues === "boolean" ? p.axisValues : p.project || Math.abs(p[axis === "x" ? "y" : "x"]) < 1e-9).map((p) => ({ v: p[axis], owner: p }));
       const all = (o.tickMode === "points" ? [] : values).map((v2) => ({
         v: v2,
         special: false
       }));
-      for (const v2 of special) {
+      for (const { v: v2, owner } of special) {
         const same = all.find((p) => Math.abs(p.v - v2) < step * 1e-7);
-        if (same) same.special = true;
-        else all.push({ v: v2, special: true });
+        if (same) {
+          same.special = true;
+          if (!same.owner || !(same.owner[axis + "ValueDx"] || same.owner[axis + "ValueDy"])) same.owner = owner;
+        } else all.push({ v: v2, special: true, owner });
       }
       return all.sort((a, b) => a.v - b.v);
     };
@@ -3376,11 +3386,12 @@
       html += `<path d="M${u} ${xAxis - 3}v6" stroke="${ink}" stroke-width=".9"/>`;
       const crowded = !t.special && xt.some((p) => p.special && Math.abs(X(p.v) - u) < (o.radians ? 42 : 28));
       if (Math.abs(t.v) > xstep * 1e-7 && !crowded && (t.special || Math.abs(Math.round(t.v / xstep)) % xSkip === 0)) {
+        const dx = t.owner?.xValueDx || 0, dy = t.owner?.xValueDy || 0;
         const text = o.radians ? piLabel(t.v) : axisNumber(t.v, o), frac = o.radians && text.includes("/"), width = (frac ? text.split("/")[0].length : text.length) * font * 0.58 + 8;
         labelHoles.push(
-          `<rect x="${u - width / 2}" y="${xAxis + 5}" width="${width}" height="${frac ? font * 2.1 + 6 : font + 8}" fill="#000"/>`
+          `<rect x="${u + dx - width / 2}" y="${xAxis + 5 + dy}" width="${width}" height="${frac ? font * 2.1 + 6 : font + 8}" fill="#000"/>`
         );
-        html += o.radians ? radianTick(u, xAxis + 8, t.v, font) : `<text x="${u}" y="${xAxis + font + 8}" text-anchor="middle">${xml(text)}</text>`;
+        html += o.radians ? radianTick(u + dx, xAxis + 8 + dy, t.v, font) : `<text data-axis-value="x" x="${u + dx}" y="${xAxis + font + 8 + dy}" text-anchor="middle">${xml(text)}</text>`;
       }
     }
     for (const t of yt) {
@@ -3388,11 +3399,12 @@
       html += `<path d="M${yAxis - 3} ${v2}h6" stroke="${ink}" stroke-width=".9"/>`;
       const crowded = !t.special && yt.some((p) => p.special && Math.abs(Y(p.v) - v2) < font * 1.4);
       if (Math.abs(t.v) > ystep * 1e-7 && !crowded && (t.special || Math.abs(Math.round(t.v / ystep)) % ySkip === 0)) {
+        const dx = t.owner?.yValueDx || 0, dy = t.owner?.yValueDy || 0;
         const text = axisNumber(t.v, o), width = text.length * font * 0.58 + 6;
         labelHoles.push(
-          `<rect x="${yAxis - 13 - width}" y="${v2 - font * 0.7}" width="${width + 6}" height="${font + 5}" fill="#000"/>`
+          `<rect x="${yAxis - 13 - width + dx}" y="${v2 - font * 0.7 + dy}" width="${width + 6}" height="${font + 5}" fill="#000"/>`
         );
-        html += `<text x="${yAxis - 10}" y="${v2 + font * 0.32}" text-anchor="end">${xml(text)}</text>`;
+        html += `<text data-axis-value="y" x="${yAxis - 10 + dx}" y="${v2 + font * 0.32 + dy}" text-anchor="end">${xml(text)}</text>`;
       }
     }
     html += `<g class="graph-axes" fill="none" stroke="${ink}" stroke-width="1.1"><path d="M${left} ${xAxis}H${w - right}" marker-end="url(#axis-arrow)"/><path d="M${yAxis} ${h - bottom}V${top}" marker-end="url(#axis-arrow)"/></g>`;
@@ -3782,9 +3794,10 @@
       document.querySelectorAll("[data-label-target]").forEach(
         (el) => el.onclick = () => {
           const target = el.dataset.labelTarget, dir = el.dataset.labelDir;
+          const valueTarget = target.match(/^value-([xy])-(\d+)$/);
           const isPoint = target.startsWith("point-");
-          const obj = isPoint ? pinned[Number(target.slice(6))] : windowState;
-          const prefix = isPoint ? "label" : target + "label";
+          const obj = valueTarget ? pinned[+valueTarget[2]] : isPoint ? pinned[Number(target.slice(6))] : windowState;
+          const prefix = valueTarget ? valueTarget[1] + "Value" : isPoint ? "label" : target + "label";
           if (!obj) return;
           for (const [suffix, delta] of [
             ["Dx", dir === "left" ? -4 : dir === "right" ? 4 : 0],
@@ -3794,6 +3807,13 @@
               -200,
               Math.min(200, (obj[prefix + suffix] || 0) + delta)
             );
+          if (valueTarget) {
+            const axis = valueTarget[1];
+            for (const p of pinned) if (Math.abs(p[axis] - obj[axis]) < 1e-9) {
+              p[prefix + "Dx"] = obj[prefix + "Dx"];
+              p[prefix + "Dy"] = obj[prefix + "Dy"];
+            }
+          }
           draw();
         }
       );
@@ -3802,8 +3822,11 @@
       $2("#point-list").innerHTML = pointList();
       bindPositions();
       document.querySelectorAll("[data-point-option]").forEach((el) => el.onchange = () => {
-        pinned[+el.dataset.pointIndex][el.dataset.pointOption] = el.checked;
+        const index = el.dataset.pointIndex, key = el.dataset.pointOption;
+        pinned[+index][key] = el.checked;
+        refreshPoints();
         draw();
+        document.querySelector(`[data-point-index="${index}"][data-point-option="${key}"]`)?.focus({ preventScroll: true });
       });
       if ($2("#add-point")) $2("#add-point").disabled = pinned.length >= 12;
       document.querySelectorAll("[data-remove-point]").forEach(
@@ -3814,9 +3837,13 @@
         }
       );
     }
+    function pointPositions(p, i) {
+      const name = p.label || "P" + (i + 1), showValues = p.axisValues !== false;
+      return `${p.label || (p.showCoordinates ?? !p.label) ? positionButtons("point-" + i, "texto de " + name) : ""}${showValues && Math.abs(p.x) > 1e-9 ? positionButtons("value-x-" + i, "valor x de " + name) : ""}${showValues && Math.abs(p.y) > 1e-9 ? positionButtons("value-y-" + i, "valor y de " + name) : ""}`;
+    }
     function pointList() {
       return pinned.map(
-        (p, i) => `<div class="point-row"><span>${xml(p.label || "P" + (i + 1))}: (${decimal(p.x)}; ${decimal(p.y)})</span><button data-remove-point="${i}" aria-label="Remover ponto ${i + 1}">\xD7</button></div><div class="point-display-options" role="group" aria-label="Exibi\xE7\xE3o do ponto ${xml(p.label || "P" + (i + 1))}"><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="axisValues" ${p.axisValues !== false ? "checked" : ""}> Valores nos eixos</label><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="showCoordinates" ${p.showCoordinates ?? !p.label ? "checked" : ""}> Coordenadas junto ao ponto</label></div>${positionButtons("point-" + i, "texto de " + (p.label || "P" + (i + 1)))}`
+        (p, i) => `<div class="point-row"><span>${xml(p.label || "P" + (i + 1))}: (${decimal(p.x)}; ${decimal(p.y)})</span><button data-remove-point="${i}" aria-label="Remover ponto ${i + 1}">\xD7</button></div><div class="point-display-options" role="group" aria-label="Exibi\xE7\xE3o do ponto ${xml(p.label || "P" + (i + 1))}"><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="axisValues" ${p.axisValues !== false ? "checked" : ""}> Valores nos eixos</label><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="showCoordinates" ${p.showCoordinates ?? !p.label ? "checked" : ""}> Coordenadas junto ao ponto</label></div>${pointPositions(p, i)}`
       ).join("");
     }
     function compileRows() {

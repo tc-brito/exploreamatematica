@@ -19,3 +19,15 @@ test('display preferences persist for both function modes while old named points
  for(const point of [s.points[0],s.free.points[0]]){assert.equal(point.axisValues,false);assert.equal(point.showCoordinates,false);assert.equal(point.project,true);}
  assert.equal(sanitizeFunctions({free:{points:[{x:0,y:8,label:'A'}]}}).free.points[0].showCoordinates,false);
 });
+test('axis-value offsets move only the text and travel with shared points',()=>{
+ const p={x:-1,y:8,label:'A',project:true,axisValues:true,showCoordinates:false};
+ const moved={...p,xValueDx:12,xValueDy:-8,yValueDx:16,yValueDy:20};
+ const label=(svg,axis)=>svg.match(new RegExp('<text data-axis-value="'+axis+'" x="([^"]+)" y="([^"]+)"[^>]*>[^<]+</text>')).slice(1,3).map(Number);
+ const a=graph(p),b=graph(moved);
+ assert.deepEqual(label(b,'x').map((n,i)=>n-label(a,'x')[i]),[12,-8]);
+ assert.deepEqual(label(b,'y').map((n,i)=>n-label(a,'y')[i]),[16,20]);
+ assert.deepEqual(a.match(/<circle[^>]+>/g),b.match(/<circle[^>]+>/g));
+ assert.deepEqual(a.match(/<path class="point-projection"[^>]+>/g),b.match(/<path class="point-projection"[^>]+>/g));
+ for(const point of [sanitizeFunctions({points:[moved]}).points[0],sanitizeFunctions({free:{points:[moved]}}).free.points[0]])for(const key of ['xValueDx','xValueDy','yValueDx','yValueDy'])assert.equal(point[key],moved[key]);
+ const reset=sanitizeFunctions({points:[{...p,xValueDx:Infinity,yValueDy:999}]}).points[0];assert.equal(reset.xValueDx,0);assert.equal(reset.yValueDy,200);
+});

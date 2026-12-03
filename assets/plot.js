@@ -267,15 +267,15 @@ export function buildGraph(o) {
   const ticks = (values, axis, step) => {
     const special = visiblePoints
       .filter((p) => (typeof p.axisValues === "boolean" ? p.axisValues : p.project || Math.abs(p[axis === "x" ? "y" : "x"]) < 1e-9))
-      .map((p) => p[axis]);
+      .map((p) => ({v:p[axis],owner:p}));
     const all = (o.tickMode === "points" ? [] : values).map((v) => ({
       v,
       special: false,
     }));
-    for (const v of special) {
+    for (const {v,owner} of special) {
       const same = all.find((p) => Math.abs(p.v - v) < step * 1e-7);
-      if (same) same.special = true;
-      else all.push({ v, special: true });
+      if (same) {same.special = true;if(!same.owner || !(same.owner[axis+'ValueDx']||same.owner[axis+'ValueDy']))same.owner=owner;}
+      else all.push({ v, special: true, owner });
     }
     return all.sort((a, b) => a.v - b.v);
   };
@@ -297,16 +297,17 @@ export function buildGraph(o) {
       !crowded &&
       (t.special || Math.abs(Math.round(t.v / xstep)) % xSkip === 0)
     ) {
+      const dx=t.owner?.xValueDx||0,dy=t.owner?.xValueDy||0;
       const text = o.radians ? piLabel(t.v) : axisNumber(t.v, o),
         frac = o.radians && text.includes("/"),
         width =
           (frac ? text.split("/")[0].length : text.length) * font * 0.58 + 8;
       labelHoles.push(
-        `<rect x="${u - width / 2}" y="${xAxis + 5}" width="${width}" height="${frac ? font * 2.1 + 6 : font + 8}" fill="#000"/>`,
+        `<rect x="${u + dx - width / 2}" y="${xAxis + 5 + dy}" width="${width}" height="${frac ? font * 2.1 + 6 : font + 8}" fill="#000"/>`,
       );
       html += o.radians
-        ? radianTick(u, xAxis + 8, t.v, font)
-        : `<text x="${u}" y="${xAxis + font + 8}" text-anchor="middle">${xml(text)}</text>`;
+        ? radianTick(u+dx, xAxis+8+dy, t.v, font)
+        : `<text data-axis-value="x" x="${u+dx}" y="${xAxis + font + 8+dy}" text-anchor="middle">${xml(text)}</text>`;
     }
   }
   for (const t of yt) {
@@ -320,12 +321,13 @@ export function buildGraph(o) {
       !crowded &&
       (t.special || Math.abs(Math.round(t.v / ystep)) % ySkip === 0)
     ) {
+      const dx=t.owner?.yValueDx||0,dy=t.owner?.yValueDy||0;
       const text = axisNumber(t.v, o),
         width = text.length * font * 0.58 + 6;
       labelHoles.push(
-        `<rect x="${yAxis - 13 - width}" y="${v - font * 0.7}" width="${width + 6}" height="${font + 5}" fill="#000"/>`,
+        `<rect x="${yAxis - 13 - width+dx}" y="${v - font * 0.7+dy}" width="${width + 6}" height="${font + 5}" fill="#000"/>`,
       );
-      html += `<text x="${yAxis - 10}" y="${v + font * 0.32}" text-anchor="end">${xml(text)}</text>`;
+      html += `<text data-axis-value="y" x="${yAxis - 10+dx}" y="${v + font * 0.32+dy}" text-anchor="end">${xml(text)}</text>`;
     }
   }
   html += `<g class="graph-axes" fill="none" stroke="${ink}" stroke-width="1.1"><path d="M${left} ${xAxis}H${w - right}" marker-end="url(#axis-arrow)"/><path d="M${yAxis} ${h - bottom}V${top}" marker-end="url(#axis-arrow)"/></g>`;
