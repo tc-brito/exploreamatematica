@@ -2795,3 +2795,12 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(max-width:600px){.viewport-controls{padding:8px}.viewport-controls button,.viewport-controls select{min-height:44px}.viewport-controls label{width:100%;justify-content:space-between}.geometry-workbench .studio-canvases[data-layout=solid],.geometry-workbench .studio-canvases[data-layout=secondary]{grid-template-columns:1fr}.dimension-number{min-height:44px}.geometry-workbench .expanded-visual .studio-canvases{overflow:auto}.geometry-workbench .expanded-visual .studio-canvases svg{min-height:220px}}
 .geometry-workbench input.dimension-number{color:var(--forest)!important;background:var(--lime)!important}
 .high-contrast .geometry-workbench input.dimension-number{color:#ffd08a!important;background:#392b16!important;border-color:#685537!important}
+/* Keep labels and values on one line without narrowing the reading size. */
+.geometry-workbench .field>span{display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;font-size:13px}
+.geometry-workbench .field output{float:none;flex-shrink:0;margin-left:auto;min-width:0;padding:2px 6px}
+.geometry-workbench .motion-controls .inline-actions{display:flex;gap:5px;flex-wrap:wrap}
+.geometry-workbench .motion-controls button{padding:6px 9px;font-size:13px;min-height:36px}
+.high-contrast .revolution-guide path,.high-contrast .revolution-guide polygon{stroke:#ffad33}
+.high-contrast .revolution-guide text{fill:#ffd08a}
+@media(max-width:600px){.geometry-workbench .field>span{font-size:14px}.geometry-workbench .motion-controls button{min-height:44px}}
+.viewport-controls [hidden]{display:none!important}

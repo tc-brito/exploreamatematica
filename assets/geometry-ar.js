@@ -60,6 +60,7 @@ export function bindGeometryAR(ctx) {
       controls.querySelector('.ar-color').oninput=e=>{style.color=e.target.value;clearTimeout(styleTimer);styleTimer=setTimeout(apply,120);};
       controls.querySelector('.ar-transparency').oninput=e=>{style.transparency=+e.target.value;controls.querySelector('output').textContent=style.transparency+'%';clearTimeout(styleTimer);styleTimer=setTimeout(apply,120);};
       controls.querySelector('.ar-edges').onchange=e=>{style.edges=e.target.checked;apply();};
+      if(solid.components)d.querySelector('.ar-scale-note').prepend('Conjunto completo: sólido inscrito e circunscrito. O externo aparece transparente para revelar o interno. ');
       if(solid.roundSphere)d.querySelector('.ar-scale-note').prepend('Na esfera, os contornos são linhas de referência; ela não possui arestas. ');
 
     }catch(error){if(dialog===d)status.textContent=error.message;}

@@ -9,18 +9,19 @@ export const SHAPES={cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma
 export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
 export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
 export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
-export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:false,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:true,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
+export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:false,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:true,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
 const number=(v,d,lo,hi)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 const choice=(v,list,d)=>list.includes(v)?v:d;
 const short=(v,d='')=>typeof v==='string'?v.slice(0,80):d;
 export function sanitizeStudio(raw={}) {
   const d=defaults(),s={...d};
   for(const k of Object.keys(d))if(typeof d[k]==='boolean'&&typeof raw[k]==='boolean')s[k]=raw[k];
-  for(const [k,lo,hi] of [['netOpening',0,100],['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
+  for(const [k,lo,hi] of [['revolutionAngle',0,360],['netOpening',0,100],['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
   s.n=Math.round(s.n);s.top=Math.min(s.a,s.top);
   s.shape=choice(raw.shape,Object.keys(SHAPES),'cubo');s.second=choice(raw.second,Object.keys(SHAPES),'cilindro');
   s.mode=choice(raw.mode,['explore','build','figure'],'explore');
-  s.tool=choice(raw.tool,['pair','compare','decompose','slice','scale','nested','cavalieri','legacy'],'pair');
+  s.tool=choice(raw.tool,['pair','compare','decompose','slice','scale','nested','cavalieri','legacy','revolution'],'pair');
+  s.motion=choice(raw.motion,['rotate','revolve'],'revolve');s.revolutionAxis=choice(raw.revolutionAxis,['x','y'],'y');
   s.highlight=choice(raw.highlight,['all','base','lateral','volume'],'all');
   s.link=choice(raw.link,['none','height','radius','base','baseHeight','volume'],'baseHeight');
   s.nested=choice(raw.nested,['sphereCube','cylinderSphere','coneCylinder'],'sphereCube');

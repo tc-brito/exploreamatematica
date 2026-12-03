@@ -27,9 +27,9 @@ test('AR supports legacy solids and sphere parts without changing the laboratory
  assert.throws(()=>solidGLB({faces:[],name:'vazio'}));assert.throws(()=>solidGLB({faces:[{points:[[NaN,0,0]]}],name:'inválido'}));
 });
 
-test('AR exports the studied inner solid in inscribed-solid experiences',()=>{
+test('AR exports both inscribed and circumscribed solids in one aligned scene',()=>{
  for(const nested of ['sphereCube','coneCylinder','cylinderSphere']){
-  const s={...defaults(),tool:'nested',nested,a:4,h:6,nestedRatio:.7},solid=arSolid({studio:s}),{json}=parse(solidGLB(solid));assert.ok(/inscrit/.test(solid.name));const a=json.accessors[0];const expected=nested==='sphereCube'?8:nested==='coneCylinder'?6:5.6;assert.ok(Math.abs(a.max[1]-expected*AR_UNIT_METERS)<1e-6);
+  const s={...defaults(),tool:'nested',nested,a:4,h:6,nestedRatio:.7},solid=arSolid({studio:s}),{json}=parse(solidGLB(solid));assert.ok(/inscrit/.test(solid.name));const a=json.accessors[0];const expected=nested==='sphereCube'?8:nested==='coneCylinder'?6:8;assert.ok(Math.abs(a.max[1]-expected*AR_UNIT_METERS)<1e-6);
  }
 });
 

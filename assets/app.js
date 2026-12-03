@@ -947,7 +947,7 @@ function refreshBranding() {
   brand.lastElementChild.innerHTML = "explore a<br><strong>matemática</strong>";
   $(".header nav").innerHTML =
     '<a href="#inicio">Início</a><a href="#funcoes">Funções</a><a href="#geometria">Geometria</a><a href="#estatistica">Estatística</a><a href="#probabilidade">Probabilidade</a>';
-  $(".footer-brand").innerHTML = "explore a matemática <span>✳</span>";
+
 }
 function render() {
   refreshBranding();
@@ -986,7 +986,7 @@ $("#dialog").addEventListener("click", (e) => {
       $("#dialog").close();
   }
 });
-$("#about").onclick = () =>
+if ($("#about")) $("#about").onclick = () =>
   showDialog(
     `<p>Laboratórios para apoiar professores do Ensino Fundamental e Médio em aulas investigativas. As representações são modelos didáticos; combine a exploração digital com argumentos, registros e materiais concretos.</p><p>Sem cadastro, anúncios ou coleta de dados. As fontes são hospedadas junto com o site, sem requisições a serviços de terceiros. Os experimentos e os cálculos acontecem no navegador.</p>`,
   );

@@ -1,3 +1,4 @@
+import { revolutionModel } from './geometry-motion.js';
 import { appearance, faceColor, featureEdges } from './geometry-appearance.js';
 import { model, sanitizeStudio, SHAPES } from './geometry-workbench-model.js';
 import { solidScene, SOLID_NAMES, sanitizeGeometry } from './geometry-model.js';
@@ -12,10 +13,13 @@ export function arSolid(geometry) {
     if(s.tool==='nested') {
       const R=s.a;
       const inner=s.nested==='sphereCube'?{shape:'esfera',a:R}:s.nested==='coneCylinder'?{shape:'cone'}:{shape:'cilindro',a:R*Math.sqrt(1-s.nestedRatio**2),h:2*R*s.nestedRatio};
-      s={...s,...inner,frustum:false};
-      const name=s.nested==='sphereCube'?'Esfera inscrita no cubo':s.nested==='coneCylinder'?'Cone inscrito no cilindro':'Cilindro inscrito na esfera';
-      return {faces:model(s).faces,name,appearance:style,roundSphere:s.shape==='esfera'};
+      const outer=s.nested==='sphereCube'?{shape:'cubo',a:2*R}:s.nested==='coneCylinder'?{shape:'cilindro'}:{shape:'esfera',a:R};
+      const inside={...s,...inner,frustum:false},outside={...s,...outer,frustum:false};
+      const name=s.nested==='sphereCube'?'Esfera inscrita e cubo circunscrito':s.nested==='coneCylinder'?'Cone inscrito e cilindro circunscrito':'Cilindro inscrito e esfera circunscrita';
+      const components=[{faces:model(outside).faces,outer:true,shape:outside.shape,radius:outside.a},{faces:model(inside).faces,outer:false,shape:inside.shape,radius:inside.a}];
+      return {faces:components.flatMap(c=>c.faces.map(f=>({...f,arOuter:c.outer}))),components,name,appearance:style};
     }
+    if(s.tool==='revolution'&&s.motion==='revolve'){const faces=revolutionModel(s).faces;if(!faces.length)throw Error('A figura está plana. Aumente o ângulo de giro para abrir o sólido em AR.');return{appearance:style,faces,name:'Revolução · '+SHAPES[s.shape]+' · '+Math.round(s.revolutionAngle)+'°'};}
     return { appearance:style,roundSphere:s.shape==='esfera',faces: model(s).faces, name: (s.frustum && ['cone','piramide','regularPyramid'].includes(s.shape) ? 'Tronco de ' : '') + SHAPES[s.shape] };
   }
   const s = sanitizeGeometry(geometry);
@@ -30,7 +34,7 @@ const center=points=>points.reduce((a,p)=>a.map((v,i)=>v+p[i]/points.length),[0,
 const colors=[[.33,.58,.43,1],[.35,.54,.68,1],[.63,.46,.28,1],[.55,.43,.68,1],[.3,.57,.54,1],[.62,.65,.35,1]];
 
 // A standalone glTF 2.0 binary, with no external buffers or textures. Coordinates are metres.
-export function solidGLB({faces,name,appearance:style,roundSphere=false}) {
+export function solidGLB({faces,name,appearance:style,roundSphere=false,components}) {
   const all=faces.flatMap(f=>f.points);
   if (!all.length || all.some(p=>p.length!==3||p.some(v=>!Number.isFinite(v)))) throw Error('O sólido não tem uma geometria válida para AR.');
   const c=center(all),floor=Math.min(...all.map(p=>p[1])),positions=[],normals=[],vertexColors=[],ranges=[];
@@ -44,7 +48,7 @@ export function solidGLB({faces,name,appearance:style,roundSphere=false}) {
       n=n.map(v=>v/length);
       for(const p of tri){const q=[(p[0]-c[0])*AR_UNIT_METERS,(p[1]-floor)*AR_UNIT_METERS,(p[2]-c[2])*AR_UNIT_METERS];positions.push(...q);normals.push(...n);vertexColors.push(...color);q.forEach((v,j)=>{min[j]=Math.min(min[j],v);max[j]=Math.max(max[j],v);});}
     }
-    if(positions.length/3>start){const pts=positions.slice(start*3),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let j=0;j<pts.length;j++){const k=j%3;lo[k]=Math.min(lo[k],pts[j]);hi[k]=Math.max(hi[k],pts[j]);}ranges.push({start,count:positions.length/3-start,color:style?faceColor(f,fi,style):null,min:lo,max:hi});}
+    if(positions.length/3>start){const pts=positions.slice(start*3),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let j=0;j<pts.length;j++){const k=j%3;lo[k]=Math.min(lo[k],pts[j]);hi[k]=Math.max(hi[k],pts[j]);}ranges.push({start,count:positions.length/3-start,color:style?(f.arOuter?'#619bc6':faceColor(f,fi,style)):null,alpha:f.arOuter?Math.min(.2,1-(style?.transparency||0)/100):1-(style?.transparency||0)/100,min:lo,max:hi});}
   });
   if(!positions.length)throw Error('O sólido não tem superfície para AR.');
   const buffers=[positions,normals,vertexColors].map(a=>new Float32Array(a));
@@ -54,12 +58,14 @@ export function solidGLB({faces,name,appearance:style,roundSphere=false}) {
     const materialMap=new Map();json.materials=[];json.meshes[0].primitives=[];
     const linear=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
     for(const r of ranges){
-      if(!materialMap.has(r.color)){const rgb=[1,3,5].map(i=>linear(parseInt(r.color.slice(i,i+2),16)/255));materialMap.set(r.color,json.materials.length);json.materials.push({name:r.color,doubleSided:true,alphaMode:style.transparency>0?'BLEND':'OPAQUE',pbrMetallicRoughness:{baseColorFactor:[...rgb,1-style.transparency/100],metallicFactor:0,roughnessFactor:.8}});}
-      const a=json.accessors.length;json.accessors.push({bufferView:0,byteOffset:r.start*12,componentType:5126,count:r.count,type:'VEC3',min:r.min,max:r.max},{bufferView:1,byteOffset:r.start*12,componentType:5126,count:r.count,type:'VEC3'});json.meshes[0].primitives.push({attributes:{POSITION:a,NORMAL:a+1},material:materialMap.get(r.color),mode:4});
+      const materialKey=r.color+':'+r.alpha;
+      if(!materialMap.has(materialKey)){const rgb=[1,3,5].map(i=>linear(parseInt(r.color.slice(i,i+2),16)/255));materialMap.set(materialKey,json.materials.length);json.materials.push({name:r.color,doubleSided:true,alphaMode:r.alpha<1?'BLEND':'OPAQUE',pbrMetallicRoughness:{baseColorFactor:[...rgb,r.alpha],metallicFactor:0,roughnessFactor:.8}});}
+      const a=json.accessors.length;json.accessors.push({bufferView:0,byteOffset:r.start*12,componentType:5126,count:r.count,type:'VEC3',min:r.min,max:r.max},{bufferView:1,byteOffset:r.start*12,componentType:5126,count:r.count,type:'VEC3'});json.meshes[0].primitives.push({attributes:{POSITION:a,NORMAL:a+1},material:materialMap.get(materialKey),mode:4});
     }
     if(style.edges){
-      let edges=featureEdges(faces);
+      let edges=components?components.flatMap(c=>featureEdges(c.faces)):featureEdges(faces);
       if(roundSphere){const radius=(Math.max(...all.map(p=>p[0]))-Math.min(...all.map(p=>p[0])))/2;edges=[];for(const axis of ['xy','xz'])for(let i=0;i<96;i++){const at=t=>{const a=t*Math.PI*2/96;return axis==='xy'?[radius*Math.cos(a),radius*Math.sin(a),0]:[radius*Math.cos(a),0,radius*Math.sin(a)];};edges.push([at(i),at(i+1)]);}}
+      if(components)for(const component of components.filter(c=>c.shape==='esfera'))for(const plane of ['xy','xz'])for(let i=0;i<96;i++){const at=t=>{const angle=t*Math.PI*2/96,r=component.radius;return plane==='xy'?[r*Math.cos(angle),r*Math.sin(angle),0]:[r*Math.cos(angle),0,r*Math.sin(angle)];};edges.push([at(i),at(i+1)]);}
       const ep=[],en=[],extent=Math.max(...max.map((v,i)=>v-min[i])),radius=extent*.0045/AR_UNIT_METERS;
       const unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
       const convert=p=>[(p[0]-c[0])*AR_UNIT_METERS,(p[1]-floor)*AR_UNIT_METERS,(p[2]-c[2])*AR_UNIT_METERS];
