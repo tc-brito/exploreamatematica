@@ -1,7 +1,7 @@
 import { appearance, faceColor } from './geometry-appearance.js';
-import {model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase} from './geometry-workbench-model.js';
+import {isPlatonic,model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase} from './geometry-workbench-model.js';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function faceName(f){if(f.group==='cut')return 'Face de corte'+(/^cut\d+$/.test(f.id)?' '+(Number(f.id.replace('cut',''))+1):'');return f.group==='base'?(f.id==='base0'?'Base inferior':'Base superior'):f.id==='lateral'?'Superfície lateral':'Lateral '+String.fromCharCode(65+(Number(f.id.replace('side',''))||0));}
+export function faceName(f){if(f.id?.startsWith('poly'))return 'Face '+(Number(f.id.slice(4))+1);if(f.group==='cut')return 'Face de corte'+(/^cut\d+$/.test(f.id)?' '+(Number(f.id.replace('cut',''))+1):'');return f.group==='base'?(f.id==='base0'?'Base inferior':'Base superior'):f.id==='lateral'?'Superfície lateral':'Lateral '+String.fromCharCode(65+(Number(f.id.replace('side',''))||0));}
 export function pointName(s,i){return s.labels[i]?.name||s.points[i-constructionPoints({...s,points:[]}).length]?.name||String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');}
 export function project(s,points,flat=false,span=0,origin=false,fixed=false){
   const rx=flat?Math.PI/2:s.rx,ry=flat?0:s.ry;
@@ -12,7 +12,7 @@ export function project(s,points,flat=false,span=0,origin=false,fixed=false){
   return{rotate,at,factor,points:ps=>ps.map(at).map(p=>p.map(x=>x.toFixed(3)).join(',')).join(' ')};
 }
 export function renderSolid(s,opts={}){
-  const net=!!opts.net,m=opts.model||model(s,net,opts.opening??100),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net?cp:[]);
+  const net=!!opts.net,m=opts.model||model(s,net,opts.opening??100),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net&&(s.shape!=='esfera'||s.spherePart!=='cap'||s.showLabels||s.mode==='build')?cp:[]);
   if(!all.length)return'<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planificação exata</text>';
   const t=net?(opts.opening??100)/100:0,netCamera=net?{...s,rx:s.rx*(1-t)+Math.PI/2*t,ry:s.ry*(1-t)}:s;
   const pr=project(netCamera,all,false,opts.span||0,opts.origin,opts.fixedSpan),{at,points,rotate}=pr,ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
@@ -38,13 +38,18 @@ export function renderSolid(s,opts={}){
     if(label)out+=text(scale(add(p,q),.5),label,color,dx,dy);return out;};
   if(opts.dimensionOnly){
     const H=height(s),a=s.a,key=opts.dimensionOnly,curved=isRound(s),base=s.shape.startsWith('regular')?regularBase(a,s.n,-H/2):null;
-    let p,q,name;
-    if(key==='h'){p=[0,-H/2,0];q=[0,H/2,0];name='h';}
+    let p,q,name,measured=s[key];
+    if(s.shape==='esfera'&&s.spherePart==='cap'){const y=s.a-s.capHeight,b=Math.sqrt(Math.max(0,2*s.a*s.capHeight-s.capHeight*s.capHeight));if(key==='capHeight'){p=[0,y,0];q=[0,s.a,0];name='h';measured=s.capHeight;}else{p=[0,y,0];q=[b,y,0];name='r';measured=b;}}
+    else if(isPlatonic(s)){const e=m.edges[0];p=m.vertices[e.a];q=m.vertices[e.b];name='a';}
+    else if(key==='h'){p=[0,-H/2,0];q=[0,H/2,0];name='h';}
     else if(key==='b'){p=[a/2,-H/2,-s.b/2];q=[a/2,-H/2,s.b/2];name='b';}
     else if(key==='top'&&base){[p,q]=regularBase(s.top,s.n,H/2);name='b menor';}
     else if(key==='top'){p=curved?[0,H/2,0]:[-s.top/2,H/2,s.top/2];q=[s.top/(curved?1:2),H/2,curved?0:s.top/2];name=curved?'r menor':'b menor';}
     else{p=curved?[0,s.shape==='esfera'?0:-H/2,0]:base?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];q=curved?[a,s.shape==='esfera'?0:-H/2,0]:base?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];name=curved?'r':'a';}
-    return `<g class="dimension-highlight" pointer-events="none">${segment(p,q,name+(s.hideAnswers?'':' = '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(s[key])),'#b76330',false,0,-16,'dot')}</g>`;
+    return `<g class="dimension-highlight" pointer-events="none">${segment(p,q,s.shape==='esfera'&&s.spherePart==='cap'&&s.showMeasures?'':name+(s.hideAnswers?'':' = '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(measured)),'#b76330',false,0,-16,'dot')}</g>`;
+  }
+  if(!net&&s.shape==='esfera'&&s.spherePart==='whole'&&style.edges){
+    for(const plane of ['xz','xy'])for(let i=0;i<96;i++){const make=t=>{const a=t*Math.PI*2/96;return plane==='xz'?[s.a*Math.cos(a),0,s.a*Math.sin(a)]:[s.a*Math.cos(a),s.a*Math.sin(a),0];},p=make(i),q=make(i+1),front=rotate(scale(add(p,q),.5))[2]>=0;if(!front&&!s.hiddenEdges)continue;html+=`<path class="sphere-reference" d="M${at(p)}L${at(q)}" fill="none" stroke="${ink}" stroke-width="${Math.max(1.5,lineWidth)}" ${front?'':'stroke-dasharray="3 4" opacity=".5"'}/>`;}
   }
   if(opts.section){const sec=opts.section,[u,v]=planeBasis(sec.normal),c=scale(sec.normal,sec.d),extent=sec.extent||Math.max(s.a,height(s))*.7;const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>add(c,add(scale(u,x*extent),scale(v,y*extent))));
     html+=`<polygon points="${points(corners)}" fill="#d39226" fill-opacity=".12" stroke="#a56c13" stroke-dasharray="5 4"/>`;
@@ -52,8 +57,9 @@ export function renderSolid(s,opts={}){
   }
   if(!net){
     if(s.showMeasures&&s.shape==='esfera'&&s.spherePart==='wedge'&&s.wedgeAngle<360){const angle=s.wedgeAngle*Math.PI/180,r=s.a*.4,arc=Array.from({length:33},(_,i)=>[r*Math.cos(angle*i/32),0,r*Math.sin(angle*i/32)]);html+=`<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>`+text([r*Math.cos(angle/2),0,r*Math.sin(angle/2)],s.hideAnswers?'θ':`θ = ${s.wedgeAngle}°`,'#65428d',15,50);}
-    if(s.showMeasures&&s.shape==='esfera'&&s.spherePart==='cap'){const y=s.a-s.capHeight,b=Math.sqrt(Math.max(0,s.a*s.a-y*y));if(s.measureH)html+=segment([0,y,0],[0,s.a,0],`h${s.hideAnswers?'':' = '+formatMeasure(s.capHeight,s)}`,'#65428d',true,-28,0,'tick');if(s.measureA)html+=segment([0,0,0],[b,y,0],`R${s.hideAnswers?'':' = '+formatMeasure(s.a,s)}`,'#754813',true,24,-10,'tick');}
-    if(s.showMeasures&&!(s.shape==='esfera'&&s.spherePart==='cap')){
+    if(s.showMeasures&&s.shape==='esfera'&&s.spherePart==='cap'){const y=s.a-s.capHeight,b=Math.sqrt(Math.max(0,s.a*s.a-y*y));if(s.measureH)html+=segment([0,y,0],[0,s.a,0],`h${s.hideAnswers?'':' = '+formatMeasure(s.capHeight,s)}`,'#65428d',true,-28,0,'tick');if(s.measureA)html+=segment([0,y,0],[b,y,0],`r${s.hideAnswers?'':' = '+formatMeasure(b,s)}`,'#754813',true,24,-10,'tick');}
+    if(s.showMeasures&&isPlatonic(s)&&s.measureA){const edge=m.edges[0];html+=segment(m.vertices[edge.a],m.vertices[edge.b],`a${s.hideAnswers?'':' = '+formatMeasure(s.a,s)}`,'#754813',false,0,20,'tick');}
+    if(s.showMeasures&&!isPlatonic(s)&&!(s.shape==='esfera'&&s.spherePart==='cap')){
       const H=height(s),a=s.a,curved=isRound(s),regular=s.shape.startsWith('regular'),base=regular?regularBase(a,s.n,-H/2):null;
       if(s.measureA){const p=curved?[0,s.shape==='esfera'?0:-H/2,0]:regular?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2],q=curved?[a,s.shape==='esfera'?0:-H/2,0]:regular?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];html+=segment(p,q,`${curved?'r':'a'}${s.hideAnswers?'':' = '+formatMeasure(a,s)}`,'#754813',false,0,24,'tick');}
       if(s.measureH&&!['cubo','esfera'].includes(s.shape))html+=segment([0,-H/2,0],[0,H/2,0],`h${s.hideAnswers?'':' = '+formatMeasure(H,s)}`,'#65428d',true,-24,0,'tick');

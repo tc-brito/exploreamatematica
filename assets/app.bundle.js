@@ -152,13 +152,13 @@
     };
   }
   function solidMetrics(type, a, h, b) {
-    let area, volume, formulaA, formulaV, vertices = null, edges = null, faces = null, g = null;
+    let area, volume, formulaA, formulaV, vertices2 = null, edges = null, faces = null, g = null;
     if (type === "cubo") {
       area = 6 * a * a;
       volume = a ** 3;
       formulaA = "6a\xB2";
       formulaV = "a\xB3";
-      vertices = 8;
+      vertices2 = 8;
       edges = 12;
       faces = 6;
     }
@@ -167,7 +167,7 @@
       volume = a * b * h;
       formulaA = "2(ab + ah + bh)";
       formulaV = "abh";
-      vertices = 8;
+      vertices2 = 8;
       edges = 12;
       faces = 6;
     }
@@ -177,7 +177,7 @@
       volume = a * a * h / 3;
       formulaA = "a\xB2 + 2a\u2113";
       formulaV = "a\xB2h / 3";
-      vertices = 5;
+      vertices2 = 5;
       edges = 8;
       faces = 5;
     }
@@ -201,7 +201,7 @@
       formulaA = "4\u03C0r\xB2";
       formulaV = "4\u03C0r\xB3 / 3";
     }
-    return { area, volume, formulaA, formulaV, vertices, edges, faces, g };
+    return { area, volume, formulaA, formulaV, vertices: vertices2, edges, faces, g };
   }
   function mesh(type, a, h, b) {
     if (type === "cubo" || type === "prisma") {
@@ -246,13 +246,13 @@
         ],
         poly: true
       };
-    const vertices = [], faces = [], N = 64;
+    const vertices2 = [], faces = [], N = 64;
     if (type === "esfera") {
       const rows = 24;
       for (let j = 0; j <= rows; j++)
         for (let i = 0; i < N; i++) {
           const t = Math.PI * j / rows, p = 2 * Math.PI * i / N;
-          vertices.push([
+          vertices2.push([
             a * Math.sin(t) * Math.cos(p),
             a * Math.cos(t),
             a * Math.sin(t) * Math.sin(p)
@@ -266,21 +266,21 @@
             (j + 1) * N + (i + 1) % N,
             (j + 1) * N + i
           ]);
-      return { vertices, faces, poly: false };
+      return { vertices: vertices2, faces, poly: false };
     }
     for (let i = 0; i < N; i++)
-      vertices.push([
+      vertices2.push([
         a * Math.cos(2 * Math.PI * i / N),
         -h / 2,
         a * Math.sin(2 * Math.PI * i / N)
       ]);
     faces.push(Array.from({ length: N }, (_, i) => N - 1 - i));
     if (type === "cone") {
-      vertices.push([0, h / 2, 0]);
+      vertices2.push([0, h / 2, 0]);
       for (let i = 0; i < N; i++) faces.push([i, (i + 1) % N, N]);
     } else {
       for (let i = 0; i < N; i++)
-        vertices.push([
+        vertices2.push([
           a * Math.cos(2 * Math.PI * i / N),
           h / 2,
           a * Math.sin(2 * Math.PI * i / N)
@@ -289,7 +289,7 @@
       for (let i = 0; i < N; i++)
         faces.push([i, (i + 1) % N, N + (i + 1) % N, N + i]);
     }
-    return { vertices, faces, poly: false };
+    return { vertices: vertices2, faces, poly: false };
   }
 
   // outputs/exploracao-matematica/assets/geometry-model.js
@@ -476,10 +476,10 @@
     return result;
   }
   function coneNet(r, h, t, N = 96) {
-    let g = Math.hypot(r, h), alpha = Math.asin(r / g), beta = alpha + (Math.PI / 2 - alpha) * t, phi = 2 * Math.PI * Math.sin(alpha) / Math.sin(beta), base = (i) => [
-      g * Math.sin(beta) * Math.sin(-phi / 2 + phi * i / N),
+    let g = Math.hypot(r, h), alpha = Math.asin(r / g), beta = alpha + (Math.PI / 2 - alpha) * t, phi2 = 2 * Math.PI * Math.sin(alpha) / Math.sin(beta), base = (i) => [
+      g * Math.sin(beta) * Math.sin(-phi2 / 2 + phi2 * i / N),
       0,
-      g * Math.sin(beta) * Math.cos(-phi / 2 + phi * i / N)
+      g * Math.sin(beta) * Math.cos(-phi2 / 2 + phi2 * i / N)
     ], apex = [0, g * Math.cos(beta), 0], result = [];
     for (let i = 0; i < N; i++)
       result.push(face([apex, base(i), base(i + 1)], 2, { smooth: true }));
@@ -559,7 +559,7 @@
       return [r * Math.sin(a), r * Math.cos(a), 0];
     });
   }
-  var revolvePoint = ([x, y], phi, axis = "y") => axis === "y" ? [x * Math.cos(phi), y, x * Math.sin(phi)] : [y, x * Math.cos(phi), x * Math.sin(phi)];
+  var revolvePoint = ([x, y], phi2, axis = "y") => axis === "y" ? [x * Math.cos(phi2), y, x * Math.sin(phi2)] : [y, x * Math.cos(phi2), x * Math.sin(phi2)];
   function revolutionMesh(type, r, h, degrees, axis = "y", top = 0) {
     const angle = degrees * Math.PI / 180, steps = Math.max(1, Math.ceil(degrees / 5)), profile = revolutionProfile(type, r, h, top), out = [];
     if (degrees <= 0) return [];
@@ -761,11 +761,11 @@
       ];
     }
     if (Math.abs(a - b) < 1e-6) return cylinderNet(a, h, t, N);
-    const g = Math.hypot(h, a - b), L = g * a / (a - b), l = g * b / (a - b), alpha = Math.asin((a - b) / g), beta = alpha + (Math.PI / 2 - alpha) * t, phi = 2 * Math.PI * Math.sin(alpha) / Math.sin(beta);
+    const g = Math.hypot(h, a - b), L = g * a / (a - b), l = g * b / (a - b), alpha = Math.asin((a - b) / g), beta = alpha + (Math.PI / 2 - alpha) * t, phi2 = 2 * Math.PI * Math.sin(alpha) / Math.sin(beta);
     const point = (v2, i) => [
-      v2 * Math.sin(beta) * Math.sin(-phi / 2 + phi * i / N),
+      v2 * Math.sin(beta) * Math.sin(-phi2 / 2 + phi2 * i / N),
       (L - v2) * Math.cos(beta),
-      v2 * Math.sin(beta) * Math.cos(-phi / 2 + phi * i / N)
+      v2 * Math.sin(beta) * Math.cos(-phi2 / 2 + phi2 * i / N)
     ];
     const out = Array.from(
       { length: N },
@@ -1141,12 +1141,12 @@
         pos++;
         continue;
       }
-      const sub4 = text.slice(pos);
+      const sub5 = text.slice(pos);
       let m;
-      if (m = sub4.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/)) {
+      if (m = sub5.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/)) {
         tokens.push({ type: "num", v: Number(m[0]) });
         pos += m[0].length;
-      } else if (m = sub4.match(/^[a-z]+/)) {
+      } else if (m = sub5.match(/^[a-z]+/)) {
         const word = m[0];
         if (!["x", "pi", "e", ...parameterNames, ...Object.keys(funcs)].includes(
           word
@@ -1470,13 +1470,71 @@
     return { inner: { ...clean, ...inner }, outer: { ...clean, ...outer }, name: NESTED_TYPES[s.nested] || NESTED_TYPES.sphereCube, relation: relation2 };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-workbench-model.js
+  // outputs/exploracao-matematica/assets/geometry-platonic.js
+  var PLATONIC_NAMES = { tetraedro: "Tetraedro", cubo: "Cubo \xB7 hexaedro", octaedro: "Octaedro", dodecaedro: "Dodecaedro", icosaedro: "Icosaedro" };
   var sub2 = (a, b) => a.map((x, i) => x - b[i]);
-  var dot2 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0);
-  var unit = (v2) => scale(v2, 1 / (norm(v2) || 1));
+  var dot2 = (a, b) => a.reduce((v2, x, i) => v2 + x * b[i], 0);
+  var cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  var norm2 = (v2) => Math.hypot(...v2);
+  var unit = (v2) => v2.map((x) => x / norm2(v2));
+  function hull(vertices2) {
+    const sets = /* @__PURE__ */ new Map(), N = vertices2.length;
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) for (let k = j + 1; k < N; k++) {
+      let n = cross3(sub2(vertices2[j], vertices2[i]), sub2(vertices2[k], vertices2[i]));
+      if (norm2(n) < 1e-8) continue;
+      n = unit(n);
+      const distances = vertices2.map((p) => dot2(n, sub2(p, vertices2[i])));
+      if (distances.some((d) => d > 1e-7) && distances.some((d) => d < -1e-7)) continue;
+      const ids = distances.flatMap((d, i2) => Math.abs(d) < 1e-7 ? [i2] : []), key = ids.join(",");
+      if (sets.has(key)) continue;
+      const center2 = [0, 1, 2].map((a) => ids.reduce((sum, i2) => sum + vertices2[i2][a], 0) / ids.length);
+      if (dot2(n, center2) < 0) n = n.map((x) => -x);
+      const u = unit(sub2(vertices2[ids[0]], center2)), v2 = cross3(n, u);
+      ids.sort((a, b) => Math.atan2(dot2(sub2(vertices2[a], center2), v2), dot2(sub2(vertices2[a], center2), u)) - Math.atan2(dot2(sub2(vertices2[b], center2), v2), dot2(sub2(vertices2[b], center2), u)));
+      sets.set(key, ids);
+    }
+    return [...sets.values()];
+  }
+  var phi = (1 + Math.sqrt(5)) / 2;
+  var ico = [];
+  for (const a of [-1, 1]) for (const b of [-phi, phi]) ico.push([0, a, b], [a, b, 0], [b, 0, a]);
+  var cube = [];
+  for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) cube.push([a, b, c]);
+  var vertices = { tetraedro: [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]], cubo: cube, octaedro: [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], icosaedro: ico };
+  vertices.dodecaedro = hull(ico).map((ids) => [0, 1, 2].map((a) => ids.reduce((v2, i) => v2 + ico[i][a], 0) / ids.length));
+  var templates = Object.fromEntries(Object.entries(vertices).map(([key, vertices2]) => [key, { vertices: vertices2, polygons: hull(vertices2) }]));
+  function platonicModel(shape, a = 4) {
+    const t = templates[shape] || templates.tetraedro, edge = norm2(sub2(t.vertices[t.polygons[0][0]], t.vertices[t.polygons[0][1]])), vertices2 = t.vertices.map((p) => p.map((x) => x * a / edge)), edges = /* @__PURE__ */ new Map();
+    const faces = t.polygons.map((indices, i) => {
+      indices.forEach((v2, j) => {
+        const b = indices[(j + 1) % indices.length], key = [v2, b].sort((a2, b2) => a2 - b2).join(",");
+        if (!edges.has(key)) edges.set(key, { a: v2, b, faces: [] });
+        edges.get(key).faces.push("poly" + i);
+      });
+      return { indices: [...indices], points: indices.map((i2) => vertices2[i2]), id: "poly" + i, group: "lateral", smooth: false };
+    });
+    return { vertices: vertices2, faces, edges: [...edges.values()] };
+  }
+  function platonicMeasures(shape, a) {
+    const m = platonicModel(shape, a);
+    let area = 0, volume = 0;
+    for (const f of m.faces) for (let i = 1; i < f.points.length - 1; i++) {
+      const [p, q, r] = [f.points[0], f.points[i], f.points[i + 1]];
+      area += norm2(cross3(sub2(q, p), sub2(r, p))) / 2;
+      volume += dot2(p, cross3(q, r)) / 6;
+    }
+    return { base: 0, topBase: 0, perimeter: 0, apothem: 0, g: 0, lateral: area, area, volume: Math.abs(volume), height: Math.max(...m.vertices.map((p) => p[1])) - Math.min(...m.vertices.map((p) => p[1])) };
+  }
+
+  // outputs/exploracao-matematica/assets/geometry-workbench-model.js
+  var sub3 = (a, b) => a.map((x, i) => x - b[i]);
+  var dot3 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0);
+  var unit2 = (v2) => scale(v2, 1 / (norm(v2) || 1));
   var SPHERE_PARTS = { whole: "Esfera completa", cap: "Calota esf\xE9rica", wedge: "Cunha esf\xE9rica" };
   var solidName = (s) => s.shape === "esfera" ? SPHERE_PARTS[s.spherePart || "whole"] : SHAPES[s.shape];
-  var SHAPES = { cubo: "Cubo", prisma: "Prisma retangular", regularPrism: "Prisma regular", piramide: "Pir\xE2mide quadrangular", regularPyramid: "Pir\xE2mide regular", cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" };
+  var SHAPES = { tetraedro: "Tetraedro", octaedro: "Octaedro", dodecaedro: "Dodecaedro", icosaedro: "Icosaedro", cubo: "Cubo", prisma: "Prisma retangular", regularPrism: "Prisma regular", piramide: "Pir\xE2mide quadrangular", regularPyramid: "Pir\xE2mide regular", cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" };
+  var VISIBLE_SHAPES = Object.fromEntries(Object.entries(SHAPES).filter(([key]) => !["prisma", "piramide", "tetraedro", "octaedro", "dodecaedro", "icosaedro"].includes(key)));
+  var isPlatonic = (s) => Object.hasOwn(PLATONIC_NAMES, s.shape) && (s.shape !== "cubo" || s.tool === "platonic");
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
@@ -1497,7 +1555,7 @@
     s.shape = choice(raw.shape, Object.keys(SHAPES), "cubo");
     s.second = choice(raw.second, Object.keys(SHAPES), "cilindro");
     s.mode = choice(raw.mode, ["explore", "build", "figure"], "explore");
-    s.tool = choice(raw.tool, ["pair", "compare", "decompose", "slice", "scale", "nested", "cavalieri", "legacy", "revolution"], "pair");
+    s.tool = choice(raw.tool, ["pair", "compare", "decompose", "slice", "scale", "nested", "cavalieri", "legacy", "revolution", "platonic"], "pair");
     s.motion = choice(raw.motion, ["rotate", "revolve"], "revolve");
     s.revolutionAxis = choice(raw.revolutionAxis, ["x", "y"], "y");
     s.highlight = choice(raw.highlight, ["all", "base", "lateral", "volume"], "all");
@@ -1533,6 +1591,7 @@
   }
   var face2 = (points, id, group = "lateral", smooth = false) => ({ points, id, group, smooth });
   function model(s, net = false, opening = 100) {
+    if (isPlatonic(s)) return net ? { vertices: [], faces: [], edges: [] } : platonicModel(s.shape, s.a);
     const t = Math.max(0, Math.min(100, opening)) / 100;
     const H = height(s), tr = s.frustum && isPyramid(s), regular = s.shape.startsWith("regular");
     let faces = [];
@@ -1547,13 +1606,13 @@
         const angle = (pyramid ? Math.PI - Math.atan2(H, delta) : Math.PI / 2) * t;
         const distance = H * Math.sin(angle) - delta * Math.cos(angle), y = H * Math.cos(angle) + delta * Math.sin(angle);
         for (let i = 0; i < n; i++) {
-          const p = base[i], q = base[(i + 1) % n], mid = scale(add(p, q), 0.5), out = unit(mid), dir = unit(sub2(q, p));
+          const p = base[i], q = base[(i + 1) % n], mid = scale(add(p, q), 0.5), out = unit2(mid), dir = unit2(sub3(q, p));
           const at = (u) => add(add(mid, scale(out, distance)), [dir[0] * u, y, dir[2] * u]);
           faces.push(face2(pyramid && !tr ? [p, q, at(0)] : [p, q, at((pyramid ? s.top : s.a) / 2), at(-(pyramid ? s.top : s.a) / 2)], "side" + i));
           if (i === 0 && (!pyramid || tr)) {
             const top = regularBase(pyramid ? s.top : s.a, n, H), topMid = scale(add(top[0], top[1]), 0.5), capAngle = Math.PI * t;
             const points = top.map((v2) => {
-              const rel = sub2(v2, topMid), u = dot2(rel, dir), w = dot2(rel, out);
+              const rel = sub3(v2, topMid), u = dot3(rel, dir), w = dot3(rel, out);
               return add(at(u), add(scale(out, w * Math.cos(capAngle)), [0, -w * Math.sin(capAngle), 0]));
             });
             faces.push(face2(points, "base1", "base"));
@@ -1574,12 +1633,12 @@
         return face2(f.points, base ? "base" + baseIndex++ : "lateral", base ? "base" : "lateral", f.smooth);
       });
     }
-    const vertices = [], lookup = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Map();
+    const vertices2 = [], lookup = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Map();
     const index = (p) => {
       const k = p.map((x) => x.toFixed(7)).join(",");
       if (!lookup.has(k)) {
-        lookup.set(k, vertices.length);
-        vertices.push(p);
+        lookup.set(k, vertices2.length);
+        vertices2.push(p);
       }
       return lookup.get(k);
     };
@@ -1591,9 +1650,10 @@
         edges.get(key).faces.push(f.id);
       });
     });
-    return { faces, vertices, edges: [...edges.values()] };
+    return { faces, vertices: vertices2, edges: [...edges.values()] };
   }
   function measures(s) {
+    if (isPlatonic(s)) return platonicMeasures(s.shape, s.a);
     if (s.shape === "esfera" && s.spherePart === "cap") {
       const m = capMetrics(s.a, s.capHeight);
       return { base: m.base, topBase: 0, perimeter: 2 * Math.PI * m.baseRadius, apothem: 0, g: 0, lateral: m.curved, area: m.total, volume: m.volume, height: s.capHeight };
@@ -1641,33 +1701,33 @@
     return [Math.sin(t) * Math.cos(a), Math.cos(t), Math.sin(t) * Math.sin(a)];
   }
   function planeBasis(n) {
-    const u = unit(cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
-    return [u, unit(cross(n, u))];
+    const u = unit2(cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+    return [u, unit2(cross(n, u))];
   }
   function planeThrough(points) {
-    const n = cross(sub2(points[1], points[0]), sub2(points[2], points[0]));
+    const n = cross(sub3(points[1], points[0]), sub3(points[2], points[0]));
     if (norm(n) < 1e-8) throw Error("Escolha tr\xEAs pontos n\xE3o alinhados para definir um plano.");
-    const normal = unit(n);
-    return { normal, d: dot2(normal, points[0]) };
+    const normal = unit2(n);
+    return { normal, d: dot3(normal, points[0]) };
   }
   function section(faces, normal, d) {
     const found = [], push = (p) => {
-      if (!found.some((q) => norm(sub2(p, q)) < 1e-6)) found.push(p);
+      if (!found.some((q) => norm(sub3(p, q)) < 1e-6)) found.push(p);
     };
     for (const f of faces) for (let i = 0; i < f.points.length; i++) {
-      const p = f.points[i], q = f.points[(i + 1) % f.points.length], a = dot2(normal, p) - d, b = dot2(normal, q) - d;
+      const p = f.points[i], q = f.points[(i + 1) % f.points.length], a = dot3(normal, p) - d, b = dot3(normal, q) - d;
       if (Math.abs(a) < 1e-7) push(p);
-      if (a * b < 0) push(add(p, scale(sub2(q, p), a / (a - b))));
+      if (a * b < 0) push(add(p, scale(sub3(q, p), a / (a - b))));
     }
     if (found.length < 3) return { points: found, area: 0, sides: [], flat: [] };
     const c = scale(found.reduce((v3, p) => add(v3, p), [0, 0, 0]), 1 / found.length), [u, v2] = planeBasis(normal);
-    found.sort((a, b) => Math.atan2(dot2(sub2(a, c), v2), dot2(sub2(a, c), u)) - Math.atan2(dot2(sub2(b, c), v2), dot2(sub2(b, c), u)));
-    let points = found.filter((p, i) => norm(cross(sub2(p, found[(i + found.length - 1) % found.length]), sub2(found[(i + 1) % found.length], p))) > 1e-7);
+    found.sort((a, b) => Math.atan2(dot3(sub3(a, c), v2), dot3(sub3(a, c), u)) - Math.atan2(dot3(sub3(b, c), v2), dot3(sub3(b, c), u)));
+    let points = found.filter((p, i) => norm(cross(sub3(p, found[(i + found.length - 1) % found.length]), sub3(found[(i + 1) % found.length], p))) > 1e-7);
     if (points.length < 3) points = found;
-    return { points, area: area3D(points), sides: points.map((p, i) => norm(sub2(points[(i + 1) % points.length], p))), flat: points.map((p) => [dot2(sub2(p, c), u), dot2(sub2(p, c), v2)]) };
+    return { points, area: area3D(points), sides: points.map((p, i) => norm(sub3(points[(i + 1) % points.length], p))), flat: points.map((p) => [dot3(sub3(p, c), u), dot3(sub3(p, c), v2)]) };
   }
   function mobileSection(s) {
-    const faces = model(s).faces, normal = planeNormal(s.tilt, s.azimuth), extent = Math.max(...faces.flatMap((f) => f.points.map((p) => Math.abs(dot2(normal, p))))), d = s.offset * extent;
+    const faces = model(s).faces, normal = planeNormal(s.tilt, s.azimuth), extent = Math.max(...faces.flatMap((f) => f.points.map((p) => Math.abs(dot3(normal, p))))), d = s.offset * extent;
     return { ...section(faces, normal, d), normal, d, extent };
   }
   function exactNumber(x) {
@@ -1695,19 +1755,19 @@
   }
   function constructionPoints(s) {
     const m = model(s);
-    const vertices = isRound(s) ? s.shape === "esfera" ? [[0, 0, 0], [s.a, 0, 0], [0, s.a, 0]] : [[0, -s.h / 2, 0], [s.a, -s.h / 2, 0], [0, s.h / 2, 0], ...s.shape === "cilindro" ? [[s.a, s.h / 2, 0]] : []] : m.vertices;
-    return [...vertices, ...s.points.map((p) => p.p)];
+    const vertices2 = isRound(s) ? s.shape === "esfera" ? [[0, 0, 0], [s.a, 0, 0], [0, s.a, 0]] : [[0, -s.h / 2, 0], [s.a, -s.h / 2, 0], [0, s.h / 2, 0], ...s.shape === "cilindro" ? [[s.a, s.h / 2, 0]] : []] : m.vertices;
+    return [...vertices2, ...s.points.map((p) => p.p)];
   }
   function angleAt(a, b, c) {
-    const u = sub2(a, b), v2 = sub2(c, b);
+    const u = sub3(a, b), v2 = sub3(c, b);
     if (norm(u) * norm(v2) < 1e-9) throw Error("O \xE2ngulo precisa de tr\xEAs pontos distintos.");
-    return Math.acos(Math.max(-1, Math.min(1, dot2(u, v2) / (norm(u) * norm(v2))))) * 180 / Math.PI;
+    return Math.acos(Math.max(-1, Math.min(1, dot3(u, v2) / (norm(u) * norm(v2))))) * 180 / Math.PI;
   }
   function relation(a, b, c, d) {
-    const u = sub2(b, a), v2 = sub2(d, c), size = norm(u) * norm(v2);
+    const u = sub3(b, a), v2 = sub3(d, c), size = norm(u) * norm(v2);
     if (size < 1e-9) return "";
     if (norm(cross(u, v2)) / size < 1e-7) return "\u2225";
-    if (Math.abs(dot2(u, v2)) / size < 1e-7 && Math.abs(dot2(sub2(c, a), cross(u, v2))) < 1e-7) return "\u22A5";
+    if (Math.abs(dot3(u, v2)) / size < 1e-7 && Math.abs(dot3(sub3(c, a), cross(u, v2))) < 1e-7) return "\u22A5";
     return "";
   }
   function readLesson(raw) {
@@ -1756,6 +1816,7 @@
   // outputs/exploracao-matematica/assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function faceName(f) {
+    if (f.id?.startsWith("poly")) return "Face " + (Number(f.id.slice(4)) + 1);
     if (f.group === "cut") return "Face de corte" + (/^cut\d+$/.test(f.id) ? " " + (Number(f.id.replace("cut", "")) + 1) : "");
     return f.group === "base" ? f.id === "base0" ? "Base inferior" : "Base superior" : f.id === "lateral" ? "Superf\xEDcie lateral" : "Lateral " + String.fromCharCode(65 + (Number(f.id.replace("side", "")) || 0));
   }
@@ -1777,7 +1838,7 @@
     return { rotate, at, factor, points: (ps) => ps.map(at).map((p2) => p2.map((x) => x.toFixed(3)).join(",")).join(" ") };
   }
   function renderSolid(s, opts = {}) {
-    const net = !!opts.net, m = opts.model || model(s, net, opts.opening ?? 100), cp = constructionPoints(s), all = m.faces.flatMap((f) => f.points).concat(!net ? cp : []);
+    const net = !!opts.net, m = opts.model || model(s, net, opts.opening ?? 100), cp = constructionPoints(s), all = m.faces.flatMap((f) => f.points).concat(!net && (s.shape !== "esfera" || s.spherePart !== "cap" || s.showLabels || s.mode === "build") ? cp : []);
     if (!all.length) return '<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planifica\xE7\xE3o exata</text>';
     const t = net ? (opts.opening ?? 100) / 100 : 0, netCamera = net ? { ...s, rx: s.rx * (1 - t) + Math.PI / 2 * t, ry: s.ry * (1 - t) } : s;
     const pr = project(netCamera, all, false, opts.span || 0, opts.origin, opts.fixedSpan), { at, points, rotate } = pr, ink = s.mode === "figure" ? "#17211c" : "#244e42", lineWidth = s.lineWidth;
@@ -1785,8 +1846,8 @@
     const faceData = m.faces.map((f, i) => {
       const c = scale(f.points.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / f.points.length);
       let n = [0, 0, 0];
-      for (let j = 1; j < f.points.length - 1 && norm(n) < 1e-8; j++) n = cross(sub2(f.points[j], f.points[0]), sub2(f.points[j + 1], f.points[0]));
-      if (dot2(n, sub2(c, center2)) < 0) n = scale(n, -1);
+      for (let j = 1; j < f.points.length - 1 && norm(n) < 1e-8; j++) n = cross(sub3(f.points[j], f.points[0]), sub3(f.points[j + 1], f.points[0]));
+      if (dot3(n, sub3(c, center2)) < 0) n = scale(n, -1);
       return { ...f, i, z: rotate(c)[2], front: net || rotate(n)[2] >= -1e-8 };
     });
     const style = appearance(s);
@@ -1828,8 +1889,26 @@
     };
     if (opts.dimensionOnly) {
       const H = height(s), a = s.a, key = opts.dimensionOnly, curved = isRound(s), base = s.shape.startsWith("regular") ? regularBase(a, s.n, -H / 2) : null;
-      let p, q, name;
-      if (key === "h") {
+      let p, q, name, measured = s[key];
+      if (s.shape === "esfera" && s.spherePart === "cap") {
+        const y = s.a - s.capHeight, b = Math.sqrt(Math.max(0, 2 * s.a * s.capHeight - s.capHeight * s.capHeight));
+        if (key === "capHeight") {
+          p = [0, y, 0];
+          q = [0, s.a, 0];
+          name = "h";
+          measured = s.capHeight;
+        } else {
+          p = [0, y, 0];
+          q = [b, y, 0];
+          name = "r";
+          measured = b;
+        }
+      } else if (isPlatonic(s)) {
+        const e = m.edges[0];
+        p = m.vertices[e.a];
+        q = m.vertices[e.b];
+        name = "a";
+      } else if (key === "h") {
         p = [0, -H / 2, 0];
         q = [0, H / 2, 0];
         name = "h";
@@ -1849,7 +1928,17 @@
         q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : base ? base[1] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
         name = curved ? "r" : "a";
       }
-      return `<g class="dimension-highlight" pointer-events="none">${segment(p, q, name + (s.hideAnswers ? "" : " = " + new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 6 }).format(s[key])), "#b76330", false, 0, -16, "dot")}</g>`;
+      return `<g class="dimension-highlight" pointer-events="none">${segment(p, q, s.shape === "esfera" && s.spherePart === "cap" && s.showMeasures ? "" : name + (s.hideAnswers ? "" : " = " + new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 6 }).format(measured)), "#b76330", false, 0, -16, "dot")}</g>`;
+    }
+    if (!net && s.shape === "esfera" && s.spherePart === "whole" && style.edges) {
+      for (const plane of ["xz", "xy"]) for (let i = 0; i < 96; i++) {
+        const make = (t2) => {
+          const a = t2 * Math.PI * 2 / 96;
+          return plane === "xz" ? [s.a * Math.cos(a), 0, s.a * Math.sin(a)] : [s.a * Math.cos(a), s.a * Math.sin(a), 0];
+        }, p = make(i), q = make(i + 1), front = rotate(scale(add(p, q), 0.5))[2] >= 0;
+        if (!front && !s.hiddenEdges) continue;
+        html += `<path class="sphere-reference" d="M${at(p)}L${at(q)}" fill="none" stroke="${ink}" stroke-width="${Math.max(1.5, lineWidth)}" ${front ? "" : 'stroke-dasharray="3 4" opacity=".5"'}/>`;
+      }
     }
     if (opts.section) {
       const sec = opts.section, [u, v2] = planeBasis(sec.normal), c = scale(sec.normal, sec.d), extent = sec.extent || Math.max(s.a, height(s)) * 0.7;
@@ -1865,9 +1954,13 @@
       if (s.showMeasures && s.shape === "esfera" && s.spherePart === "cap") {
         const y = s.a - s.capHeight, b = Math.sqrt(Math.max(0, s.a * s.a - y * y));
         if (s.measureH) html += segment([0, y, 0], [0, s.a, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(s.capHeight, s)}`, "#65428d", true, -28, 0, "tick");
-        if (s.measureA) html += segment([0, 0, 0], [b, y, 0], `R${s.hideAnswers ? "" : " = " + formatMeasure(s.a, s)}`, "#754813", true, 24, -10, "tick");
+        if (s.measureA) html += segment([0, y, 0], [b, y, 0], `r${s.hideAnswers ? "" : " = " + formatMeasure(b, s)}`, "#754813", true, 24, -10, "tick");
       }
-      if (s.showMeasures && !(s.shape === "esfera" && s.spherePart === "cap")) {
+      if (s.showMeasures && isPlatonic(s) && s.measureA) {
+        const edge = m.edges[0];
+        html += segment(m.vertices[edge.a], m.vertices[edge.b], `a${s.hideAnswers ? "" : " = " + formatMeasure(s.a, s)}`, "#754813", false, 0, 20, "tick");
+      }
+      if (s.showMeasures && !isPlatonic(s) && !(s.shape === "esfera" && s.spherePart === "cap")) {
         const H = height(s), a = s.a, curved = isRound(s), regular = s.shape.startsWith("regular"), base = regular ? regularBase(a, s.n, -H / 2) : null;
         if (s.measureA) {
           const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[0] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[1] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
@@ -1877,7 +1970,7 @@
         if (s.measureB && s.shape === "prisma") html += segment([a / 2, -H / 2, -s.b / 2], [a / 2, -H / 2, s.b / 2], `b${s.hideAnswers ? "" : " = " + formatMeasure(s.b, s)}`, "#365c96", false, 20, 12, "tick");
         if (regular) {
           const mid = scale(add(base[0], base[1]), 0.5);
-          html += segment([0, -H / 2, 0], mid, `ap${s.hideAnswers ? "" : " = " + formatMeasure(norm(sub2(mid, [0, -H / 2, 0])), s)}`, "#754813", true, 0, -12);
+          html += segment([0, -H / 2, 0], mid, `ap${s.hideAnswers ? "" : " = " + formatMeasure(norm(sub3(mid, [0, -H / 2, 0])), s)}`, "#754813", true, 0, -12);
         }
       }
       for (const plane of s.planes) {
@@ -1892,7 +1985,7 @@
       for (let i = 0; i < s.segments.length; i++) {
         const seg = s.segments[i], [p, q] = seg.ids.map((j) => cp[j]);
         if (!p || !q) continue;
-        const label = seg.name + (s.hideAnswers ? "" : " = " + (seg.value || formatMeasure(norm(sub2(p, q)), s)));
+        const label = seg.name + (s.hideAnswers ? "" : " = " + (seg.value || formatMeasure(norm(sub3(p, q)), s)));
         html += segment(p, q, label, "#365c96", false, seg.dx, seg.dy, seg.ends);
       }
       for (const angle of s.angles) {
@@ -1905,7 +1998,7 @@
         } catch {
           continue;
         }
-        const r = Math.min(norm(sub2(a, b)), norm(sub2(c, b))) * 0.18, u = scale(unit(sub2(a, b)), r), v2 = scale(unit(sub2(c, b)), r);
+        const r = Math.min(norm(sub3(a, b)), norm(sub3(c, b))) * 0.18, u = scale(unit2(sub3(a, b)), r), v2 = scale(unit2(sub3(c, b)), r);
         html += segment(a, b, "", "#65428d") + segment(b, c, "", "#65428d");
         if (Math.abs(theta - 90) < 1e-6) html += `<polyline points="${points([add(b, u), add(add(b, u), v2), add(b, v2)])}" stroke="#65428d" stroke-width="2" fill="none"/>`;
         html += text(add(b, add(u, v2)), `${angle.name}${s.hideAnswers ? "" : " = " + theta.toFixed(1).replace(".", ",") + "\xB0"}`, "#65428d", angle.dx, angle.dy);
@@ -1942,12 +2035,12 @@
   var revolutionShape = (s) => ["cilindro", "cone", "esfera"].includes(s.shape) ? s.shape : "cilindro";
   function revolutionModel(s) {
     const faces = revolutionMesh(revolutionShape(s), s.a, s.h, s.revolutionAngle, s.revolutionAxis, s.frustum && s.shape === "cone" ? s.top : 0).map((f, i) => ({ ...f, points: f.points.map((p) => p.map((v2) => Math.abs(v2) < 1e-9 ? 0 : v2)), id: "revolution" + i, group: f.cut ? "cut" : "lateral" }));
-    const vertices = [], lookup = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Map();
+    const vertices2 = [], lookup = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Map();
     const index = (p) => {
       const key = p.map((v2) => v2.toFixed(7)).join(",");
       if (!lookup.has(key)) {
-        lookup.set(key, vertices.length);
-        vertices.push(p);
+        lookup.set(key, vertices2.length);
+        vertices2.push(p);
       }
       return lookup.get(key);
     };
@@ -1960,8 +2053,8 @@
     }
     const edgeKey = (ps) => ps.map((p) => p.map((v2) => v2.toFixed(6)).join(",")).sort().join("|");
     const features = new Set(featureEdges(faces).map(edgeKey));
-    for (const edge of edges.values()) edge.feature = features.has(edgeKey([vertices[edge.a], vertices[edge.b]]));
-    return { faces, vertices, edges: [...edges.values()] };
+    for (const edge of edges.values()) edge.feature = features.has(edgeKey([vertices2[edge.a], vertices2[edge.b]]));
+    return { faces, vertices: vertices2, edges: [...edges.values()] };
   }
   var revolutionSpan = (s) => Math.max(2 * s.a, s.shape === "esfera" ? 2 * s.a : s.h) * 1.3;
   function renderRevolution(s, flat = false, span = revolutionSpan(s)) {
@@ -2010,9 +2103,9 @@
     s.view = "solid";
     return { appearance: style, roundSphere: s.type === "esfera" && s.part === "whole", faces: solidScene(s).faces.map((f) => ({ ...f, group: f.points.every((p) => Math.abs(p[1] - f.points[0][1]) < 1e-7) ? "base" : "lateral" })), name: (s.frustum ? "Tronco de " : "") + SOLID_NAMES[s.type] };
   }
-  var sub3 = (a, b) => a.map((x, i) => x - b[i]);
-  var cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  var dot3 = (a, b) => a.reduce((v2, x, i) => v2 + x * b[i], 0);
+  var sub4 = (a, b) => a.map((x, i) => x - b[i]);
+  var cross4 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  var dot4 = (a, b) => a.reduce((v2, x, i) => v2 + x * b[i], 0);
   var center = (points) => points.reduce((a, p) => a.map((v2, i) => v2 + p[i] / points.length), [0, 0, 0]);
   var colors2 = [[0.33, 0.58, 0.43, 1], [0.35, 0.54, 0.68, 1], [0.63, 0.46, 0.28, 1], [0.55, 0.43, 0.68, 1], [0.3, 0.57, 0.54, 1], [0.62, 0.65, 0.35, 1]];
   function solidGLB({ faces, name, appearance: style, roundSphere = false, components }) {
@@ -2023,10 +2116,10 @@
     faces.forEach((f, fi) => {
       const faceCenter = center(f.points), color = f.group === "base" ? colors2[0] : colors2[(fi + 1) % colors2.length], start = positions.length / 3;
       for (let i = 1; i < f.points.length - 1; i++) {
-        let tri = [f.points[0], f.points[i], f.points[i + 1]], n = cross3(sub3(tri[1], tri[0]), sub3(tri[2], tri[0]));
+        let tri = [f.points[0], f.points[i], f.points[i + 1]], n = cross4(sub4(tri[1], tri[0]), sub4(tri[2], tri[0]));
         let length = Math.hypot(...n);
         if (length < 1e-10) continue;
-        if (dot3(n, sub3(faceCenter, c)) < 0) {
+        if (dot4(n, sub4(faceCenter, c)) < 0) {
           tri = [tri[0], tri[2], tri[1]];
           n = n.map((v2) => -v2);
         }
@@ -2098,13 +2191,13 @@
           edges.push([at2(i), at2(i + 1)]);
         }
         const ep = [], en = [], extent = Math.max(...max.map((v2, i) => v2 - min[i])), radius = extent * 45e-4 / AR_UNIT_METERS;
-        const unit2 = (v2) => {
+        const unit3 = (v2) => {
           const n = Math.hypot(...v2) || 1;
           return v2.map((x) => x / n);
         };
         const convert = (p) => [(p[0] - c[0]) * AR_UNIT_METERS, (p[1] - floor) * AR_UNIT_METERS, (p[2] - c[2]) * AR_UNIT_METERS];
         for (const [p, q] of edges) {
-          const axis = unit2(sub3(q, p)), u = unit2(cross3(axis, Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), v2 = cross3(axis, u);
+          const axis = unit3(sub4(q, p)), u = unit3(cross4(axis, Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), v2 = cross4(axis, u);
           const radial = (i) => u.map((x, k) => x * Math.cos(i * Math.PI / 4) + v2[k] * Math.sin(i * Math.PI / 4));
           for (let i = 0; i < 8; i++) {
             const n = radial(i), m = radial(i + 1), at2 = (p2, n2) => p2.map((x, k) => x + radius * n2[k]);
@@ -2458,7 +2551,7 @@
   }
 
   // outputs/exploracao-matematica/assets/geometry-workbench.js
-  var TOOLS = { pair: "S\xF3lido e planifica\xE7\xE3o", compare: "Comparar s\xF3lidos", slice: "Plano m\xF3vel e se\xE7\xE3o", nested: "Inscritos e circunscritos", cavalieri: "Princ\xEDpio de Cavalieri", revolution: "Rota\xE7\xE3o e revolu\xE7\xE3o" };
+  var TOOLS = { platonic: "S\xF3lidos de Plat\xE3o", pair: "S\xF3lido e planifica\xE7\xE3o", compare: "Comparar s\xF3lidos", slice: "Plano m\xF3vel e se\xE7\xE3o", nested: "Inscritos e circunscritos", cavalieri: "Princ\xEDpio de Cavalieri", revolution: "Rota\xE7\xE3o e revolu\xE7\xE3o" };
   var MODES = { explore: "Explorar", build: "Construir", figure: "Preparar figura" };
   var download = (content, name, type) => {
     const url = URL.createObjectURL(new Blob([content], { type })), a = document.createElement("a");
@@ -2493,7 +2586,12 @@
     }
     if (s.tool === "revolution" && s.motion === "revolve" && s.shape === "esfera" && s.spherePart !== "whole") s.motion = "rotate";
     if (s.tool === "revolution" && s.motion === "revolve" && !isRound(s)) s.shape = "cilindro";
-    state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : s.shape;
+    if (s.tool === "platonic" && !Object.hasOwn(PLATONIC_NAMES, s.shape)) s.shape = "tetraedro";
+    if (!["platonic", "nested", "cavalieri"].includes(s.tool) && ["prisma", "piramide"].includes(s.shape)) {
+      s.shape = s.shape === "prisma" ? "regularPrism" : "regularPyramid";
+      s.n = 4;
+    }
+    state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : Object.hasOwn(PLATONIC_NAMES, s.shape) ? "cubo" : s.shape;
     if ((s.shape === "esfera" || s.second === "esfera") && ["base", "baseHeight"].includes(s.link)) s.link = "volume";
     let activeDimension = "", layout = "equal", motionSpan = s.revolutionSpan || revolutionSpan(s);
     s.revolutionSpan = motionSpan;
@@ -2502,15 +2600,19 @@
     const opt = (id, key, options) => sel(id, options.label, options.items, s[key]);
     const nestedTool = s.mode === "explore" && s.tool === "nested";
     const cp = constructionPoints(s), names2 = Object.fromEntries(cp.map((p, i) => [i, pointName(s, i)]));
-    let controls = `<div class="control-title">${MODES[s.mode]}</div>${s.mode === "explore" ? sel("studio-tool", "Experi\xEAncia", TOOLS, s.tool) : '<p class="small">Use pontos e segmentos para preparar a explica\xE7\xE3o.</p>'}${nestedTool || s.mode === "explore" && s.tool === "cavalieri" ? "" : sel("studio-shape", "S\xF3lido", s.tool === "revolution" && s.motion === "revolve" ? { cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" } : SHAPES, s.shape)}`;
+    let controls = `<div class="control-title">${MODES[s.mode]}</div>${s.mode === "explore" ? sel("studio-tool", "Experi\xEAncia", TOOLS, s.tool) : '<p class="small">Use pontos e segmentos para preparar a explica\xE7\xE3o.</p>'}${nestedTool || s.mode === "explore" && s.tool === "cavalieri" ? "" : sel("studio-shape", "S\xF3lido", s.tool === "revolution" && s.motion === "revolve" ? { cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" } : s.tool === "platonic" ? PLATONIC_NAMES : VISIBLE_SHAPES, s.shape)}`;
     if (!nestedTool && s.tool !== "cavalieri" && s.shape === "esfera") controls += sel("studio-spherePart", "Parte da esfera", SPHERE_PARTS, s.spherePart);
-    controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${range2("studio-a", nestedTool ? "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && s.spherePart === "wedge" ? range2("studio-wedgeAngle", "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? s.nested === "coneCylinder" : !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Estudar tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
-    if (!nestedTool) controls += check2("studio-lockProportions", "Manter propor\xE7\xF5es", s.lockProportions);
+    controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${range2("studio-a", nestedTool ? "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && s.spherePart === "wedge" ? range2("studio-wedgeAngle", "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? s.nested === "coneCylinder" : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Estudar tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
+    if (s.tool === "platonic") {
+      const m = platonicModel(s.shape, s.a);
+      controls += `<div class="control-section platonic-info"><h2>Estrutura do s\xF3lido</h2><dl><div><dt>Faces</dt><dd>${m.faces.length}</dd></div><div><dt>V\xE9rtices</dt><dd>${m.vertices.length}</dd></div><div><dt>Arestas</dt><dd>${m.edges.length}</dd></div></dl><p class="small">${m.faces[0].points.length === 3 ? "Tri\xE2ngulos equil\xE1teros" : m.faces[0].points.length === 4 ? "Quadrados" : "Pent\xE1gonos regulares"} \xB7 ${m.faces.length} faces congruentes.</p><p class="small">V \u2212 A + F = ${m.vertices.length} \u2212 ${m.edges.length} + ${m.faces.length} = 2</p><p class="small">Selecione uma face na figura para destac\xE1-la.</p></div>`;
+    }
+    if (!nestedTool && !isPlatonic(s)) controls += check2("studio-lockProportions", "Manter propor\xE7\xF5es", s.lockProportions);
     if (s.mode === "explore" && s.tool === "revolution") controls += `<div class="control-section motion-controls"><h2>Movimento</h2>${sel("studio-motion", "Investigar", { rotate: "Rota\xE7\xE3o do s\xF3lido", revolve: "Gerar por revolu\xE7\xE3o" }, s.motion)}${s.motion === "revolve" ? sel("studio-revolutionAxis", "Eixo de revolu\xE7\xE3o", { y: "Vertical \xB7 y", x: "Horizontal \xB7 x" }, s.revolutionAxis) + range2("studio-revolutionAngle", "\xC2ngulo de giro", s.revolutionAngle, 0, 360, 1, "\xB0") : ""}<div class="inline-actions">${button("motion-play", "Animar", 'aria-pressed="false"')}${s.motion === "revolve" ? button("motion-zero", "0\xB0") + button("motion-full", "360\xB0") : ""}</div><p class="small">${s.motion === "rotate" ? "O s\xF3lido gira sem alterar sua forma ou suas dimens\xF5es." : s.shape === "cilindro" ? "Um ret\xE2ngulo gira em torno de um de seus lados." : s.shape === "cone" ? s.frustum ? "Um trap\xE9zio ret\xE2ngulo gera o tronco de cone." : "Um tri\xE2ngulo ret\xE2ngulo gira em torno de um cateto." : "Um semic\xEDrculo gira em torno do di\xE2metro."}</p></div>`;
     if (s.mode === "explore") {
       if (s.tool === "pair" && s.shape !== "esfera") controls += `<div class="control-section opening-controls"><h2>Planifica\xE7\xE3o</h2>${range2("studio-netOpening", "Abertura", s.netOpening, 0, 100, 1, "%")}<div class="range-ends"><span>Fechado</span><span>Aberto</span></div></div>`;
       if (s.tool === "decompose") controls += sel("studio-highlight", "Destacar regi\xE3o", { all: "S\xF3lido completo", base: "Bases", lateral: "Superf\xEDcie lateral", volume: "Volume" }, s.highlight);
-      if (s.tool === "compare") controls += `<div class="control-section"><h2>Segundo s\xF3lido</h2>${sel("studio-second", "Comparar com", SHAPES, s.second)}${sel("studio-link", "Manter iguais", { ...s.shape === "esfera" || s.second === "esfera" ? {} : { baseHeight: "\xC1rea da base e altura", base: "\xC1rea da base" }, height: "Altura", radius: "Raio / lado da base", volume: "Volume", none: "Ajustar livremente" }, s.link)}${range2("studio-secondA", "Raio / lado inicial", s.secondA, 0.5, 20, 0.1)}${range2("studio-secondH", "Altura inicial", s.secondH, 0.5, 20, 0.1)}${s.second === "prisma" ? range2("studio-secondB", "Largura inicial", s.secondB, 0.5, 20, 0.1) : ""}<p class="small">O v\xEDnculo recalcula as dimens\xF5es do segundo s\xF3lido. As duas figuras usam a mesma escala.</p></div>`;
+      if (s.tool === "compare") controls += `<div class="control-section"><h2>Segundo s\xF3lido</h2>${sel("studio-second", "Comparar com", VISIBLE_SHAPES, s.second)}${sel("studio-link", "Manter iguais", { ...s.shape === "esfera" || s.second === "esfera" ? {} : { baseHeight: "\xC1rea da base e altura", base: "\xC1rea da base" }, height: "Altura", radius: "Raio / lado da base", volume: "Volume", none: "Ajustar livremente" }, s.link)}${range2("studio-secondA", "Raio / lado inicial", s.secondA, 0.5, 20, 0.1)}${range2("studio-secondH", "Altura inicial", s.secondH, 0.5, 20, 0.1)}${s.second === "prisma" ? range2("studio-secondB", "Largura inicial", s.secondB, 0.5, 20, 0.1) : ""}<p class="small">O v\xEDnculo recalcula as dimens\xF5es do segundo s\xF3lido. As duas figuras usam a mesma escala.</p></div>`;
       if (s.tool === "slice") controls += `<div class="control-section"><h2>Posi\xE7\xE3o do plano</h2>${range2("studio-tilt", "Inclina\xE7\xE3o", s.tilt, -90, 90, 1, "\xB0")}${range2("studio-azimuth", "Dire\xE7\xE3o", s.azimuth, -180, 180, 1, "\xB0")}${range2("studio-offset", "Deslocamento relativo", s.offset, -1, 1, 0.01)}<p class="small">0 atravessa o centro; \u22121 e 1 s\xE3o planos de apoio. A se\xE7\xE3o aparece isolada ao lado.</p></div>`;
       if (s.tool === "scale") controls += `<div class="control-section"><h2>Fator de semelhan\xE7a</h2>${range2("studio-k", "Fator k", s.k, 0.25, 3, 0.05)}<p class="small">Todos os comprimentos, inclusive as bases de um tronco, s\xE3o multiplicados por k.</p></div>`;
       if (s.tool === "nested") controls += `<div class="control-section"><h2>Rela\xE7\xE3o entre s\xF3lidos</h2>${sel("studio-nested", "Constru\xE7\xE3o", NESTED_TYPES, s.nested)}${s.nested === "cylinderSphere" ? range2("studio-nestedRatio", "Meia altura / raio da esfera", s.nestedRatio, 0.1, 0.95, 0.01) : ""}<p class="small">${esc(nestedSolids(s).relation)}</p></div>`;
@@ -2571,7 +2673,11 @@
       s[key] = key === "frustum" ? e.target.checked : key === "n" ? +e.target.value : e.target.value;
       if (["shape", "n", "frustum"].includes(key)) {
         resetConstruction();
-        state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : s.shape;
+        state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : Object.hasOwn(PLATONIC_NAMES, s.shape) ? "cubo" : s.shape;
+      }
+      if (key === "tool" && s.tool !== "platonic" && ["tetraedro", "octaedro", "dodecaedro", "icosaedro"].includes(s.shape)) {
+        s.shape = "cubo";
+        resetConstruction();
       }
       if (key === "spherePart" && s.spherePart !== "whole" && s.tool === "revolution") s.motion = "rotate";
       if (key === "motion" && s.motion === "revolve") s.spherePart = "whole";
@@ -2757,7 +2863,7 @@
         if (ps.some((p) => !p)) throw Error("Escolha pontos da figura atual.");
         if (s.construction === "plane") planeThrough(ps);
         if (s.construction === "angle") angleAt(...ps);
-        if (s.construction === "segment" && norm(sub2(ps[0], ps[1])) < 1e-7) throw Error("Os pontos escolhidos ocupam a mesma posi\xE7\xE3o.");
+        if (s.construction === "segment" && norm(sub3(ps[0], ps[1])) < 1e-7) throw Error("Os pontos escolhidos ocupam a mesma posi\xE7\xE3o.");
         const key = { segment: "segments", plane: "planes", angle: "angles" }[s.construction];
         if (s[key].length >= 24) throw Error("Limite de 24 constru\xE7\xF5es deste tipo. Remova uma antes de continuar.");
         s[key].push({ ids, name: s.construction === "angle" ? "\u03B1" : "d" + (s.segments.length || ""), value: "", dx: 10, dy: -12, ends: "dot" });
@@ -2822,7 +2928,7 @@
           const n = s.construction === "segment" ? 2 : 3;
           if (s.selected.length === n) create(s.selected);
           else draw();
-        } else if (f && s.mode === "explore" && s.tool === "pair") {
+        } else if (f && s.mode === "explore" && ["pair", "platonic"].includes(s.tool)) {
           s.face = s.face === f.dataset.face ? "" : f.dataset.face;
           draw();
         }
@@ -3032,7 +3138,10 @@
       const row = (label, val) => `<div><span>${label}</span><strong>${esc(s.hideAnswers ? "\u2014" : val)}</strong></div>`;
       const spanFor = (a, b) => Math.max(...[a, b].flatMap((x) => model(x).vertices.map((p) => 2 * norm(p))));
       let captionA = solidName(s);
-      if (tool === "revolution") {
+      if (tool === "platonic") {
+        first = renderSolid(s);
+        captionA = PLATONIC_NAMES[s.shape];
+      } else if (tool === "revolution") {
         first = s.motion === "revolve" ? renderRevolution(s, false, motionSpan) : renderSolid(s);
         captionA = s.motion === "revolve" ? SHAPES[s.shape] + " \xB7 giro " + fmt2(s.revolutionAngle) + "\xB0" : "Rota\xE7\xE3o \xB7 " + solidName(s);
         if (s.motion === "revolve") {

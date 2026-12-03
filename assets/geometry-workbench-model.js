@@ -1,3 +1,4 @@
+import { PLATONIC_NAMES, platonicModel, platonicMeasures } from './geometry-platonic.js';
 import { NESTED_TYPES } from './geometry-nested.js';
 import { appearance } from './geometry-appearance.js';
 import { sanitizeGeometry, solidScene, cuboidNet, pyramidNet, frustumNet, capMetrics, wedgeMetrics, area3D, add, scale, cross, norm } from './geometry-model.js';
@@ -8,7 +9,9 @@ export const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
 export const unit=v=>scale(v,1/(norm(v)||1));
 export const SPHERE_PARTS={whole:'Esfera completa',cap:'Calota esférica',wedge:'Cunha esférica'};
 export const solidName=s=>s.shape==='esfera'?SPHERE_PARTS[s.spherePart||'whole']:SHAPES[s.shape];
-export const SHAPES={cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma regular',piramide:'Pirâmide quadrangular',regularPyramid:'Pirâmide regular',cilindro:'Cilindro',cone:'Cone',esfera:'Esfera'};
+export const SHAPES={tetraedro:'Tetraedro',octaedro:'Octaedro',dodecaedro:'Dodecaedro',icosaedro:'Icosaedro',cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma regular',piramide:'Pirâmide quadrangular',regularPyramid:'Pirâmide regular',cilindro:'Cilindro',cone:'Cone',esfera:'Esfera'};
+export const VISIBLE_SHAPES=Object.fromEntries(Object.entries(SHAPES).filter(([key])=>!['prisma','piramide','tetraedro','octaedro','dodecaedro','icosaedro'].includes(key)));
+export const isPlatonic=s=>Object.hasOwn(PLATONIC_NAMES,s.shape)&&(s.shape!=='cubo'||s.tool==='platonic');
 export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
 export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
 export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
@@ -24,7 +27,7 @@ export function sanitizeStudio(raw={}) {
   s.revolutionAngle=Math.round(s.revolutionAngle);s.n=Math.round(s.n);s.top=Math.min(s.a,s.top);
   s.shape=choice(raw.shape,Object.keys(SHAPES),'cubo');s.second=choice(raw.second,Object.keys(SHAPES),'cilindro');
   s.mode=choice(raw.mode,['explore','build','figure'],'explore');
-  s.tool=choice(raw.tool,['pair','compare','decompose','slice','scale','nested','cavalieri','legacy','revolution'],'pair');
+  s.tool=choice(raw.tool,['pair','compare','decompose','slice','scale','nested','cavalieri','legacy','revolution','platonic'],'pair');
   s.motion=choice(raw.motion,['rotate','revolve'],'revolve');s.revolutionAxis=choice(raw.revolutionAxis,['x','y'],'y');
   s.highlight=choice(raw.highlight,['all','base','lateral','volume'],'all');
   s.link=choice(raw.link,['none','height','radius','base','baseHeight','volume'],'baseHeight');
@@ -47,6 +50,7 @@ export function regularBase(a,n,y=0) {
 }
 const face=(points,id,group='lateral',smooth=false)=>({points,id,group,smooth});
 export function model(s, net=false, opening=100) {
+  if(isPlatonic(s))return net?{vertices:[],faces:[],edges:[]}:platonicModel(s.shape,s.a);
   const t=Math.max(0,Math.min(100,opening))/100;
   const H=height(s),tr=s.frustum&&isPyramid(s),regular=s.shape.startsWith('regular');
   let faces=[];
@@ -87,6 +91,7 @@ export function model(s, net=false, opening=100) {
   return {faces,vertices,edges:[...edges.values()]};
 }
 export function measures(s){
+  if(isPlatonic(s))return platonicMeasures(s.shape,s.a);
   if(s.shape==='esfera'&&s.spherePart==='cap'){const m=capMetrics(s.a,s.capHeight);return{base:m.base,topBase:0,perimeter:2*Math.PI*m.baseRadius,apothem:0,g:0,lateral:m.curved,area:m.total,volume:m.volume,height:s.capHeight};}
   if(s.shape==='esfera'&&s.spherePart==='wedge'){const m=wedgeMetrics(s.a,s.wedgeAngle);return{base:m.cut,topBase:0,perimeter:0,apothem:0,g:0,lateral:m.curved,area:m.total,volume:m.volume,height:2*s.a};}
   const H=height(s),tr=s.frustum&&isPyramid(s),pyramid=isPyramid(s),regular=s.shape.startsWith('regular'),round=isRound(s);
