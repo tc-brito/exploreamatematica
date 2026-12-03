@@ -495,6 +495,25 @@
     result.push(face(pts, 1));
     return result;
   }
+  function capMetrics(r, h) {
+    const curved = 2 * Math.PI * r * h, base = Math.PI * (2 * r * h - h * h), volume = Math.PI * h * h * (r - h / 3);
+    return {
+      curved,
+      base,
+      total: curved + base,
+      volume,
+      baseRadius: Math.sqrt(Math.max(0, 2 * r * h - h * h))
+    };
+  }
+  function wedgeMetrics(r, degrees) {
+    const fraction = degrees / 360, curved = fraction * 4 * Math.PI * r * r, cut = degrees > 0 && degrees < 360 ? Math.PI * r * r : 0;
+    return {
+      curved,
+      cut,
+      total: curved + cut,
+      volume: fraction * 4 * Math.PI * r ** 3 / 3
+    };
+  }
   function sphericalCap(r, h, N = 64, rows = 26) {
     const limit = Math.acos(Math.max(-1, Math.min(1, (r - h) / r))), p = (j, i) => {
       let t = limit * j / rows, a = 2 * Math.PI * i / N;
@@ -1447,7 +1466,7 @@
         outer = { shape: "cubo", a: 2 * R };
         relation2 = "A aresta do cubo \xE9 o di\xE2metro da esfera: a = 2R.";
     }
-    const clean = { ...s, frustum: false, points: [], segments: [], planes: [], angles: [], labels: {} };
+    const clean = { ...s, spherePart: "whole", frustum: false, points: [], segments: [], planes: [], angles: [], labels: {} };
     return { inner: { ...clean, ...inner }, outer: { ...clean, ...outer }, name: NESTED_TYPES[s.nested] || NESTED_TYPES.sphereCube, relation: relation2 };
   }
 
@@ -1455,18 +1474,23 @@
   var sub2 = (a, b) => a.map((x, i) => x - b[i]);
   var dot2 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0);
   var unit = (v2) => scale(v2, 1 / (norm(v2) || 1));
+  var SPHERE_PARTS = { whole: "Esfera completa", cap: "Calota esf\xE9rica", wedge: "Cunha esf\xE9rica" };
+  var solidName = (s) => s.shape === "esfera" ? SPHERE_PARTS[s.spherePart || "whole"] : SHAPES[s.shape];
   var SHAPES = { cubo: "Cubo", prisma: "Prisma retangular", regularPrism: "Prisma regular", piramide: "Pir\xE2mide quadrangular", regularPyramid: "Pir\xE2mide regular", cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" };
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
-  var defaults = () => ({ mode: "explore", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, shape: "cubo", a: 4, b: 3, h: 6, n: 5, frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondA: 4, secondH: 6, secondB: 3, link: "baseHeight", nested: "sphereCube", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var defaults = () => ({ mode: "explore", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 5, frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondA: 4, secondH: 6, secondB: 3, link: "baseHeight", nested: "sphereCube", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
   var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
   var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
   var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
   function sanitizeStudio(raw = {}) {
     const d = defaults(), s = { ...d };
     for (const k of Object.keys(d)) if (typeof d[k] === "boolean" && typeof raw[k] === "boolean") s[k] = raw[k];
-    for (const [k, lo, hi] of [["revolutionSpan", 0, 160], ["revolutionAngle", 0, 360], ["netOpening", 0, 100], ["a", 0.5, 20], ["h", 0.5, 20], ["b", 0.5, 20], ["top", 0.1, 20], ["n", 3, 6], ["rx", -Math.PI, Math.PI], ["ry", -100, 100], ["zoom", 0.4, 2.5], ["k", 0.25, 3], ["tilt", -90, 90], ["azimuth", -180, 180], ["offset", -1, 1], ["secondA", 0.5, 20], ["secondH", 0.5, 20], ["secondB", 0.5, 20], ["nestedRatio", 0.1, 0.95], ["level", 0, 1], ["shear", -8, 8], ["lineWidth", 0.5, 5], ["widthCm", 3, 30], ["heightCm", 3, 25], ["vertexIndex", 0, 100], ["segmentIndex", 0, 40]]) s[k] = number(raw[k], d[k], lo, hi);
+    for (const [k, lo, hi] of [["capHeight", 0.05, 40], ["wedgeAngle", 1, 360], ["revolutionSpan", 0, 160], ["revolutionAngle", 0, 360], ["netOpening", 0, 100], ["a", 0.5, 20], ["h", 0.5, 20], ["b", 0.5, 20], ["top", 0.1, 20], ["n", 3, 6], ["rx", -Math.PI, Math.PI], ["ry", -100, 100], ["zoom", 0.4, 2.5], ["k", 0.25, 3], ["tilt", -90, 90], ["azimuth", -180, 180], ["offset", -1, 1], ["secondA", 0.5, 20], ["secondH", 0.5, 20], ["secondB", 0.5, 20], ["nestedRatio", 0.1, 0.95], ["level", 0, 1], ["shear", -8, 8], ["lineWidth", 0.5, 5], ["widthCm", 3, 30], ["heightCm", 3, 25], ["vertexIndex", 0, 100], ["segmentIndex", 0, 40]]) s[k] = number(raw[k], d[k], lo, hi);
+    s.spherePart = choice(raw.spherePart, Object.keys(SPHERE_PARTS), "whole");
+    s.capHeight = Math.min(s.capHeight, 2 * s.a);
+    s.wedgeAngle = Math.round(s.wedgeAngle);
     s.revolutionAngle = Math.round(s.revolutionAngle);
     s.n = Math.round(s.n);
     s.top = Math.min(s.a, s.top);
@@ -1541,11 +1565,12 @@
       faces = fs.map((f, i) => face2(f.points.map((p) => add(p, [0, net ? 0 : -H / 2, 0])), i === 0 ? "base0" : i === 5 ? "base1" : "side" + (i - 1), i === 0 || i === 5 ? "base" : "lateral"));
     } else {
       if (net && s.shape === "esfera") return { faces: [], vertices: [], edges: [] };
-      const fs = solidScene({ ...s, type: s.shape, view: net ? "net" : "solid", opening: t * 100, part: "whole" }).faces;
-      let baseIndex = 0;
+      const fs = solidScene({ ...s, type: s.shape, view: net ? "net" : "solid", opening: t * 100, part: s.shape === "esfera" ? s.spherePart || "whole" : "whole", capHeight: s.capHeight, wedge: s.wedgeAngle }).faces;
+      let baseIndex = 0, cutIndex = 0;
       faces = fs.map((f) => {
+        if (s.shape === "esfera" && s.spherePart === "wedge" && f.cut) return face2(f.points, "cut" + cutIndex++, "cut", false);
         const flat = f.points.every((p) => Math.abs(p[1] - f.points[0][1]) < 1e-7);
-        const base = net ? !f.smooth : s.shape !== "esfera" && flat;
+        const base = net ? !f.smooth : (s.shape !== "esfera" || s.spherePart === "cap") && flat;
         return face2(f.points, base ? "base" + baseIndex++ : "lateral", base ? "base" : "lateral", f.smooth);
       });
     }
@@ -1569,6 +1594,14 @@
     return { faces, vertices, edges: [...edges.values()] };
   }
   function measures(s) {
+    if (s.shape === "esfera" && s.spherePart === "cap") {
+      const m = capMetrics(s.a, s.capHeight);
+      return { base: m.base, topBase: 0, perimeter: 2 * Math.PI * m.baseRadius, apothem: 0, g: 0, lateral: m.curved, area: m.total, volume: m.volume, height: s.capHeight };
+    }
+    if (s.shape === "esfera" && s.spherePart === "wedge") {
+      const m = wedgeMetrics(s.a, s.wedgeAngle);
+      return { base: m.cut, topBase: 0, perimeter: 0, apothem: 0, g: 0, lateral: m.curved, area: m.total, volume: m.volume, height: 2 * s.a };
+    }
     const H = height(s), tr = s.frustum && isPyramid(s), pyramid = isPyramid(s), regular = s.shape.startsWith("regular"), round = isRound(s);
     const n = regular ? s.n : 4, apothem = regular ? s.a / (2 * Math.tan(Math.PI / n)) : s.a / 2;
     const base = s.shape === "esfera" ? 0 : round ? Math.PI * s.a * s.a : s.shape === "prisma" ? s.a * s.b : regular ? n * s.a * apothem / 2 : s.a * s.a;
@@ -1580,7 +1613,7 @@
     return { base, topBase, perimeter, apothem, g, lateral: lateral2, area: base + topBase + lateral2, volume, height: H };
   }
   function comparison(s) {
-    const t = { ...s, shape: s.second, a: s.secondA, b: s.secondB, h: s.secondH, frustum: false, points: [], segments: [], planes: [], angles: [], labels: {} }, m = measures(s);
+    const t = { ...s, shape: s.second, spherePart: "whole", a: s.secondA, b: s.secondB, h: s.secondH, frustum: false, points: [], segments: [], planes: [], angles: [], labels: {} }, m = measures(s);
     if (["height", "baseHeight"].includes(s.link)) {
       t.h = m.height;
       if (t.shape === "cubo") t.a = m.height;
@@ -1723,6 +1756,7 @@
   // outputs/exploracao-matematica/assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function faceName(f) {
+    if (f.group === "cut") return "Face de corte" + (/^cut\d+$/.test(f.id) ? " " + (Number(f.id.replace("cut", "")) + 1) : "");
     return f.group === "base" ? f.id === "base0" ? "Base inferior" : "Base superior" : f.id === "lateral" ? "Superf\xEDcie lateral" : "Lateral " + String.fromCharCode(65 + (Number(f.id.replace("side", "")) || 0));
   }
   function pointName(s, i) {
@@ -1824,7 +1858,16 @@
       if (sec.points.length >= 3) html += `<polygon points="${points(sec.points)}" fill="#e8a33c" fill-opacity=".65" stroke="#8e5713" stroke-width="2.5"/>`;
     }
     if (!net) {
-      if (s.showMeasures) {
+      if (s.showMeasures && s.shape === "esfera" && s.spherePart === "wedge" && s.wedgeAngle < 360) {
+        const angle = s.wedgeAngle * Math.PI / 180, r = s.a * 0.4, arc = Array.from({ length: 33 }, (_, i) => [r * Math.cos(angle * i / 32), 0, r * Math.sin(angle * i / 32)]);
+        html += `<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>` + text([r * Math.cos(angle / 2), 0, r * Math.sin(angle / 2)], s.hideAnswers ? "\u03B8" : `\u03B8 = ${s.wedgeAngle}\xB0`, "#65428d", 15, 50);
+      }
+      if (s.showMeasures && s.shape === "esfera" && s.spherePart === "cap") {
+        const y = s.a - s.capHeight, b = Math.sqrt(Math.max(0, s.a * s.a - y * y));
+        if (s.measureH) html += segment([0, y, 0], [0, s.a, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(s.capHeight, s)}`, "#65428d", true, -28, 0, "tick");
+        if (s.measureA) html += segment([0, 0, 0], [b, y, 0], `R${s.hideAnswers ? "" : " = " + formatMeasure(s.a, s)}`, "#754813", true, 24, -10, "tick");
+      }
+      if (s.showMeasures && !(s.shape === "esfera" && s.spherePart === "cap")) {
         const H = height(s), a = s.a, curved = isRound(s), regular = s.shape.startsWith("regular"), base = regular ? regularBase(a, s.n, -H / 2) : null;
         if (s.measureA) {
           const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[0] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[1] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
@@ -1961,7 +2004,7 @@
         if (!faces.length) throw Error("A figura est\xE1 plana. Aumente o \xE2ngulo de giro para abrir o s\xF3lido em AR.");
         return { appearance: style, faces, name: "Revolu\xE7\xE3o \xB7 " + SHAPES[s2.shape] + " \xB7 " + Math.round(s2.revolutionAngle) + "\xB0" };
       }
-      return { appearance: style, roundSphere: s2.shape === "esfera", faces: model(s2).faces, name: (s2.frustum && ["cone", "piramide", "regularPyramid"].includes(s2.shape) ? "Tronco de " : "") + SHAPES[s2.shape] };
+      return { appearance: style, roundSphere: s2.shape === "esfera" && s2.spherePart === "whole", faces: model(s2).faces, name: (s2.frustum && ["cone", "piramide", "regularPyramid"].includes(s2.shape) ? "Tronco de " : "") + solidName(s2) };
     }
     const s = sanitizeGeometry(geometry2);
     s.view = "solid";
@@ -2448,6 +2491,7 @@
       s.revolutionAngle = Math.round(old.revolution ?? 180);
       s.revolutionAxis = old.axis || "y";
     }
+    if (s.tool === "revolution" && s.motion === "revolve" && s.shape === "esfera" && s.spherePart !== "whole") s.motion = "rotate";
     if (s.tool === "revolution" && s.motion === "revolve" && !isRound(s)) s.shape = "cilindro";
     state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : s.shape;
     if ((s.shape === "esfera" || s.second === "esfera") && ["base", "baseHeight"].includes(s.link)) s.link = "volume";
@@ -2459,7 +2503,8 @@
     const nestedTool = s.mode === "explore" && s.tool === "nested";
     const cp = constructionPoints(s), names2 = Object.fromEntries(cp.map((p, i) => [i, pointName(s, i)]));
     let controls = `<div class="control-title">${MODES[s.mode]}</div>${s.mode === "explore" ? sel("studio-tool", "Experi\xEAncia", TOOLS, s.tool) : '<p class="small">Use pontos e segmentos para preparar a explica\xE7\xE3o.</p>'}${nestedTool || s.mode === "explore" && s.tool === "cavalieri" ? "" : sel("studio-shape", "S\xF3lido", s.tool === "revolution" && s.motion === "revolve" ? { cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" } : SHAPES, s.shape)}`;
-    controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${range2("studio-a", nestedTool ? "Raio de refer\xEAncia (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${(nestedTool ? s.nested === "coneCylinder" : !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Estudar tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
+    if (!nestedTool && s.tool !== "cavalieri" && s.shape === "esfera") controls += sel("studio-spherePart", "Parte da esfera", SPHERE_PARTS, s.spherePart);
+    controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${range2("studio-a", nestedTool ? "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && s.spherePart === "wedge" ? range2("studio-wedgeAngle", "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? s.nested === "coneCylinder" : !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Estudar tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
     if (!nestedTool) controls += check2("studio-lockProportions", "Manter propor\xE7\xF5es", s.lockProportions);
     if (s.mode === "explore" && s.tool === "revolution") controls += `<div class="control-section motion-controls"><h2>Movimento</h2>${sel("studio-motion", "Investigar", { rotate: "Rota\xE7\xE3o do s\xF3lido", revolve: "Gerar por revolu\xE7\xE3o" }, s.motion)}${s.motion === "revolve" ? sel("studio-revolutionAxis", "Eixo de revolu\xE7\xE3o", { y: "Vertical \xB7 y", x: "Horizontal \xB7 x" }, s.revolutionAxis) + range2("studio-revolutionAngle", "\xC2ngulo de giro", s.revolutionAngle, 0, 360, 1, "\xB0") : ""}<div class="inline-actions">${button("motion-play", "Animar", 'aria-pressed="false"')}${s.motion === "revolve" ? button("motion-zero", "0\xB0") + button("motion-full", "360\xB0") : ""}</div><p class="small">${s.motion === "rotate" ? "O s\xF3lido gira sem alterar sua forma ou suas dimens\xF5es." : s.shape === "cilindro" ? "Um ret\xE2ngulo gira em torno de um de seus lados." : s.shape === "cone" ? s.frustum ? "Um trap\xE9zio ret\xE2ngulo gera o tronco de cone." : "Um tri\xE2ngulo ret\xE2ngulo gira em torno de um cateto." : "Um semic\xEDrculo gira em torno do di\xE2metro."}</p></div>`;
     if (s.mode === "explore") {
@@ -2521,13 +2566,15 @@
       s.selected = [];
       remount();
     });
-    for (const key of ["tool", "shape", "n", "frustum", "second", "link", "nested", "cavalieri", "construction", "highlight", "palette", "motion", "revolutionAxis"]) on("studio-" + key, key === "frustum" ? "change" : "change", (e) => {
+    for (const key of ["tool", "shape", "n", "frustum", "second", "link", "nested", "cavalieri", "construction", "highlight", "palette", "motion", "revolutionAxis", "spherePart"]) on("studio-" + key, key === "frustum" ? "change" : "change", (e) => {
       if (["shape", "tool", "motion"].includes(key)) s.revolutionSpan = 0;
       s[key] = key === "frustum" ? e.target.checked : key === "n" ? +e.target.value : e.target.value;
       if (["shape", "n", "frustum"].includes(key)) {
         resetConstruction();
         state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : s.shape;
       }
+      if (key === "spherePart" && s.spherePart !== "whole" && s.tool === "revolution") s.motion = "rotate";
+      if (key === "motion" && s.motion === "revolve") s.spherePart = "whole";
       if (key === "tool" && s.tool === "legacy") {
         state2.geometry.type = ["regularPrism", "regularPyramid"].includes(s.shape) ? s.shape === "regularPrism" ? "prisma" : "piramide" : s.shape;
         Object.assign(state2.geometry, { a: s.a, b: s.b, h: s.h, top: s.top, frustum: s.frustum });
@@ -2535,7 +2582,7 @@
       if (s.shape === "esfera" && s.link === "baseHeight") s.link = "volume";
       remount();
     });
-    const dimensionKeys = ["a", "h", "b", "top"];
+    const dimensionKeys = ["a", "h", "b", "top", "capHeight"];
     const syncDimensions = () => {
       for (const key of dimensionKeys) {
         const el = $2("#studio-" + key), num2 = $2("#studio-" + key + "-number");
@@ -2549,7 +2596,7 @@
       if (top) top.max = s.a;
     };
     function setDimension(key, value) {
-      const el = $2("#studio-" + key), lo = +el.min, hi = key === "top" ? s.a : +el.max;
+      const el = $2("#studio-" + key), lo = +el.min, hi = key === "top" ? s.a : key === "capHeight" ? 2 * s.a : +el.max;
       if (!Number.isFinite(value) || value < lo || value > hi) {
         toast2(`Use um valor entre ${fmt2(lo)} e ${fmt2(hi)}.`);
         syncDimensions();
@@ -2558,11 +2605,13 @@
       let factor = value / s[key];
       const keys = s.lockProportions ? dimensionKeys.filter((k) => $2("#studio-" + k)) : [key];
       if (s.lockProportions) {
-        const low = Math.max(...keys.map((k) => +$2("#studio-" + k).min / s[k])), high = Math.min(...keys.map((k) => (k === "top" ? 20 : +$2("#studio-" + k).max) / s[k]));
+        const low = Math.max(...keys.map((k) => +$2("#studio-" + k).min / s[k])), high = Math.min(...keys.map((k) => (k === "top" ? 20 : k === "capHeight" ? 40 : +$2("#studio-" + k).max) / s[k]));
         factor = Math.max(low, Math.min(high, factor));
         for (const k of keys) s[k] = +(s[k] * factor).toFixed(6);
       } else s[key] = value;
       s.top = Math.min(s.top, s.a);
+      s.capHeight = Math.min(s.capHeight, 2 * s.a);
+      if ($2("#studio-capHeight")) $2("#studio-capHeight").max = 2 * s.a;
       syncDimensions();
       draw();
     }
@@ -2613,9 +2662,9 @@
       el.addEventListener("input", (e) => setDimension(key, +e.target.value));
     }
     on("studio-lockProportions", "change", (e) => s.lockProportions = e.target.checked);
-    for (const key of ["revolutionAngle", "transparency", "netOpening", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "k", "nestedRatio", "level", "shear", "lineWidth"]) on("studio-" + key, "input", (e) => {
-      s[key] = key === "revolutionAngle" ? Math.round(+e.target.value) : +e.target.value;
-      $2("#studio-" + key + "-out").textContent = fmt2(s[key]) + (["tilt", "azimuth", "revolutionAngle"].includes(key) ? "\xB0" : ["netOpening", "transparency"].includes(key) ? "%" : "");
+    for (const key of ["wedgeAngle", "revolutionAngle", "transparency", "netOpening", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "k", "nestedRatio", "level", "shear", "lineWidth"]) on("studio-" + key, "input", (e) => {
+      s[key] = ["wedgeAngle", "revolutionAngle"].includes(key) ? Math.round(+e.target.value) : +e.target.value;
+      $2("#studio-" + key + "-out").textContent = fmt2(s[key]) + (["tilt", "azimuth", "revolutionAngle", "wedgeAngle"].includes(key) ? "\xB0" : ["netOpening", "transparency"].includes(key) ? "%" : "");
       draw();
     });
     document.querySelectorAll("[data-camera]").forEach((el) => el.onclick = () => {
@@ -2978,14 +3027,14 @@
     cleanups.push(() => observer.disconnect());
     function draw() {
       const m = measures(s), round = isRound(s), tool = s.mode === "explore" ? s.tool : "single";
-      let title = SHAPES[s.shape], captionB = "", second = "", first = "", explanation = "", results = "";
+      let title = solidName(s), captionB = "", second = "", first = "", explanation = "", results = "";
       const value = (x, pi2 = false) => s.hideAnswers ? "\u2014" : formatMeasure(x, s, pi2);
       const row = (label, val) => `<div><span>${label}</span><strong>${esc(s.hideAnswers ? "\u2014" : val)}</strong></div>`;
       const spanFor = (a, b) => Math.max(...[a, b].flatMap((x) => model(x).vertices.map((p) => 2 * norm(p))));
-      let captionA = SHAPES[s.shape];
+      let captionA = solidName(s);
       if (tool === "revolution") {
         first = s.motion === "revolve" ? renderRevolution(s, false, motionSpan) : renderSolid(s);
-        captionA = s.motion === "revolve" ? SHAPES[s.shape] + " \xB7 giro " + fmt2(s.revolutionAngle) + "\xB0" : "Rota\xE7\xE3o \xB7 " + SHAPES[s.shape];
+        captionA = s.motion === "revolve" ? SHAPES[s.shape] + " \xB7 giro " + fmt2(s.revolutionAngle) + "\xB0" : "Rota\xE7\xE3o \xB7 " + solidName(s);
         if (s.motion === "revolve") {
           second = renderRevolution(s, true, motionSpan);
           captionB = "Figura geradora \xB7 " + (s.shape === "esfera" ? "semic\xEDrculo" : s.shape === "cilindro" ? "ret\xE2ngulo" : s.frustum ? "trap\xE9zio ret\xE2ngulo" : "tri\xE2ngulo ret\xE2ngulo");

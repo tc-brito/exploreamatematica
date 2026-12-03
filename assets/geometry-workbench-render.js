@@ -1,7 +1,7 @@
 import { appearance, faceColor } from './geometry-appearance.js';
 import {model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase} from './geometry-workbench-model.js';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function faceName(f){return f.group==='base'?(f.id==='base0'?'Base inferior':'Base superior'):f.id==='lateral'?'Superfície lateral':'Lateral '+String.fromCharCode(65+(Number(f.id.replace('side',''))||0));}
+export function faceName(f){if(f.group==='cut')return 'Face de corte'+(/^cut\d+$/.test(f.id)?' '+(Number(f.id.replace('cut',''))+1):'');return f.group==='base'?(f.id==='base0'?'Base inferior':'Base superior'):f.id==='lateral'?'Superfície lateral':'Lateral '+String.fromCharCode(65+(Number(f.id.replace('side',''))||0));}
 export function pointName(s,i){return s.labels[i]?.name||s.points[i-constructionPoints({...s,points:[]}).length]?.name||String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');}
 export function project(s,points,flat=false,span=0,origin=false,fixed=false){
   const rx=flat?Math.PI/2:s.rx,ry=flat?0:s.ry;
@@ -51,7 +51,9 @@ export function renderSolid(s,opts={}){
     if(sec.points.length>=3)html+=`<polygon points="${points(sec.points)}" fill="#e8a33c" fill-opacity=".65" stroke="#8e5713" stroke-width="2.5"/>`;
   }
   if(!net){
-    if(s.showMeasures){
+    if(s.showMeasures&&s.shape==='esfera'&&s.spherePart==='wedge'&&s.wedgeAngle<360){const angle=s.wedgeAngle*Math.PI/180,r=s.a*.4,arc=Array.from({length:33},(_,i)=>[r*Math.cos(angle*i/32),0,r*Math.sin(angle*i/32)]);html+=`<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>`+text([r*Math.cos(angle/2),0,r*Math.sin(angle/2)],s.hideAnswers?'θ':`θ = ${s.wedgeAngle}°`,'#65428d',15,50);}
+    if(s.showMeasures&&s.shape==='esfera'&&s.spherePart==='cap'){const y=s.a-s.capHeight,b=Math.sqrt(Math.max(0,s.a*s.a-y*y));if(s.measureH)html+=segment([0,y,0],[0,s.a,0],`h${s.hideAnswers?'':' = '+formatMeasure(s.capHeight,s)}`,'#65428d',true,-28,0,'tick');if(s.measureA)html+=segment([0,0,0],[b,y,0],`R${s.hideAnswers?'':' = '+formatMeasure(s.a,s)}`,'#754813',true,24,-10,'tick');}
+    if(s.showMeasures&&!(s.shape==='esfera'&&s.spherePart==='cap')){
       const H=height(s),a=s.a,curved=isRound(s),regular=s.shape.startsWith('regular'),base=regular?regularBase(a,s.n,-H/2):null;
       if(s.measureA){const p=curved?[0,s.shape==='esfera'?0:-H/2,0]:regular?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2],q=curved?[a,s.shape==='esfera'?0:-H/2,0]:regular?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];html+=segment(p,q,`${curved?'r':'a'}${s.hideAnswers?'':' = '+formatMeasure(a,s)}`,'#754813',false,0,24,'tick');}
       if(s.measureH&&!['cubo','esfera'].includes(s.shape))html+=segment([0,-H/2,0],[0,H/2,0],`h${s.hideAnswers?'':' = '+formatMeasure(H,s)}`,'#65428d',true,-24,0,'tick');

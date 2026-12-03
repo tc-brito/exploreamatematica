@@ -1,7 +1,7 @@
 import { NESTED_TYPES, nestedSolids } from './geometry-nested.js';
 import { renderRevolution, revolutionSpan } from './geometry-motion.js';
 import { SOLID_PALETTES } from './geometry-appearance.js';
-import {SHAPES,reorderScenes,metricText,defaults,sanitizeStudio,model,measures,comparison,height,isRound,isPyramid,constructionPoints,planeThrough,section,mobileSection,formatMeasure,exactNumber,angleAt,relation,readLesson,add,sub,scale,norm} from './geometry-workbench-model.js';
+import {SPHERE_PARTS,solidName,SHAPES,reorderScenes,metricText,defaults,sanitizeStudio,model,measures,comparison,height,isRound,isPyramid,constructionPoints,planeThrough,section,mobileSection,formatMeasure,exactNumber,angleAt,relation,readLesson,add,sub,scale,norm} from './geometry-workbench-model.js';
 import {renderSolid,renderSection,esc,pointName,faceName} from './geometry-workbench-render.js';
 import {cmToPixels,pngWithDpi} from './plot-utils.js';
 import {expandButton,bindExpandedView} from './view-tools.js';
@@ -18,6 +18,7 @@ export function mountWorkbench(ctx){
   if(s.tool==='cavalieri'&&s.mode==='explore')s.shape=s.cavalieri==='cone'?'cilindro':'prisma';
   if(['decompose','scale'].includes(s.tool))s.tool='pair';
   if(s.tool==='legacy'){const old=s.legacy||state.geometry;s.tool='revolution';s.motion=old.view==='revolution'?'revolve':'rotate';s.revolutionAngle=Math.round(old.revolution??180);s.revolutionAxis=old.axis||'y';}
+  if(s.tool==='revolution'&&s.motion==='revolve'&&s.shape==='esfera'&&s.spherePart!=='whole')s.motion='rotate';
   if(s.tool==='revolution'&&s.motion==='revolve'&&!isRound(s))s.shape='cilindro';
   state.geometry.type=s.shape==='regularPrism'?'prisma':s.shape==='regularPyramid'?'piramide':s.shape;
   if((s.shape==='esfera'||s.second==='esfera')&&['base','baseHeight'].includes(s.link))s.link='volume';
@@ -28,7 +29,8 @@ export function mountWorkbench(ctx){
   const nestedTool=s.mode==='explore'&&s.tool==='nested';
   const cp=constructionPoints(s),names=Object.fromEntries(cp.map((p,i)=>[i,pointName(s,i)]));
   let controls=`<div class="control-title">${MODES[s.mode]}</div>${s.mode==='explore'?sel('studio-tool','Experiência',TOOLS,s.tool):'<p class="small">Use pontos e segmentos para preparar a explicação.</p>'}${nestedTool||s.mode==='explore'&&s.tool==='cavalieri'?'':sel('studio-shape','Sólido',s.tool==='revolution'&&s.motion==='revolve'?{cilindro:'Cilindro',cone:'Cone',esfera:'Esfera'}:SHAPES,s.shape)}`;
-  controls+=`<div class="control-section dimension-controls"><h2>Dimensões</h2>${range('studio-a',nestedTool?'Raio de referência (R)':isRound(s)?'Raio (r)':s.shape==='cubo'?'Aresta (a)':'Lado da base (a)',s.a,.5,20,.1)}${(nestedTool?s.nested==='coneCylinder':!['cubo','esfera'].includes(s.shape))?range('studio-h','Altura (h)',s.h,.5,20,.1):''}${!nestedTool&&s.shape==='prisma'?range('studio-b','Largura (b)',s.b,.5,20,.1):''}${!nestedTool&&s.shape.startsWith('regular')?sel('studio-n','Base regular',{3:'Triangular',4:'Quadrada',5:'Pentagonal',6:'Hexagonal'},s.n):''}${!nestedTool&&isPyramid(s)?check('studio-frustum','Estudar tronco',s.frustum):''}${!nestedTool&&s.frustum&&isPyramid(s)?range('studio-top',s.shape==='cone'?'Raio menor (r)':'Lado menor (b)',s.top,.1,s.a,.1):''}</div>`;
+  if(!nestedTool&&s.tool!=='cavalieri'&&s.shape==='esfera')controls+=sel('studio-spherePart','Parte da esfera',SPHERE_PARTS,s.spherePart);
+  controls+=`<div class="control-section dimension-controls"><h2>Dimensões</h2>${range('studio-a',nestedTool?'Raio de referência (R)':s.shape==='esfera'&&s.spherePart!=='whole'?'Raio da esfera (R)':isRound(s)?'Raio (r)':s.shape==='cubo'?'Aresta (a)':'Lado da base (a)',s.a,.5,20,.1)}${!nestedTool&&s.shape==='esfera'&&s.spherePart==='cap'?range('studio-capHeight','Altura da calota (h)',s.capHeight,.05,2*s.a,.05):''}${!nestedTool&&s.shape==='esfera'&&s.spherePart==='wedge'?range('studio-wedgeAngle','Ângulo da cunha',s.wedgeAngle,1,360,1,'°'):''}${(nestedTool?s.nested==='coneCylinder':!['cubo','esfera'].includes(s.shape))?range('studio-h','Altura (h)',s.h,.5,20,.1):''}${!nestedTool&&s.shape==='prisma'?range('studio-b','Largura (b)',s.b,.5,20,.1):''}${!nestedTool&&s.shape.startsWith('regular')?sel('studio-n','Base regular',{3:'Triangular',4:'Quadrada',5:'Pentagonal',6:'Hexagonal'},s.n):''}${!nestedTool&&isPyramid(s)?check('studio-frustum','Estudar tronco',s.frustum):''}${!nestedTool&&s.frustum&&isPyramid(s)?range('studio-top',s.shape==='cone'?'Raio menor (r)':'Lado menor (b)',s.top,.1,s.a,.1):''}</div>`;
   if(!nestedTool)controls+=check('studio-lockProportions','Manter proporções',s.lockProportions);
   if(s.mode==='explore'&&s.tool==='revolution')controls+=`<div class="control-section motion-controls"><h2>Movimento</h2>${sel('studio-motion','Investigar',{rotate:'Rotação do sólido',revolve:'Gerar por revolução'},s.motion)}${s.motion==='revolve'?sel('studio-revolutionAxis','Eixo de revolução',{y:'Vertical · y',x:'Horizontal · x'},s.revolutionAxis)+range('studio-revolutionAngle','Ângulo de giro',s.revolutionAngle,0,360,1,'°'):''}<div class="inline-actions">${button('motion-play','Animar','aria-pressed="false"')}${s.motion==='revolve'?button('motion-zero','0°')+button('motion-full','360°'):''}</div><p class="small">${s.motion==='rotate'?'O sólido gira sem alterar sua forma ou suas dimensões.':s.shape==='cilindro'?'Um retângulo gira em torno de um de seus lados.':s.shape==='cone'?s.frustum?'Um trapézio retângulo gera o tronco de cone.':'Um triângulo retângulo gira em torno de um cateto.':'Um semicírculo gira em torno do diâmetro.'}</p></div>`;
   if(s.mode==='explore'){
@@ -60,22 +62,24 @@ export function mountWorkbench(ctx){
   const remount=()=>{state.geometry.studio=s;render();};
   const resetConstruction=()=>{s.points=[];s.segments=[];s.planes=[];s.angles=[];s.labels={};s.selected=[];s.face='';};
   document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{s.mode=el.dataset.mode;if(s.mode==='figure'){s.fill=false;s.showLabels=true;}s.selected=[];remount();});
-  for(const key of ['tool','shape','n','frustum','second','link','nested','cavalieri','construction','highlight','palette','motion','revolutionAxis'])on('studio-'+key,key==='frustum'?'change':'change',e=>{
+  for(const key of ['tool','shape','n','frustum','second','link','nested','cavalieri','construction','highlight','palette','motion','revolutionAxis','spherePart'])on('studio-'+key,key==='frustum'?'change':'change',e=>{
     if(['shape','tool','motion'].includes(key))s.revolutionSpan=0;
     s[key]=key==='frustum'?e.target.checked:key==='n'?+e.target.value:e.target.value;
     if(['shape','n','frustum'].includes(key)){resetConstruction();state.geometry.type=s.shape==='regularPrism'?'prisma':s.shape==='regularPyramid'?'piramide':s.shape;}
+    if(key==='spherePart'&&s.spherePart!=='whole'&&s.tool==='revolution')s.motion='rotate';
+    if(key==='motion'&&s.motion==='revolve')s.spherePart='whole';
     if(key==='tool'&&s.tool==='legacy'){state.geometry.type=['regularPrism','regularPyramid'].includes(s.shape)?(s.shape==='regularPrism'?'prisma':'piramide'):s.shape;Object.assign(state.geometry,{a:s.a,b:s.b,h:s.h,top:s.top,frustum:s.frustum});}
     if(s.shape==='esfera'&&s.link==='baseHeight')s.link='volume';remount();
   });
-  const dimensionKeys=['a','h','b','top'];
+  const dimensionKeys=['a','h','b','top','capHeight'];
   const syncDimensions=()=>{for(const key of dimensionKeys){const el=$('#studio-'+key),num=$('#studio-'+key+'-number');if(el){el.value=s[key];$('#studio-'+key+'-out').textContent=fmt(s[key]);}if(num)num.value=String(s[key]).replace('.',',');}const top=$('#studio-top');if(top)top.max=s.a;};
   function setDimension(key,value){
-    const el=$('#studio-'+key),lo=+el.min,hi=key==='top'?s.a:+el.max;
+    const el=$('#studio-'+key),lo=+el.min,hi=key==='top'?s.a:key==='capHeight'?2*s.a:+el.max;
     if(!Number.isFinite(value)||value<lo||value>hi){toast(`Use um valor entre ${fmt(lo)} e ${fmt(hi)}.`);syncDimensions();return;}
     let factor=value/s[key];
     const keys=s.lockProportions?dimensionKeys.filter(k=>$('#studio-'+k)):[key];
-    if(s.lockProportions){const low=Math.max(...keys.map(k=>+$('#studio-'+k).min/s[k])),high=Math.min(...keys.map(k=>(k==='top'?20:+$('#studio-'+k).max)/s[k]));factor=Math.max(low,Math.min(high,factor));for(const k of keys)s[k]=+(s[k]*factor).toFixed(6);}else s[key]=value;
-    s.top=Math.min(s.top,s.a);syncDimensions();draw();
+    if(s.lockProportions){const low=Math.max(...keys.map(k=>+$('#studio-'+k).min/s[k])),high=Math.min(...keys.map(k=>(k==='top'?20:k==='capHeight'?40:+$('#studio-'+k).max)/s[k]));factor=Math.max(low,Math.min(high,factor));for(const k of keys)s[k]=+(s[k]*factor).toFixed(6);}else s[key]=value;
+    s.top=Math.min(s.top,s.a);s.capHeight=Math.min(s.capHeight,2*s.a);if($('#studio-capHeight'))$('#studio-capHeight').max=2*s.a;syncDimensions();draw();
   }
   for(const key of dimensionKeys){const el=$('#studio-'+key);if(!el)continue;
     const label=el.closest('label'),text=label.querySelector('span').childNodes[0].textContent;
@@ -90,7 +94,7 @@ export function mountWorkbench(ctx){
     el.addEventListener('input',e=>setDimension(key,+e.target.value));
   }
   on('studio-lockProportions','change',e=>s.lockProportions=e.target.checked);
-  for(const key of ['revolutionAngle','transparency','netOpening','secondA','secondH','secondB','tilt','azimuth','offset','k','nestedRatio','level','shear','lineWidth'])on('studio-'+key,'input',e=>{s[key]=key==='revolutionAngle'?Math.round(+e.target.value):+e.target.value;$('#studio-'+key+'-out').textContent=fmt(s[key])+(['tilt','azimuth','revolutionAngle'].includes(key)?'°':['netOpening','transparency'].includes(key)?'%':'');draw();});
+  for(const key of ['wedgeAngle','revolutionAngle','transparency','netOpening','secondA','secondH','secondB','tilt','azimuth','offset','k','nestedRatio','level','shear','lineWidth'])on('studio-'+key,'input',e=>{s[key]=['wedgeAngle','revolutionAngle'].includes(key)?Math.round(+e.target.value):+e.target.value;$('#studio-'+key+'-out').textContent=fmt(s[key])+(['tilt','azimuth','revolutionAngle','wedgeAngle'].includes(key)?'°':['netOpening','transparency'].includes(key)?'%':'');draw();});
   document.querySelectorAll('[data-camera]').forEach(el=>el.onclick=()=>{const [rx,ry]=el.dataset.camera==='front'?[0,0]:el.dataset.camera==='top'?[Math.PI/2,0]:[.38,.56];Object.assign(s,{rx,ry});draw();});
   on('panel-layout','change',e=>{layout=e.target.value;draw();});
   for(const key of ['outlineEdges','showLabels','showMeasures','exact','hideAnswers','fill','hiddenEdges','measureA','measureH','measureB'])on('studio-'+key,'change',e=>{s[key]=e.target.checked;draw();});
@@ -152,12 +156,12 @@ export function mountWorkbench(ctx){
   const observer=new MutationObserver(()=>{const full=fullTarget.classList.contains('expanded-visual');portable.forEach((el,i)=>full?fullContainer.append(el):homes[i].after(el));});
   observer.observe(fullTarget,{attributes:true,attributeFilter:['class']});cleanups.push(()=>observer.disconnect());
   function draw(){
-    const m=measures(s),round=isRound(s),tool=s.mode==='explore'?s.tool:'single';let title=SHAPES[s.shape],captionB='',second='',first='',explanation='',results='';
+    const m=measures(s),round=isRound(s),tool=s.mode==='explore'?s.tool:'single';let title=solidName(s),captionB='',second='',first='',explanation='',results='';
     const value=(x,pi=false)=>s.hideAnswers?'—':formatMeasure(x,s,pi);
     const row=(label,val)=>`<div><span>${label}</span><strong>${esc(s.hideAnswers?'—':val)}</strong></div>`;
     const spanFor=(a,b)=>Math.max(...[a,b].flatMap(x=>model(x).vertices.map(p=>2*norm(p))));
-    let captionA=SHAPES[s.shape];
-    if(tool==='revolution'){first=s.motion==='revolve'?renderRevolution(s,false,motionSpan):renderSolid(s);captionA=s.motion==='revolve'?SHAPES[s.shape]+' · giro '+fmt(s.revolutionAngle)+'°':'Rotação · '+SHAPES[s.shape];if(s.motion==='revolve'){second=renderRevolution(s,true,motionSpan);captionB='Figura geradora · '+(s.shape==='esfera'?'semicírculo':s.shape==='cilindro'?'retângulo':s.frustum?'trapézio retângulo':'triângulo retângulo');}}else if(tool==='pair'){
+    let captionA=solidName(s);
+    if(tool==='revolution'){first=s.motion==='revolve'?renderRevolution(s,false,motionSpan):renderSolid(s);captionA=s.motion==='revolve'?SHAPES[s.shape]+' · giro '+fmt(s.revolutionAngle)+'°':'Rotação · '+solidName(s);if(s.motion==='revolve'){second=renderRevolution(s,true,motionSpan);captionB='Figura geradora · '+(s.shape==='esfera'?'semicírculo':s.shape==='cilindro'?'retângulo':s.frustum?'trapézio retângulo':'triângulo retângulo');}}else if(tool==='pair'){
       first=renderSolid(s);if(s.shape!=='esfera'){second=renderSolid(s,{net:true,opening:s.netOpening});captionB='Planificação · abertura '+fmt(s.netOpening)+'%';explanation='<p>Selecione uma face em qualquer representação. As bases aparecem em verde; as faces laterais têm cores distintas.</p>';}
       else explanation='<p>A esfera não possui planificação plana exata sem deformação. Explore suas seções, escala ou construção por revolução.</p>';
     }else if(tool==='slice'){

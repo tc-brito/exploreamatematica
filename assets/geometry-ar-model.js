@@ -1,7 +1,7 @@
 import { nestedSolids } from './geometry-nested.js';
 import { revolutionModel } from './geometry-motion.js';
 import { appearance, faceColor, featureEdges } from './geometry-appearance.js';
-import { model, sanitizeStudio, SHAPES } from './geometry-workbench-model.js';
+import { model, sanitizeStudio, solidName, SHAPES } from './geometry-workbench-model.js';
 import { solidScene, SOLID_NAMES, sanitizeGeometry } from './geometry-model.js';
 
 export const AR_UNIT_METERS = .05;
@@ -17,7 +17,7 @@ export function arSolid(geometry) {
       return {faces:components.flatMap(c=>c.faces.map(f=>({...f,arOuter:c.outer}))),components,name,appearance:style};
     }
     if(s.tool==='revolution'&&s.motion==='revolve'){const faces=revolutionModel(s).faces;if(!faces.length)throw Error('A figura está plana. Aumente o ângulo de giro para abrir o sólido em AR.');return{appearance:style,faces,name:'Revolução · '+SHAPES[s.shape]+' · '+Math.round(s.revolutionAngle)+'°'};}
-    return { appearance:style,roundSphere:s.shape==='esfera',faces: model(s).faces, name: (s.frustum && ['cone','piramide','regularPyramid'].includes(s.shape) ? 'Tronco de ' : '') + SHAPES[s.shape] };
+    return { appearance:style,roundSphere:s.shape==='esfera'&&s.spherePart==='whole',faces: model(s).faces, name: (s.frustum && ['cone','piramide','regularPyramid'].includes(s.shape) ? 'Tronco de ' : '') + solidName(s) };
   }
   const s = sanitizeGeometry(geometry);
   // AR is the solid itself; the unfolding/camera and drawing annotations stay in the lab.

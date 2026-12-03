@@ -1,23 +1,26 @@
 import { NESTED_TYPES } from './geometry-nested.js';
 import { appearance } from './geometry-appearance.js';
-import { sanitizeGeometry, solidScene, cuboidNet, pyramidNet, frustumNet, area3D, add, scale, cross, norm } from './geometry-model.js';
+import { sanitizeGeometry, solidScene, cuboidNet, pyramidNet, frustumNet, capMetrics, wedgeMetrics, area3D, add, scale, cross, norm } from './geometry-model.js';
 import { solidMetrics } from './math.js';
 export { add, scale, cross, norm, area3D };
 export const sub=(a,b)=>a.map((x,i)=>x-b[i]);
 export const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
 export const unit=v=>scale(v,1/(norm(v)||1));
+export const SPHERE_PARTS={whole:'Esfera completa',cap:'Calota esférica',wedge:'Cunha esférica'};
+export const solidName=s=>s.shape==='esfera'?SPHERE_PARTS[s.spherePart||'whole']:SHAPES[s.shape];
 export const SHAPES={cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma regular',piramide:'Pirâmide quadrangular',regularPyramid:'Pirâmide regular',cilindro:'Cilindro',cone:'Cone',esfera:'Esfera'};
 export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
 export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
 export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
-export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
+export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,spherePart:'whole',capHeight:2,wedgeAngle:90,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
 const number=(v,d,lo,hi)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 const choice=(v,list,d)=>list.includes(v)?v:d;
 const short=(v,d='')=>typeof v==='string'?v.slice(0,80):d;
 export function sanitizeStudio(raw={}) {
   const d=defaults(),s={...d};
   for(const k of Object.keys(d))if(typeof d[k]==='boolean'&&typeof raw[k]==='boolean')s[k]=raw[k];
-  for(const [k,lo,hi] of [['revolutionSpan',0,160],['revolutionAngle',0,360],['netOpening',0,100],['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
+  for(const [k,lo,hi] of [['capHeight',.05,40],['wedgeAngle',1,360],['revolutionSpan',0,160],['revolutionAngle',0,360],['netOpening',0,100],['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
+  s.spherePart=choice(raw.spherePart,Object.keys(SPHERE_PARTS),'whole');s.capHeight=Math.min(s.capHeight,2*s.a);s.wedgeAngle=Math.round(s.wedgeAngle);
   s.revolutionAngle=Math.round(s.revolutionAngle);s.n=Math.round(s.n);s.top=Math.min(s.a,s.top);
   s.shape=choice(raw.shape,Object.keys(SHAPES),'cubo');s.second=choice(raw.second,Object.keys(SHAPES),'cilindro');
   s.mode=choice(raw.mode,['explore','build','figure'],'explore');
@@ -73,9 +76,9 @@ export function model(s, net=false, opening=100) {
     faces=fs.map((f,i)=>face(f.points.map(p=>add(p,[0,net?0:-H/2,0])),i===0?'base0':i===5?'base1':'side'+(i-1),i===0||i===5?'base':'lateral'));
   } else {
     if(net&&s.shape==='esfera')return{faces:[],vertices:[],edges:[]};
-    const fs=solidScene({...s,type:s.shape,view:net?'net':'solid',opening:t*100,part:'whole'}).faces;
-    let baseIndex=0;
-    faces=fs.map(f=>{const flat=f.points.every(p=>Math.abs(p[1]-f.points[0][1])<1e-7);const base=net?!f.smooth:s.shape!=='esfera'&&flat;
+    const fs=solidScene({...s,type:s.shape,view:net?'net':'solid',opening:t*100,part:s.shape==='esfera'?(s.spherePart||'whole'):'whole',capHeight:s.capHeight,wedge:s.wedgeAngle}).faces;
+    let baseIndex=0,cutIndex=0;
+    faces=fs.map(f=>{if(s.shape==='esfera'&&s.spherePart==='wedge'&&f.cut)return face(f.points,'cut'+cutIndex++,'cut',false);const flat=f.points.every(p=>Math.abs(p[1]-f.points[0][1])<1e-7);const base=net?!f.smooth:(s.shape!=='esfera'||s.spherePart==='cap')&&flat;
       return face(f.points,base?'base'+baseIndex++:'lateral',base?'base':'lateral',f.smooth);});
   }
   const vertices=[],lookup=new Map(),edges=new Map();
@@ -84,6 +87,8 @@ export function model(s, net=false, opening=100) {
   return {faces,vertices,edges:[...edges.values()]};
 }
 export function measures(s){
+  if(s.shape==='esfera'&&s.spherePart==='cap'){const m=capMetrics(s.a,s.capHeight);return{base:m.base,topBase:0,perimeter:2*Math.PI*m.baseRadius,apothem:0,g:0,lateral:m.curved,area:m.total,volume:m.volume,height:s.capHeight};}
+  if(s.shape==='esfera'&&s.spherePart==='wedge'){const m=wedgeMetrics(s.a,s.wedgeAngle);return{base:m.cut,topBase:0,perimeter:0,apothem:0,g:0,lateral:m.curved,area:m.total,volume:m.volume,height:2*s.a};}
   const H=height(s),tr=s.frustum&&isPyramid(s),pyramid=isPyramid(s),regular=s.shape.startsWith('regular'),round=isRound(s);
   const n=regular?s.n:4,apothem=regular?s.a/(2*Math.tan(Math.PI/n)):s.a/2;
   const base=s.shape==='esfera'?0:round?Math.PI*s.a*s.a:s.shape==='prisma'?s.a*s.b:regular?n*s.a*apothem/2:s.a*s.a;
@@ -95,7 +100,7 @@ export function measures(s){
   return {base,topBase,perimeter,apothem,g,lateral,area:base+topBase+lateral,volume,height:H};
 }
 export function comparison(s){
-  const t={...s,shape:s.second,a:s.secondA,b:s.secondB,h:s.secondH,frustum:false,points:[],segments:[],planes:[],angles:[],labels:{}},m=measures(s);
+  const t={...s,shape:s.second,spherePart:'whole',a:s.secondA,b:s.secondB,h:s.secondH,frustum:false,points:[],segments:[],planes:[],angles:[],labels:{}},m=measures(s);
   if(['height','baseHeight'].includes(s.link)){t.h=m.height;if(t.shape==='cubo')t.a=m.height;if(t.shape==='esfera')t.a=m.height/2;}
   if(s.link==='radius')t.a=s.a;
   if(['base','baseHeight'].includes(s.link)&&t.shape!=='esfera'){

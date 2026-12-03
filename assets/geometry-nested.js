@@ -10,6 +10,6 @@ export function nestedSolids(s){
  case 'cylinderSphere':{const half=R*s.nestedRatio;inner={shape:'cilindro',a:Math.sqrt(R*R-half*half),h:2*half};outer={shape:'esfera',a:R};relation='O raio r e a meia altura do cilindro satisfazem r² + (h/2)² = R².';break;}
  default:inner={shape:'esfera',a:R};outer={shape:'cubo',a:2*R};relation='A aresta do cubo é o diâmetro da esfera: a = 2R.';
  }
- const clean={...s,frustum:false,points:[],segments:[],planes:[],angles:[],labels:{}};
+ const clean={...s,spherePart:'whole',frustum:false,points:[],segments:[],planes:[],angles:[],labels:{}};
  return{inner:{...clean,...inner},outer:{...clean,...outer},name:NESTED_TYPES[s.nested]||NESTED_TYPES.sphereCube,relation};
 }
