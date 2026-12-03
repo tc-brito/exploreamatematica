@@ -53,7 +53,7 @@
       }
       if (e.key === "Tab") {
         const items = [
-          ...target.querySelectorAll('button:not([disabled]),[tabindex="0"]')
+          ...target.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),summary,[tabindex="0"]')
         ].filter((el) => el.getClientRects().length);
         const first = items[0], last = items.at(-1);
         if (e.shiftKey && document.activeElement === first) {
@@ -1541,7 +1541,7 @@
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
-  var defaults = () => ({ mode: "explore", tool: "pair", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, shape: "cubo", a: 4, b: 3, h: 6, n: 5, frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondA: 4, secondH: 6, secondB: 3, link: "baseHeight", nested: "sphereCube", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: false, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: true, hideAnswers: false, measureA: true, measureH: true, measureB: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var defaults = () => ({ mode: "explore", tool: "pair", lockProportions: false, netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, shape: "cubo", a: 4, b: 3, h: 6, n: 5, frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondA: 4, secondH: 6, secondB: 3, link: "baseHeight", nested: "sphereCube", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: false, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: true, hideAnswers: false, measureA: true, measureH: true, measureB: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
   var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
   var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
   var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
@@ -2166,6 +2166,9 @@
 
   // assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function faceName(f) {
+    return f.group === "base" ? f.id === "base0" ? "Base inferior" : "Base superior" : f.id === "lateral" ? "Superf\xEDcie lateral" : "Lateral " + String.fromCharCode(65 + (Number(f.id.replace("side", "")) || 0));
+  }
   function pointName(s, i) {
     return s.labels[i]?.name || s.points[i - constructionPoints({ ...s, points: [] }).length]?.name || String.fromCharCode(65 + i % 26) + (i >= 26 ? Math.floor(i / 26) : "");
   }
@@ -2201,7 +2204,7 @@
     let html = '<defs><marker id="segment-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#365c96" stroke-width="1.5"/></marker></defs>';
     for (const f of [...faceData].sort((a, b) => a.z - b.z)) {
       const selected = s.face === f.id, color = selected ? "#e8a33c" : faceColor(f, f.i, style);
-      html += `<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill || net ? color : "transparent"}" fill-opacity="${(active(f) ? opts.ghost ? 0.2 : 0.88 : 0.16) * (1 - style.transparency / 100)}" stroke="${net ? ink : "none"}" stroke-width="${net ? lineWidth : 0.35}" class="solid-face"><title>${f.group === "base" ? "Base" : "Superf\xEDcie lateral"} ${esc(f.id)}</title></polygon>`;
+      html += `<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill || net ? color : "transparent"}" fill-opacity="${(active(f) ? opts.ghost ? 0.2 : 0.88 : 0.16) * (1 - style.transparency / 100)}" stroke="${net ? ink : "none"}" stroke-width="${net ? lineWidth : 0.35}" class="solid-face"><title>${esc(faceName(f))}</title></polygon>`;
     }
     if (!net && style.edges) {
       for (const e of m.edges) {
@@ -2228,6 +2231,31 @@
       if (label) out += text(scale(add(p, q), 0.5), label, color, dx, dy);
       return out;
     };
+    if (opts.dimensionOnly) {
+      const H = height(s), a = s.a, key = opts.dimensionOnly, curved = isRound(s), base = s.shape.startsWith("regular") ? regularBase(a, s.n, -H / 2) : null;
+      let p, q, name;
+      if (key === "h") {
+        p = [0, -H / 2, 0];
+        q = [0, H / 2, 0];
+        name = "h";
+      } else if (key === "b") {
+        p = [a / 2, -H / 2, -s.b / 2];
+        q = [a / 2, -H / 2, s.b / 2];
+        name = "b";
+      } else if (key === "top" && base) {
+        [p, q] = regularBase(s.top, s.n, H / 2);
+        name = "b menor";
+      } else if (key === "top") {
+        p = curved ? [0, H / 2, 0] : [-s.top / 2, H / 2, s.top / 2];
+        q = [s.top / (curved ? 1 : 2), H / 2, curved ? 0 : s.top / 2];
+        name = curved ? "r menor" : "b menor";
+      } else {
+        p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : base ? base[0] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
+        q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : base ? base[1] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
+        name = curved ? "r" : "a";
+      }
+      return `<g class="dimension-highlight" pointer-events="none">${segment(p, q, name + (s.hideAnswers ? "" : " = " + new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 6 }).format(s[key])), "#b76330", false, 0, -16, "dot")}</g>`;
+    }
     if (opts.section) {
       const sec = opts.section, [u, v2] = planeBasis(sec.normal), c = scale(sec.normal, sec.d), extent = sec.extent || Math.max(s.a, height(s)) * 0.7;
       const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => add(c, add(scale(u, x * extent), scale(v2, y * extent))));
@@ -2427,15 +2455,17 @@
     let s = state2.geometry.studio = sanitizeStudio(state2.geometry.studio || { shape: state2.geometry.type, a: state2.geometry.a, b: state2.geometry.b, h: state2.geometry.h });
     state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : s.shape;
     if ((s.shape === "esfera" || s.second === "esfera") && ["base", "baseHeight"].includes(s.link)) s.link = "volume";
+    let activeDimension = "", layout = "equal";
     let scenes = getScenes(), sceneCursor = -1;
     const sel = (id, label, opts, value) => select2(id, label, Object.entries(opts).map(([k, v2]) => [esc(k), esc(v2)]), String(value));
     const opt = (id, key, options) => sel(id, options.label, options.items, s[key]);
     const nestedTool = s.mode === "explore" && s.tool === "nested";
     const cp = constructionPoints(s), names2 = Object.fromEntries(cp.map((p, i) => [i, pointName(s, i)]));
     let controls = `<div class="control-title">${MODES[s.mode]}</div>${s.mode === "explore" ? sel("studio-tool", "Experi\xEAncia", TOOLS, s.tool) : '<p class="small">Use pontos e segmentos para preparar a explica\xE7\xE3o.</p>'}${nestedTool ? "" : sel("studio-shape", "S\xF3lido", SHAPES, s.shape)}`;
-    controls += `<div class="control-section"><h2>Dimens\xF5es</h2>${range2("studio-a", nestedTool ? "Raio de refer\xEAncia (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${(nestedTool ? s.nested === "coneCylinder" : !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Estudar tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
+    controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${range2("studio-a", nestedTool ? "Raio de refer\xEAncia (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${(nestedTool ? s.nested === "coneCylinder" : !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${!nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Estudar tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
+    if (!nestedTool) controls += check2("studio-lockProportions", "Manter propor\xE7\xF5es", s.lockProportions);
     if (s.mode === "explore") {
-      if (s.tool === "pair" && s.shape !== "esfera") controls += `<div class="control-section"><h2>Planifica\xE7\xE3o</h2>${range2("studio-netOpening", "Abertura", s.netOpening, 0, 100, 1, "%")}<div class="range-ends"><span>Fechado</span><span>Aberto</span></div></div>`;
+      if (s.tool === "pair" && s.shape !== "esfera") controls += `<div class="control-section opening-controls"><h2>Planifica\xE7\xE3o</h2>${range2("studio-netOpening", "Abertura", s.netOpening, 0, 100, 1, "%")}<div class="range-ends"><span>Fechado</span><span>Aberto</span></div></div>`;
       if (s.tool === "decompose") controls += sel("studio-highlight", "Destacar regi\xE3o", { all: "S\xF3lido completo", base: "Bases", lateral: "Superf\xEDcie lateral", volume: "Volume" }, s.highlight);
       if (s.tool === "compare") controls += `<div class="control-section"><h2>Segundo s\xF3lido</h2>${sel("studio-second", "Comparar com", SHAPES, s.second)}${sel("studio-link", "Manter iguais", { ...s.shape === "esfera" || s.second === "esfera" ? {} : { baseHeight: "\xC1rea da base e altura", base: "\xC1rea da base" }, height: "Altura", radius: "Raio / lado da base", volume: "Volume", none: "Ajustar livremente" }, s.link)}${range2("studio-secondA", "Raio / lado inicial", s.secondA, 0.5, 20, 0.1)}${range2("studio-secondH", "Altura inicial", s.secondH, 0.5, 20, 0.1)}${s.second === "prisma" ? range2("studio-secondB", "Largura inicial", s.secondB, 0.5, 20, 0.1) : ""}<p class="small">O v\xEDnculo recalcula as dimens\xF5es do segundo s\xF3lido. As duas figuras usam a mesma escala.</p></div>`;
       if (s.tool === "slice") controls += `<div class="control-section"><h2>Posi\xE7\xE3o do plano</h2>${range2("studio-tilt", "Inclina\xE7\xE3o", s.tilt, -90, 90, 1, "\xB0")}${range2("studio-azimuth", "Dire\xE7\xE3o", s.azimuth, -180, 180, 1, "\xB0")}${range2("studio-offset", "Deslocamento relativo", s.offset, -1, 1, 0.01)}<p class="small">0 atravessa o centro; \u22121 e 1 s\xE3o planos de apoio. A se\xE7\xE3o aparece isolada ao lado.</p></div>`;
@@ -2453,11 +2483,11 @@
       }
       if (s.planes.length || s.angles.length) controls += `<details class="control-section"><summary>Planos e \xE2ngulos (${s.planes.length + s.angles.length})</summary>${s.planes.map((p, i) => `<p>Plano ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-plane="${i}">Remover</button></p>`).join("")}${s.angles.map((p, i) => `<p>\xC2ngulo ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-angle="${i}">Remover</button></p>`).join("")}</details>`;
     }
-    controls += `<details open class="control-section solid-style"><summary>Cor e transpar\xEAncia</summary>${sel("studio-palette", "Cores do s\xF3lido", SOLID_PALETTES, s.palette)}${s.palette === "custom" ? field("studio-solidColor", "Cor personalizada", s.solidColor, "color") : ""}${range2("studio-transparency", "Transpar\xEAncia", s.transparency, 0, 85, 5, "%")}${check2("studio-outlineEdges", "Destacar arestas e contornos", s.outlineEdges)}</details>`;
+    controls += `<details class="control-section solid-style"><summary>Cor e transpar\xEAncia <small id="style-summary"></small></summary>${sel("studio-palette", "Cores do s\xF3lido", SOLID_PALETTES, s.palette)}${s.palette === "custom" ? field("studio-solidColor", "Cor personalizada", s.solidColor, "color") : ""}${range2("studio-transparency", "Transpar\xEAncia", s.transparency, 0, 85, 5, "%")}${check2("studio-outlineEdges", "Destacar arestas e contornos", s.outlineEdges)}</details>`;
     controls += `<details class="control-section" ${s.mode === "figure" ? "open" : ""}><summary>Apar\xEAncia e medidas</summary>${check2("studio-showLabels", "Nomear pontos", s.showLabels)}${check2("studio-showMeasures", "Mostrar medidas principais", s.showMeasures)}${check2("studio-exact", "Manter \u03C0 e radicais", s.exact)}${check2("studio-hideAnswers", "Ocultar valores; manter letras", s.hideAnswers)}${check2("studio-fill", "Preencher faces", s.fill)}${check2("studio-hiddenEdges", "Arestas ocultas tracejadas", s.hiddenEdges)}${range2("studio-lineWidth", "Espessura do tra\xE7o", s.lineWidth, 0.5, 5, 0.25)}<details><summary>Escolher medidas vis\xEDveis</summary>${check2("studio-measureA", "Aresta / raio / lado", s.measureA)}${check2("studio-measureH", "Altura", s.measureH)}${check2("studio-measureB", "Largura", s.measureB)}</details></details>`;
     if (s.mode === "figure") controls += `<div class="control-section"><h2>Exportar figura</h2><div class="coordinate-fields">${field("figure-width", "Largura (cm)", s.widthCm, "number", 'min="3" max="30" step=".1"')}${field("figure-height", "Altura (cm)", s.heightCm, "number", 'min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi. A propor\xE7\xE3o da figura \xE9 preservada.</p>${button("export-png", "Baixar PNG", 'class="primary wide-button"')}${button("export-svg", "Baixar SVG vetorial", 'class="wide-button"')}</div>`;
     const svg = (id, label) => `<svg id="${id}" viewBox="0 0 600 400" role="img" aria-label="${label}" tabindex="0"></svg>`;
-    const content = `<div class="stage-top"><strong id="studio-title"></strong>${button("restore-view", "Restaurar visualiza\xE7\xE3o")}</div><div class="studio-canvases" id="studio-canvases"><figure><figcaption id="caption-a"></figcaption>${svg("studio-solid", "S\xF3lido interativo: arraste para girar; setas giram a c\xE2mera")}</figure><figure id="second-figure"><figcaption id="caption-b"></figcaption>${svg("studio-secondary", "Representa\xE7\xE3o correspondente")}</figure></div><div class="studio-toolbar"><span id="studio-hint">Arraste para girar \xB7 Selecione uma face para relacion\xE1-la</span><div>${button("studio-zoom-out", "\u2212", 'aria-label="Diminuir figura"')}${button("studio-zoom-in", "+", 'aria-label="Ampliar figura"')}${expandButton()}</div></div><div id="face-picker" class="face-picker" aria-label="Selecionar face"></div><div id="studio-results" class="studio-results" aria-live="polite"></div><div id="studio-explanation" class="studio-explanation"></div><details class="lesson-sequence" ${Number.isInteger(state2.geometry.studioSceneIndex) ? "open" : ""}><summary>Cenas e sequ\xEAncia de aula <span id="scene-count"></span></summary><div class="scene-tools">${field("scene-title", "T\xEDtulo da cena", s.sceneTitle, "text", 'maxlength="80"')}${sel("scene-phase", "Etapa", { Hip\u00F3tese: "Hip\xF3tese", Experimento: "Experimento", Conclus\u00E3o: "Conclus\xE3o" }, s.scenePhase)}${button("save-scene", "Guardar cena")}</div><ol id="scene-list" class="scene-list"></ol><div class="inline-actions">${button("scene-prev", "Cena anterior")}${button("scene-next", "Pr\xF3xima cena")}${button("export-scenes", "Salvar aula em arquivo")}${button("import-scenes", "Abrir arquivo de aula")}<input hidden id="scene-file" type="file" accept="application/json,.json"></div><p class="small" id="scene-status">As cenas ficam neste navegador. Salve o arquivo para transportar a aula.</p></details>`;
+    const content = `<div class="stage-top"><strong id="studio-title"></strong>${button("restore-view", "Restaurar visualiza\xE7\xE3o")}</div><div class="viewport-controls"><div role="group" aria-label="Vistas r\xE1pidas"><button data-camera="front">Frente</button><button data-camera="top">Topo</button><button data-camera="perspective" aria-pressed="true">Perspectiva</button></div><label id="panel-layout-label">Pain\xE9is<select id="panel-layout"><option value="equal">Equilibrados</option><option value="solid">Priorizar s\xF3lido</option><option value="secondary">Priorizar representa\xE7\xE3o</option><option value="onlySolid">S\xF3 s\xF3lido</option><option value="onlySecondary">S\xF3 representa\xE7\xE3o</option></select></label></div><details class="fullscreen-controls"><summary>Ajustar s\xF3lido</summary><div id="fullscreen-control-content"></div></details><div class="studio-canvases" id="studio-canvases"><figure><figcaption id="caption-a"></figcaption>${svg("studio-solid", "S\xF3lido interativo: arraste para girar; setas giram a c\xE2mera")}</figure><figure id="second-figure"><figcaption id="caption-b"></figcaption>${svg("studio-secondary", "Representa\xE7\xE3o correspondente")}</figure></div><div class="studio-toolbar"><span id="studio-hint">Arraste para girar \xB7 Selecione uma face para relacion\xE1-la</span><div>${button("studio-zoom-out", "\u2212", 'aria-label="Diminuir figura"')}${button("studio-zoom-in", "+", 'aria-label="Ampliar figura"')}${expandButton()}</div></div><div id="face-picker" class="face-picker" aria-label="Selecionar face"></div><div id="studio-results" class="studio-results" aria-live="polite"></div><div id="studio-explanation" class="studio-explanation"></div><details class="lesson-sequence" ${Number.isInteger(state2.geometry.studioSceneIndex) ? "open" : ""}><summary>Cenas e sequ\xEAncia de aula <span id="scene-count"></span></summary><div class="scene-tools">${field("scene-title", "T\xEDtulo da cena", s.sceneTitle, "text", 'maxlength="80"')}${sel("scene-phase", "Etapa", { Hip\u00F3tese: "Hip\xF3tese", Experimento: "Experimento", Conclus\u00E3o: "Conclus\xE3o" }, s.scenePhase)}${button("save-scene", "Guardar cena")}</div><ol id="scene-list" class="scene-list"></ol><div class="inline-actions">${button("scene-prev", "Cena anterior")}${button("scene-next", "Pr\xF3xima cena")}${button("export-scenes", "Salvar aula em arquivo")}${button("import-scenes", "Abrir arquivo de aula")}<input hidden id="scene-file" type="file" accept="application/json,.json"></div><p class="small" id="scene-status">As cenas ficam neste navegador. Salve o arquivo para transportar a aula.</p></details>`;
     $2("#main").innerHTML = shell2("Geometria espacial", "Relacione representa\xE7\xF5es, construa argumentos e prepare suas figuras.", controls, content, modeNav(s.mode));
     $2(".workspace").classList.add("geometry-workbench");
     $2("#lab-controls").classList.add("extended-controls");
@@ -2504,18 +2534,96 @@
       if (s.shape === "esfera" && s.link === "baseHeight") s.link = "volume";
       remount();
     });
-    for (const key of ["transparency", "netOpening", "a", "h", "b", "top", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "k", "nestedRatio", "level", "shear", "lineWidth"]) on("studio-" + key, "input", (e) => {
-      s[key] = +e.target.value;
-      if (key === "a") {
-        s.top = Math.min(s.top, s.a);
-        const top = $2("#studio-top");
-        if (top) {
-          top.max = s.a;
-          top.value = s.top;
-          $2("#studio-top-out").textContent = fmt2(s.top);
+    const dimensionKeys = ["a", "h", "b", "top"];
+    const syncDimensions = () => {
+      for (const key of dimensionKeys) {
+        const el = $2("#studio-" + key), num2 = $2("#studio-" + key + "-number");
+        if (el) {
+          el.value = s[key];
+          $2("#studio-" + key + "-out").textContent = fmt2(s[key]);
         }
+        if (num2) num2.value = String(s[key]).replace(".", ",");
       }
+      const top = $2("#studio-top");
+      if (top) top.max = s.a;
+    };
+    function setDimension(key, value) {
+      const el = $2("#studio-" + key), lo = +el.min, hi = key === "top" ? s.a : +el.max;
+      if (!Number.isFinite(value) || value < lo || value > hi) {
+        toast2(`Use um valor entre ${fmt2(lo)} e ${fmt2(hi)}.`);
+        syncDimensions();
+        return;
+      }
+      let factor = value / s[key];
+      const keys = s.lockProportions ? dimensionKeys.filter((k) => $2("#studio-" + k)) : [key];
+      if (s.lockProportions) {
+        const low = Math.max(...keys.map((k) => +$2("#studio-" + k).min / s[k])), high = Math.min(...keys.map((k) => (k === "top" ? 20 : +$2("#studio-" + k).max) / s[k]));
+        factor = Math.max(low, Math.min(high, factor));
+        for (const k of keys) s[k] = +(s[k] * factor).toFixed(6);
+      } else s[key] = value;
+      s.top = Math.min(s.top, s.a);
+      syncDimensions();
+      draw();
+    }
+    for (const key of dimensionKeys) {
+      const el = $2("#studio-" + key);
+      if (!el) continue;
+      const label = el.closest("label"), text = label.querySelector("span").childNodes[0].textContent;
+      label.classList.add("dimension-field");
+      label.dataset.dimension = key;
+      label.querySelector("output").hidden = true;
+      label.querySelector("span").insertAdjacentHTML("beforeend", `<input id="studio-${key}-number" class="dimension-number" type="text" inputmode="decimal" aria-label="${esc(text)}: valor" value="${fmt2(s[key])}">`);
+      const num2 = $2("#studio-" + key + "-number");
+      const commit = () => {
+        const raw = num2.value.trim().replace(",", ".");
+        setDimension(key, raw === "" ? NaN : Number(raw));
+      };
+      num2.addEventListener("change", commit);
+      num2.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        }
+        if (["ArrowUp", "ArrowDown"].includes(e.key)) {
+          e.preventDefault();
+          setDimension(key, Math.max(+el.min, Math.min(+el.max, s[key] + (e.key === "ArrowUp" ? 1 : -1) * +el.step)));
+        }
+      });
+      label.addEventListener("focusin", () => {
+        activeDimension = key;
+        draw();
+      });
+      label.addEventListener("focusout", (e) => {
+        if (!label.contains(e.relatedTarget)) {
+          activeDimension = "";
+          draw();
+        }
+      });
+      label.addEventListener("pointerenter", () => {
+        activeDimension = key;
+        draw();
+      });
+      label.addEventListener("pointerleave", () => {
+        if (!label.contains(document.activeElement)) {
+          activeDimension = "";
+          draw();
+        }
+      });
+      el.addEventListener("input", (e) => setDimension(key, +e.target.value));
+    }
+    on("studio-lockProportions", "change", (e) => s.lockProportions = e.target.checked);
+    for (const key of ["transparency", "netOpening", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "k", "nestedRatio", "level", "shear", "lineWidth"]) on("studio-" + key, "input", (e) => {
+      s[key] = +e.target.value;
       $2("#studio-" + key + "-out").textContent = fmt2(s[key]) + (key === "tilt" || key === "azimuth" ? "\xB0" : ["netOpening", "transparency"].includes(key) ? "%" : "");
+      draw();
+    });
+    document.querySelectorAll("[data-camera]").forEach((el) => el.onclick = () => {
+      const [rx, ry] = el.dataset.camera === "front" ? [0, 0] : el.dataset.camera === "top" ? [Math.PI / 2, 0] : [0.38, 0.56];
+      Object.assign(s, { rx, ry });
+      draw();
+    });
+    on("panel-layout", "change", (e) => {
+      layout = e.target.value;
       draw();
     });
     for (const key of ["outlineEdges", "showLabels", "showMeasures", "exact", "hideAnswers", "fill", "hiddenEdges", "measureA", "measureH", "measureB"]) on("studio-" + key, "change", (e) => {
@@ -2532,7 +2640,7 @@
       draw();
     });
     on("restore-view", "click", () => {
-      Object.assign(s, { rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", selected: [] });
+      Object.assign(s, { rx: 0.38, ry: 0.56, zoom: 1 });
       draw();
     });
     for (const [id, d] of [["studio-zoom-out", -0.15], ["studio-zoom-in", 0.15]]) on(id, "click", () => {
@@ -2800,6 +2908,21 @@
       }
     });
     const removeExpanded = bindExpandedView($2(".stage-column"), $2("#expand-stage"));
+    const fullTarget = $2(".stage-column"), fullContainer = $2("#fullscreen-control-content");
+    const portable = [...document.querySelectorAll(".dimension-controls,.opening-controls,.solid-style")];
+    const lock = $2("#studio-lockProportions")?.closest("label");
+    if (lock) portable.splice(1, 0, lock);
+    const homes = portable.map((el) => {
+      const marker = document.createComment("control-home");
+      el.before(marker);
+      return marker;
+    });
+    const observer = new MutationObserver(() => {
+      const full = fullTarget.classList.contains("expanded-visual");
+      portable.forEach((el, i) => full ? fullContainer.append(el) : homes[i].after(el));
+    });
+    observer.observe(fullTarget, { attributes: true, attributeFilter: ["class"] });
+    cleanups.push(() => observer.disconnect());
     function draw() {
       const m = measures(s), round = isRound(s), tool = s.mode === "explore" ? s.tool : "single";
       let title = SHAPES[s.shape], captionB = "", second = "", first = "", explanation = "", results = "";
@@ -2903,9 +3026,18 @@
       $2("#studio-canvases").classList.toggle("print-preview", s.mode === "figure");
       $2("#studio-results").innerHTML = results;
       $2("#studio-explanation").innerHTML = s.hideAnswers && s.mode === "explore" ? "<p>Valores ocultos. Desative \u201COcultar valores; manter letras\u201D em Apar\xEAncia e medidas para conferir os resultados.</p>" : explanation;
+      $2("#studio-solid").insertAdjacentHTML("beforeend", activeDimension ? renderSolid(s.tool === "nested" && s.mode === "explore" ? { ...s, shape: s.nested === "coneCylinder" ? "cilindro" : "esfera" } : s.tool === "cavalieri" && s.mode === "explore" ? { ...s, shape: s.cavalieri === "cone" ? "cilindro" : "prisma" } : s, { dimensionOnly: activeDimension }) : "");
+      $2("#style-summary").textContent = `${SOLID_PALETTES[s.palette]} \xB7 ${fmt2(s.transparency)}% transparente`;
+      const canvases = $2("#studio-canvases");
+      canvases.dataset.layout = second ? layout : "equal";
+      $2("#panel-layout-label").hidden = !second;
+      document.querySelectorAll("[data-camera]").forEach((el) => {
+        const camera = el.dataset.camera;
+        el.setAttribute("aria-pressed", String(camera === "front" ? s.rx === 0 && s.ry === 0 : camera === "top" ? s.rx === Math.PI / 2 && s.ry === 0 : s.rx === 0.38 && s.ry === 0.56));
+      });
       $2("#studio-hint").textContent = s.mode === "build" ? "Selecione os pontos \xB7 Arraste o fundo para girar" : s.mode === "figure" ? "Arraste os r\xF3tulos para ajustar \xB7 Setas giram a figura" : "Arraste para girar \xB7 Role para ampliar";
       const fs = tool === "pair" ? model(s).faces : [], unique = [...new Map(fs.map((f) => [f.id, f])).values()];
-      $2("#face-picker").innerHTML = unique.length ? `<span>Relacionar faces</span><button data-pick-face="" aria-pressed="${!s.face}">Todas</button>` + unique.map((f, i) => `<button data-pick-face="${esc(f.id)}" aria-pressed="${s.face === f.id}">${f.group === "base" ? "Base " + (f.id === "base0" ? "1" : "2") : f.id === "lateral" ? "Lateral" : "Face " + (i + 1)}</button>`).join("") : "";
+      $2("#face-picker").innerHTML = unique.length ? `<span>Relacionar faces</span><button data-pick-face="" aria-pressed="${!s.face}">Todas</button>` + unique.map((f, i) => `<button data-pick-face="${esc(f.id)}" aria-pressed="${s.face === f.id}">${esc(faceName(f))}</button>`).join("") : "";
       document.querySelectorAll("[data-pick-face]").forEach((el) => el.onclick = () => {
         s.face = el.dataset.pickFace;
         draw();

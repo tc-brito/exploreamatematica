@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaults,sanitizeStudio,SHAPES} from '../assets/geometry-workbench-model.js';
+import {renderSolid,faceName} from '../assets/geometry-workbench-render.js';
+test('dimension overlays stay finite across solids and do not export faces or hidden answers',()=>{
+ for(const shape of Object.keys(SHAPES))for(const key of ['a','b','h','top']){
+  const s={...defaults(),shape,frustum:true,hideAnswers:true},svg=renderSolid(s,{dimensionOnly:key});
+  assert.ok(svg.includes('dimension-highlight'));assert.ok(!/NaN|Infinity|data-face| = /.test(svg));
+ }
+ const svg=renderSolid({...defaults(),a:4.5},{dimensionOnly:'a'});assert.ok(svg.includes('4,5'));
+});
+test('proportion preference survives shared-state sanitization and face names agree',()=>{
+ assert.equal(sanitizeStudio({...defaults(),lockProportions:true}).lockProportions,true);
+ assert.equal(faceName({id:'base0',group:'base'}),'Base inferior');
+ assert.equal(faceName({id:'side2',group:'lateral'}),'Lateral C');
+ assert.ok(renderSolid(defaults()).includes('<title>Lateral C</title>'));
+});

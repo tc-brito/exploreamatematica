@@ -55,7 +55,7 @@ export function bindExpandedView(target, button) {
     }
     if (e.key === "Tab") {
       const items = [
-        ...target.querySelectorAll('button:not([disabled]),[tabindex="0"]'),
+        ...target.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),summary,[tabindex="0"]'),
       ].filter((el) => el.getClientRects().length);
       const first = items[0],
         last = items.at(-1);

@@ -1,6 +1,7 @@
 import { appearance, faceColor } from './geometry-appearance.js';
 import {model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase} from './geometry-workbench-model.js';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function faceName(f){return f.group==='base'?(f.id==='base0'?'Base inferior':'Base superior'):f.id==='lateral'?'Superfície lateral':'Lateral '+String.fromCharCode(65+(Number(f.id.replace('side',''))||0));}
 export function pointName(s,i){return s.labels[i]?.name||s.points[i-constructionPoints({...s,points:[]}).length]?.name||String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');}
 export function project(s,points,flat=false,span=0,origin=false){
   const rx=flat?Math.PI/2:s.rx,ry=flat?0:s.ry;
@@ -22,7 +23,7 @@ export function renderSolid(s,opts={}){
   let html='<defs><marker id="segment-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#365c96" stroke-width="1.5"/></marker></defs>';
   for(const f of [...faceData].sort((a,b)=>a.z-b.z)){
     const selected=s.face===f.id,color=selected?'#e8a33c':faceColor(f,f.i,style);
-    html+=`<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill||net?color:'transparent'}" fill-opacity="${(active(f)?opts.ghost?.2:.88:.16)*(1-style.transparency/100)}" stroke="${net?ink:'none'}" stroke-width="${net?lineWidth:.35}" class="solid-face"><title>${f.group==='base'?'Base':'Superfície lateral'} ${esc(f.id)}</title></polygon>`;
+    html+=`<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill||net?color:'transparent'}" fill-opacity="${(active(f)?opts.ghost?.2:.88:.16)*(1-style.transparency/100)}" stroke="${net?ink:'none'}" stroke-width="${net?lineWidth:.35}" class="solid-face"><title>${esc(faceName(f))}</title></polygon>`;
   }
   if(!net&&style.edges){
     for(const e of m.edges){const adjacent=faceData.filter(f=>f.indices?.includes(e.a)&&f.indices?.includes(e.b));const visible=adjacent.some(f=>f.front),smooth=adjacent.length&&adjacent.every(f=>f.smooth),silhouette=adjacent.some(f=>f.front)&&adjacent.some(f=>!f.front);
@@ -34,6 +35,16 @@ export function renderSolid(s,opts={}){
   const segment=(p,q,label='',color='#365c96',dash=false,dx=0,dy=-12,ends='none')=>{const a=at(p),b=at(q);let out=`<path d="M${a}L${b}" fill="none" stroke="${color}" stroke-width="${lineWidth}" ${dash?'stroke-dasharray="6 4"':''} ${ends==='arrow'?'marker-start="url(#segment-arrow)" marker-end="url(#segment-arrow)"':''}/>`;
     for(const v of [a,b])if(ends==='dot')out+=`<circle cx="${v[0]}" cy="${v[1]}" r="3" fill="${color}"/>`;else if(ends==='tick'){const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);out+=`<path d="M${v[0]-4*Math.sin(angle)},${v[1]+4*Math.cos(angle)}L${v[0]+4*Math.sin(angle)},${v[1]-4*Math.cos(angle)}" stroke="${color}"/>`;}
     if(label)out+=text(scale(add(p,q),.5),label,color,dx,dy);return out;};
+  if(opts.dimensionOnly){
+    const H=height(s),a=s.a,key=opts.dimensionOnly,curved=isRound(s),base=s.shape.startsWith('regular')?regularBase(a,s.n,-H/2):null;
+    let p,q,name;
+    if(key==='h'){p=[0,-H/2,0];q=[0,H/2,0];name='h';}
+    else if(key==='b'){p=[a/2,-H/2,-s.b/2];q=[a/2,-H/2,s.b/2];name='b';}
+    else if(key==='top'&&base){[p,q]=regularBase(s.top,s.n,H/2);name='b menor';}
+    else if(key==='top'){p=curved?[0,H/2,0]:[-s.top/2,H/2,s.top/2];q=[s.top/(curved?1:2),H/2,curved?0:s.top/2];name=curved?'r menor':'b menor';}
+    else{p=curved?[0,s.shape==='esfera'?0:-H/2,0]:base?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];q=curved?[a,s.shape==='esfera'?0:-H/2,0]:base?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];name=curved?'r':'a';}
+    return `<g class="dimension-highlight" pointer-events="none">${segment(p,q,name+(s.hideAnswers?'':' = '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(s[key])),'#b76330',false,0,-16,'dot')}</g>`;
+  }
   if(opts.section){const sec=opts.section,[u,v]=planeBasis(sec.normal),c=scale(sec.normal,sec.d),extent=sec.extent||Math.max(s.a,height(s))*.7;const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>add(c,add(scale(u,x*extent),scale(v,y*extent))));
     html+=`<polygon points="${points(corners)}" fill="#d39226" fill-opacity=".12" stroke="#a56c13" stroke-dasharray="5 4"/>`;
     if(sec.points.length>=3)html+=`<polygon points="${points(sec.points)}" fill="#e8a33c" fill-opacity=".65" stroke="#8e5713" stroke-width="2.5"/>`;

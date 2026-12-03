@@ -2769,3 +2769,29 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .high-contrast .studio-canvases:not(.print-preview) svg [fill="#244e42"]{fill:#e3eae5}
 .high-contrast .studio-canvases:not(.print-preview) svg text{stroke:#131518}
 @media(max-width:600px){.ar-preview model-viewer{height:30dvh;min-height:200px}}
+/* Precise dimensions and contextual viewport controls. */
+.dimension-field>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dimension-number{width:72px!important;min-width:0;min-height:32px;padding:4px 7px!important;text-align:right;font:inherit;font-variant-numeric:tabular-nums;color:var(--forest);background:var(--lime);border:1px solid var(--line);border-radius:6px}
+.dimension-field:focus-within>span,.dimension-field:hover>span{color:var(--orange,#b76330)}
+.dimension-highlight path{stroke-width:4px}.dimension-highlight text{font-weight:700}
+.solid-style summary small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:3px}
+.viewport-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 14px;border-top:1px solid var(--line)}
+.viewport-controls>div{display:flex;gap:4px}.viewport-controls button{font-size:12px;min-height:32px;padding:5px 9px}
+.viewport-controls [aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--forest)}
+.viewport-controls label{display:flex;align-items:center;gap:6px;font-size:12px}.viewport-controls select{min-height:32px;padding:4px 7px;font-size:12px;width:auto;max-width:190px}
+.geometry-workbench .studio-canvases[data-layout=solid]{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.geometry-workbench .studio-canvases[data-layout=secondary]{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.geometry-workbench .studio-canvases[data-layout=onlySolid],.geometry-workbench .studio-canvases[data-layout=onlySecondary]{grid-template-columns:minmax(0,1fr)}
+.geometry-workbench .studio-canvases[data-layout=onlySolid] #second-figure,.geometry-workbench .studio-canvases[data-layout=onlySecondary] figure:first-child{display:none}
+.fullscreen-controls{display:none}.geometry-workbench .expanded-visual .fullscreen-controls{display:block;border-block:1px solid var(--line);padding:8px 16px;flex-shrink:0}
+.fullscreen-controls summary{cursor:pointer;font-size:14px;font-weight:600}
+#fullscreen-control-content{display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap;max-height:28dvh;overflow:auto;padding:8px 0}
+#fullscreen-control-content>.control-section{margin:0;padding:0;border:0;width:230px;flex:0 0 230px}#fullscreen-control-content h2{font-size:14px;margin:0 0 8px}#fullscreen-control-content .field{margin:5px 0;font-size:13px}
+.geometry-workbench .expanded-visual .studio-canvases{flex:1;min-height:180px}.geometry-workbench .expanded-visual .studio-canvases figure{display:flex;flex-direction:column;min-height:0}.geometry-workbench .expanded-visual .studio-canvases figure[hidden]{display:none}
+.geometry-workbench .expanded-visual .studio-canvases svg{flex:1;height:100%;min-height:0;max-height:none}
+.high-contrast .dimension-number{color:#ffd08a;background:#392b16;border-color:var(--line)}.high-contrast .viewport-controls [aria-pressed=true]{background:#392b16;color:#ffd08a;border-color:#ffad33}
+.high-contrast .dimension-field:focus-within>span,.high-contrast .dimension-field:hover>span{color:#ffd08a}.high-contrast .dimension-highlight path{stroke:#ffad33}.high-contrast .dimension-highlight text{fill:#ffd08a}
+@media(min-width:851px){.geometry-workbench .studio-canvases svg,.geometry-workbench .studio-canvases.single svg{height:clamp(260px,calc(100dvh - 469px),526px)}}
+@media(max-width:600px){.viewport-controls{padding:8px}.viewport-controls button,.viewport-controls select{min-height:44px}.viewport-controls label{width:100%;justify-content:space-between}.geometry-workbench .studio-canvases[data-layout=solid],.geometry-workbench .studio-canvases[data-layout=secondary]{grid-template-columns:1fr}.dimension-number{min-height:44px}.geometry-workbench .expanded-visual .studio-canvases{overflow:auto}.geometry-workbench .expanded-visual .studio-canvases svg{min-height:220px}}
+.geometry-workbench input.dimension-number{color:var(--forest)!important;background:var(--lime)!important}
+.high-contrast .geometry-workbench input.dimension-number{color:#ffd08a!important;background:#392b16!important;border-color:#685537!important}
