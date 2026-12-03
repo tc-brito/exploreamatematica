@@ -28,7 +28,7 @@ export function renderSolid(s,opts={}){
   const byVertex=new Map();for(const f of faceData)for(const i of f.indices||[]){if(!byVertex.has(i))byVertex.set(i,[]);byVertex.get(i).push(f);}
   if(!net&&style.edges){
     for(const e of m.edges){const adjacent=(byVertex.get(e.a)||[]).filter(f=>f.indices.includes(e.b));const visible=adjacent.some(f=>f.front),smooth=adjacent.length&&adjacent.every(f=>f.smooth),silhouette=adjacent.some(f=>f.front)&&adjacent.some(f=>!f.front);
-      if(smooth&&!silhouette)continue;if(!visible&&!s.hiddenEdges)continue;
+      if(smooth&&!silhouette&&!e.feature)continue;if(!visible&&!s.hiddenEdges)continue;
       const p=at(m.vertices[e.a]),q=at(m.vertices[e.b]);html+=`<path d="M${p}L${q}" fill="none" stroke="${ink}" stroke-width="${lineWidth}" ${visible?'':'stroke-dasharray="5 5" opacity=".65"'}/>`;
     }
   }

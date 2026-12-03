@@ -34,3 +34,11 @@ test('integer angles and decimal measures are the defaults; fixed framing preser
  assert.ok(Math.abs((short[1][0]-short[0][0])-(tall[1][0]-tall[0][0]))<1e-6);
  assert.ok(Math.abs((tall[1][1]-tall[2][1])/(short[1][1]-short[2][1])-14.9/6.9)<1e-4);
 });
+test('full revolutions retain base rims without radial mesh seams',()=>{
+ for(const [shape,frustum,count] of [['cilindro',false,144],['cone',false,72],['cone',true,144],['esfera',false,0]]){
+  const s={...defaults(),shape,frustum,revolutionAngle:360};
+  assert.equal(revolutionModel(s).edges.filter(e=>e.feature).length,count);
+  assert.ok(!renderRevolution(s).includes('<polygon points='));
+  assert.ok(renderRevolution(s,true).includes('<polygon points='));
+ }
+});
