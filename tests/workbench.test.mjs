@@ -31,7 +31,7 @@ test('Cavalieri shear preserves all sampled areas with exact base area',()=>{
 test('construction validates collinearity, measures angles, rejects skew perpendicular directions',()=>{
  assert.throws(()=>planeThrough([[0,0,0],[1,0,0],[2,0,0]]));near(angleAt([1,0,0],[0,0,0],[0,1,0]),90);
  assert.equal(relation([0,0,0],[1,0,0],[0,0,0],[0,1,0]),'⊥');assert.equal(relation([0,0,0],[1,0,0],[0,0,1],[0,1,1]),'');
- assert.equal(formatMeasure(Math.sqrt(32),defaults()),'4√2');assert.equal(formatMeasure(16*Math.PI,defaults(),true),'16π');
+ assert.equal(formatMeasure(Math.sqrt(32),{...defaults(),exact:true}),'4√2');assert.equal(formatMeasure(16*Math.PI,{...defaults(),exact:true},true),'16π');
 });
 test('scene file schema bounds malicious/invalid content and preserves labels',()=>{
  assert.throws(()=>readLesson({}));assert.throws(()=>readLesson({format:'explore-geometria',version:1,scenes:[{}]}));

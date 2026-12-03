@@ -1,3 +1,4 @@
+import { nestedSolids } from './geometry-nested.js';
 import { revolutionModel } from './geometry-motion.js';
 import { appearance, faceColor, featureEdges } from './geometry-appearance.js';
 import { model, sanitizeStudio, SHAPES } from './geometry-workbench-model.js';
@@ -11,11 +12,7 @@ export function arSolid(geometry) {
     let s = sanitizeStudio(studio);
     if(s.tool==='cavalieri') s={...s,shape:s.cavalieri==='cone'?'cilindro':'prisma',frustum:false};
     if(s.tool==='nested') {
-      const R=s.a;
-      const inner=s.nested==='sphereCube'?{shape:'esfera',a:R}:s.nested==='coneCylinder'?{shape:'cone'}:{shape:'cilindro',a:R*Math.sqrt(1-s.nestedRatio**2),h:2*R*s.nestedRatio};
-      const outer=s.nested==='sphereCube'?{shape:'cubo',a:2*R}:s.nested==='coneCylinder'?{shape:'cilindro'}:{shape:'esfera',a:R};
-      const inside={...s,...inner,frustum:false},outside={...s,...outer,frustum:false};
-      const name=s.nested==='sphereCube'?'Esfera inscrita e cubo circunscrito':s.nested==='coneCylinder'?'Cone inscrito e cilindro circunscrito':'Cilindro inscrito e esfera circunscrita';
+      const {inner:inside,outer:outside,name}=nestedSolids(s);
       const components=[{faces:model(outside).faces,outer:true,shape:outside.shape,radius:outside.a},{faces:model(inside).faces,outer:false,shape:inside.shape,radius:inside.a}];
       return {faces:components.flatMap(c=>c.faces.map(f=>({...f,arOuter:c.outer}))),components,name,appearance:style};
     }

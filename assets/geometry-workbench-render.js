@@ -3,11 +3,11 @@ import {model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,pl
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function faceName(f){return f.group==='base'?(f.id==='base0'?'Base inferior':'Base superior'):f.id==='lateral'?'Superfície lateral':'Lateral '+String.fromCharCode(65+(Number(f.id.replace('side',''))||0));}
 export function pointName(s,i){return s.labels[i]?.name||s.points[i-constructionPoints({...s,points:[]}).length]?.name||String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');}
-export function project(s,points,flat=false,span=0,origin=false){
+export function project(s,points,flat=false,span=0,origin=false,fixed=false){
   const rx=flat?Math.PI/2:s.rx,ry=flat?0:s.ry;
   const rotate=([x,y,z])=>{const u=x*Math.cos(ry)+z*Math.sin(ry),v=-x*Math.sin(ry)+z*Math.cos(ry);return[u,y*Math.cos(rx)-v*Math.sin(rx),y*Math.sin(rx)+v*Math.cos(rx)];};
   const p=points.map(rotate),min=[0,1].map(i=>Math.min(...p.map(v=>v[i]))),max=[0,1].map(i=>Math.max(...p.map(v=>v[i]))),cx=origin?0:(min[0]+max[0])/2,cy=origin?0:(min[1]+max[1])/2;
-  const factor=Math.min(440/Math.max(span,max[0]-min[0],1),300/Math.max(span,max[1]-min[1],1))*s.zoom;
+  const factor=(fixed?300/Math.max(span,1):Math.min(440/Math.max(span,max[0]-min[0],1),300/Math.max(span,max[1]-min[1],1)))*s.zoom;
   const at=p=>{const v=rotate(p);return[300+(v[0]-cx)*factor,195-(v[1]-cy)*factor];};
   return{rotate,at,factor,points:ps=>ps.map(at).map(p=>p.map(x=>x.toFixed(3)).join(',')).join(' ')};
 }
@@ -15,7 +15,7 @@ export function renderSolid(s,opts={}){
   const net=!!opts.net,m=opts.model||model(s,net,opts.opening??100),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net?cp:[]);
   if(!all.length)return'<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planificação exata</text>';
   const t=net?(opts.opening??100)/100:0,netCamera=net?{...s,rx:s.rx*(1-t)+Math.PI/2*t,ry:s.ry*(1-t)}:s;
-  const pr=project(netCamera,all,false,opts.span||0,opts.origin),{at,points,rotate}=pr,ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
+  const pr=project(netCamera,all,false,opts.span||0,opts.origin,opts.fixedSpan),{at,points,rotate}=pr,ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
   const center=scale(all.reduce((a,p)=>add(a,p),[0,0,0]),1/all.length);
   const faceData=m.faces.map((f,i)=>{const c=scale(f.points.reduce((a,p)=>add(a,p),[0,0,0]),1/f.points.length);let n=[0,0,0];for(let j=1;j<f.points.length-1&&norm(n)<1e-8;j++)n=cross(sub(f.points[j],f.points[0]),sub(f.points[j+1],f.points[0]));if(dot(n,sub(c,center))<0)n=scale(n,-1);return{...f,i,z:rotate(c)[2],front:net||rotate(n)[2]>=-1e-8};});
   const style=appearance(s);

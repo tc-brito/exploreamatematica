@@ -1,4 +1,5 @@
-import { renderRevolution } from './geometry-motion.js';
+import { NESTED_TYPES, nestedSolids } from './geometry-nested.js';
+import { renderRevolution, revolutionSpan } from './geometry-motion.js';
 import { SOLID_PALETTES } from './geometry-appearance.js';
 import {SHAPES,reorderScenes,metricText,defaults,sanitizeStudio,model,measures,comparison,height,isRound,isPyramid,constructionPoints,planeThrough,section,mobileSection,formatMeasure,exactNumber,angleAt,relation,readLesson,add,sub,scale,norm} from './geometry-workbench-model.js';
 import {renderSolid,renderSection,esc,pointName,faceName} from './geometry-workbench-render.js';
@@ -16,11 +17,11 @@ export function mountWorkbench(ctx){
   let s=state.geometry.studio=sanitizeStudio(state.geometry.studio||{shape:state.geometry.type,a:state.geometry.a,b:state.geometry.b,h:state.geometry.h});
   if(s.tool==='cavalieri'&&s.mode==='explore')s.shape=s.cavalieri==='cone'?'cilindro':'prisma';
   if(['decompose','scale'].includes(s.tool))s.tool='pair';
-  if(s.tool==='legacy'){const old=s.legacy||state.geometry;s.tool='revolution';s.motion=old.view==='revolution'?'revolve':'rotate';s.revolutionAngle=old.revolution??180;s.revolutionAxis=old.axis||'y';}
+  if(s.tool==='legacy'){const old=s.legacy||state.geometry;s.tool='revolution';s.motion=old.view==='revolution'?'revolve':'rotate';s.revolutionAngle=Math.round(old.revolution??180);s.revolutionAxis=old.axis||'y';}
   if(s.tool==='revolution'&&s.motion==='revolve'&&!isRound(s))s.shape='cilindro';
   state.geometry.type=s.shape==='regularPrism'?'prisma':s.shape==='regularPyramid'?'piramide':s.shape;
   if((s.shape==='esfera'||s.second==='esfera')&&['base','baseHeight'].includes(s.link))s.link='volume';
-  let activeDimension='',layout='equal';
+  let activeDimension='',layout='equal',motionSpan=s.revolutionSpan||revolutionSpan(s);s.revolutionSpan=motionSpan;
   let scenes=getScenes(),sceneCursor=-1;
   const sel=(id,label,opts,value)=>select(id,label,Object.entries(opts).map(([k,v])=>[esc(k),esc(v)]),String(value));
   const opt=(id,key,options)=>sel(id,options.label,options.items,s[key]);
@@ -36,7 +37,7 @@ export function mountWorkbench(ctx){
     if(s.tool==='compare')controls+=`<div class="control-section"><h2>Segundo sólido</h2>${sel('studio-second','Comparar com',SHAPES,s.second)}${sel('studio-link','Manter iguais',{...((s.shape==='esfera'||s.second==='esfera')?{}:{baseHeight:'Área da base e altura',base:'Área da base'}),height:'Altura',radius:'Raio / lado da base',volume:'Volume',none:'Ajustar livremente'},s.link)}${range('studio-secondA','Raio / lado inicial',s.secondA,.5,20,.1)}${range('studio-secondH','Altura inicial',s.secondH,.5,20,.1)}${s.second==='prisma'?range('studio-secondB','Largura inicial',s.secondB,.5,20,.1):''}<p class="small">O vínculo recalcula as dimensões do segundo sólido. As duas figuras usam a mesma escala.</p></div>`;
     if(s.tool==='slice')controls+=`<div class="control-section"><h2>Posição do plano</h2>${range('studio-tilt','Inclinação',s.tilt,-90,90,1,'°')}${range('studio-azimuth','Direção',s.azimuth,-180,180,1,'°')}${range('studio-offset','Deslocamento relativo',s.offset,-1,1,.01)}<p class="small">0 atravessa o centro; −1 e 1 são planos de apoio. A seção aparece isolada ao lado.</p></div>`;
     if(s.tool==='scale')controls+=`<div class="control-section"><h2>Fator de semelhança</h2>${range('studio-k','Fator k',s.k,.25,3,.05)}<p class="small">Todos os comprimentos, inclusive as bases de um tronco, são multiplicados por k.</p></div>`;
-    if(s.tool==='nested')controls+=`<div class="control-section"><h2>Relação entre sólidos</h2>${sel('studio-nested','Construção',{sphereCube:'Esfera inscrita no cubo',cylinderSphere:'Cilindro inscrito na esfera',coneCylinder:'Cone inscrito no cilindro'},s.nested)}${s.nested==='cylinderSphere'?range('studio-nestedRatio','Meia altura / raio da esfera',s.nestedRatio,.1,.95,.01):''}<p class="small">O raio de referência é R = ${fmt(s.a)}. Os elementos auxiliares relacionam as dimensões.</p></div>`;
+    if(s.tool==='nested')controls+=`<div class="control-section"><h2>Relação entre sólidos</h2>${sel('studio-nested','Construção',NESTED_TYPES,s.nested)}${s.nested==='cylinderSphere'?range('studio-nestedRatio','Meia altura / raio da esfera',s.nestedRatio,.1,.95,.01):''}<p class="small">${esc(nestedSolids(s).relation)}</p></div>`;
     if(s.tool==='cavalieri')controls+=`<div class="control-section"><h2>Seções correspondentes</h2>${sel('studio-cavalieri','Experimento',{shear:'Prisma reto e prisma oblíquo',cone:'Cilindro e cone: áreas diferentes'},s.cavalieri)}${range('studio-level','Altura do corte (t/h)',s.level,0,1,.01)}${s.cavalieri==='shear'?range('studio-shear','Deslocamento do topo',s.shear,-8,8,.1):''}</div>`;
   }
   if(s.mode==='build')controls+=`<div class="control-section"><h2>Construir com pontos</h2>${sel('studio-construction','Ferramenta',{segment:'Segmento · dois pontos',plane:'Plano · três pontos',angle:'Ângulo · três pontos'},s.construction)}<p class="small" id="selection-hint">Selecione os pontos na figura ou pelos campos. No ângulo, o segundo ponto é o vértice.</p>${sel('point-a','Primeiro ponto',names,0)}${sel('point-b','Segundo ponto',names,1)}${sel('point-c','Terceiro ponto',names,2)}${button('create-construction','Criar construção','class="wide-button"')}${button('clear-selection','Limpar seleção','class="wide-button"')}<details><summary>Ponto por coordenadas</summary><div class="coordinate-fields">${field('point-x','x',0,'number','min="-100" max="100" step=".1"')}${field('point-y','y',0,'number','min="-100" max="100" step=".1"')}${field('point-z','z',0,'number','min="-100" max="100" step=".1"')}</div>${field('point-name','Nome do ponto','P')}${button('add-point','Adicionar ponto')}</details></div>`;
@@ -60,6 +61,7 @@ export function mountWorkbench(ctx){
   const resetConstruction=()=>{s.points=[];s.segments=[];s.planes=[];s.angles=[];s.labels={};s.selected=[];s.face='';};
   document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{s.mode=el.dataset.mode;if(s.mode==='figure'){s.fill=false;s.showLabels=true;}s.selected=[];remount();});
   for(const key of ['tool','shape','n','frustum','second','link','nested','cavalieri','construction','highlight','palette','motion','revolutionAxis'])on('studio-'+key,key==='frustum'?'change':'change',e=>{
+    if(['shape','tool','motion'].includes(key))s.revolutionSpan=0;
     s[key]=key==='frustum'?e.target.checked:key==='n'?+e.target.value:e.target.value;
     if(['shape','n','frustum'].includes(key)){resetConstruction();state.geometry.type=s.shape==='regularPrism'?'prisma':s.shape==='regularPyramid'?'piramide':s.shape;}
     if(key==='tool'&&s.tool==='legacy'){state.geometry.type=['regularPrism','regularPyramid'].includes(s.shape)?(s.shape==='regularPrism'?'prisma':'piramide'):s.shape;Object.assign(state.geometry,{a:s.a,b:s.b,h:s.h,top:s.top,frustum:s.frustum});}
@@ -88,12 +90,12 @@ export function mountWorkbench(ctx){
     el.addEventListener('input',e=>setDimension(key,+e.target.value));
   }
   on('studio-lockProportions','change',e=>s.lockProportions=e.target.checked);
-  for(const key of ['revolutionAngle','transparency','netOpening','secondA','secondH','secondB','tilt','azimuth','offset','k','nestedRatio','level','shear','lineWidth'])on('studio-'+key,'input',e=>{s[key]=+e.target.value;$('#studio-'+key+'-out').textContent=fmt(s[key])+(['tilt','azimuth','revolutionAngle'].includes(key)?'°':['netOpening','transparency'].includes(key)?'%':'');draw();});
+  for(const key of ['revolutionAngle','transparency','netOpening','secondA','secondH','secondB','tilt','azimuth','offset','k','nestedRatio','level','shear','lineWidth'])on('studio-'+key,'input',e=>{s[key]=key==='revolutionAngle'?Math.round(+e.target.value):+e.target.value;$('#studio-'+key+'-out').textContent=fmt(s[key])+(['tilt','azimuth','revolutionAngle'].includes(key)?'°':['netOpening','transparency'].includes(key)?'%':'');draw();});
   document.querySelectorAll('[data-camera]').forEach(el=>el.onclick=()=>{const [rx,ry]=el.dataset.camera==='front'?[0,0]:el.dataset.camera==='top'?[Math.PI/2,0]:[.38,.56];Object.assign(s,{rx,ry});draw();});
   on('panel-layout','change',e=>{layout=e.target.value;draw();});
   for(const key of ['outlineEdges','showLabels','showMeasures','exact','hideAnswers','fill','hiddenEdges','measureA','measureH','measureB'])on('studio-'+key,'change',e=>{s[key]=e.target.checked;draw();});
   for(const [id,key,lo,hi] of [['figure-width','widthCm',3,30],['figure-height','heightCm',3,25]])on(id,'change',e=>{if(!e.target.checkValidity()||!Number.isFinite(+e.target.value)||+e.target.value<lo||+e.target.value>hi){e.target.value=s[key];toast(`Use um valor entre ${lo} e ${hi} cm.`);return;}s[key]=+e.target.value;draw();});
-  on('restore-view','click',()=>{Object.assign(s,{rx:.38,ry:.56,zoom:1});draw();});
+  on('restore-view','click',()=>{Object.assign(s,{rx:.38,ry:.56,zoom:1});motionSpan=revolutionSpan(s);s.revolutionSpan=motionSpan;draw();});
   for(const [id,d]of [['studio-zoom-out',-.15],['studio-zoom-in',.15]])on(id,'click',()=>{s.zoom=Math.min(2.5,Math.max(.4,s.zoom+d));draw();});
   on('label-point','change',e=>{s.vertexIndex=+e.target.value;remount();});
   const labelEdit=()=>s.labels[Math.min(s.vertexIndex,cp.length-1)]||=( {name:pointName(s,Math.min(s.vertexIndex,cp.length-1)),dx:10,dy:-12});
@@ -138,7 +140,7 @@ export function mountWorkbench(ctx){
   const removeExpanded=bindExpandedView($('.stage-column'),$('#expand-stage'));
   let animation=0,lastFrame=0,playing=false;
   function stopMotion(){playing=false;cancelAnimationFrame(animation);const el=$('#motion-play');if(el){el.textContent='Animar';el.setAttribute('aria-pressed','false');}}
-  function frame(time){if(!playing)return;if(!lastFrame)lastFrame=time;const elapsed=time-lastFrame;if(elapsed>=50){lastFrame=time;if(s.motion==='revolve'){s.revolutionAngle=Math.min(360,s.revolutionAngle+elapsed*.06);$('#studio-revolutionAngle').value=s.revolutionAngle;$('#studio-revolutionAngle-out').textContent=fmt(s.revolutionAngle)+'°';}else s.ry+=elapsed*.0005;draw();if(s.motion==='revolve'&&s.revolutionAngle===360){stopMotion();return;}}animation=requestAnimationFrame(frame);}
+  function frame(time){if(!playing)return;if(!lastFrame)lastFrame=time;const elapsed=time-lastFrame;if(elapsed>=50){lastFrame=time;if(s.motion==='revolve'){s.revolutionAngle=Math.min(360,s.revolutionAngle+Math.max(1,Math.round(elapsed*.06)));$('#studio-revolutionAngle').value=s.revolutionAngle;$('#studio-revolutionAngle-out').textContent=fmt(s.revolutionAngle)+'°';}else s.ry+=elapsed*.0005;draw();if(s.motion==='revolve'&&s.revolutionAngle===360){stopMotion();return;}}animation=requestAnimationFrame(frame);}
   on('motion-play','click',()=>{if(playing){stopMotion();return;}if(s.motion==='revolve'&&s.revolutionAngle>=360)s.revolutionAngle=0;playing=true;lastFrame=0;$('#motion-play').textContent='Pausar';$('#motion-play').setAttribute('aria-pressed','true');animation=requestAnimationFrame(frame);});
   on('studio-revolutionAngle','input',stopMotion);
   for(const [id,value] of [['motion-zero',0],['motion-full',360]])on(id,'click',()=>{stopMotion();s.revolutionAngle=value;$('#studio-revolutionAngle').value=value;$('#studio-revolutionAngle-out').textContent=value+'°';draw();});
@@ -155,7 +157,7 @@ export function mountWorkbench(ctx){
     const row=(label,val)=>`<div><span>${label}</span><strong>${esc(s.hideAnswers?'—':val)}</strong></div>`;
     const spanFor=(a,b)=>Math.max(...[a,b].flatMap(x=>model(x).vertices.map(p=>2*norm(p))));
     let captionA=SHAPES[s.shape];
-    if(tool==='revolution'){first=s.motion==='revolve'?renderRevolution(s):renderSolid(s);captionA=s.motion==='revolve'?SHAPES[s.shape]+' · giro '+fmt(s.revolutionAngle)+'°':'Rotação · '+SHAPES[s.shape];if(s.motion==='revolve'){second=renderRevolution(s,true);captionB='Figura geradora · '+(s.shape==='esfera'?'semicírculo':s.shape==='cilindro'?'retângulo':s.frustum?'trapézio retângulo':'triângulo retângulo');}}else if(tool==='pair'){
+    if(tool==='revolution'){first=s.motion==='revolve'?renderRevolution(s,false,motionSpan):renderSolid(s);captionA=s.motion==='revolve'?SHAPES[s.shape]+' · giro '+fmt(s.revolutionAngle)+'°':'Rotação · '+SHAPES[s.shape];if(s.motion==='revolve'){second=renderRevolution(s,true,motionSpan);captionB='Figura geradora · '+(s.shape==='esfera'?'semicírculo':s.shape==='cilindro'?'retângulo':s.frustum?'trapézio retângulo':'triângulo retângulo');}}else if(tool==='pair'){
       first=renderSolid(s);if(s.shape!=='esfera'){second=renderSolid(s,{net:true,opening:s.netOpening});captionB='Planificação · abertura '+fmt(s.netOpening)+'%';explanation='<p>Selecione uma face em qualquer representação. As bases aparecem em verde; as faces laterais têm cores distintas.</p>';}
       else explanation='<p>A esfera não possui planificação plana exata sem deformação. Explore suas seções, escala ou construção por revolução.</p>';
     }else if(tool==='slice'){
@@ -165,14 +167,10 @@ export function mountWorkbench(ctx){
       results=tool==='scale'?row('Comprimentos · k',fmt(s.k))+row('Áreas · k²',fmt(s.k**2))+row('Volumes · k³',fmt(s.k**3)):row('Volume A',metricText(s,'volume')+' u.v.')+row('Volume B',metricText(t,'volume')+' u.v.')+row('Razão Vᵦ / Vₐ',s.hideAnswers?'—':fmt(n.volume/m.volume,3));
       explanation=tool==='scale'?`<p>Vₐ = ${esc(metricText(s,'volume'))} e Vᵦ = ${esc(metricText(t,'volume'))} u.v. Dobrar todos os comprimentos multiplica a área por 4 e o volume por 8.</p>`:`<p>A: base ${esc(metricText(s,'base'))} u.a.; altura ${fmt(m.height)}. B: base ${esc(value(n.base,isRound(t)))} u.a.; altura ${fmt(n.height)}; raio/lado ${fmt(t.a)}${t.shape==='prisma'?'; largura '+fmt(t.b):''}. ${s.link==='baseHeight'?'Quando base e altura coincidem, o cone ou a pirâmide têm ⅓ do volume do cilindro ou prisma correspondente.':''}${t.shape!==s.second?' O cubo foi convertido em prisma retangular para satisfazer os dois vínculos.':''}${t.shape==='esfera'&&['base','baseHeight'].includes(s.link)?' A esfera não tem base; esse vínculo não se aplica.':''}</p>`;
     }else if(tool==='nested'){
-      let outer,inner,relationText;const r=s.a;
-      if(s.nested==='sphereCube'){outer={...s,shape:'cubo',a:2*r};inner={...s,shape:'esfera',a:r};relationText='Aresta do cubo = 2r. A esfera toca o centro de cada uma das seis faces.';}
-      else if(s.nested==='coneCylinder'){outer={...s,shape:'cilindro'};inner={...s,shape:'cone',frustum:false};relationText='Mesmos raio e altura: Vcone = Vcilindro / 3. A geratriz satisfaz g² = r² + h².';}
-      else{const half=r*s.nestedRatio;outer={...s,shape:'esfera'};inner={...s,shape:'cilindro',a:Math.sqrt(r*r-half*half),h:2*half};relationText=`r²cilindro + (h/2)² = R²esfera. Raio do cilindro = ${fmt(inner.a,3)}; altura = ${fmt(inner.h,3)}.`;}
-      inner={...inner,frustum:false,points:[],segments:[],planes:[],angles:[]}; outer={...outer,frustum:false};
-      if(s.nested==='cylinderSphere'){const count=constructionPoints(inner).length;inner.points=[{p:[0,0,0],name:'O'},{p:[0,inner.h/2,0],name:'M'},{p:[inner.a,inner.h/2,0],name:'P'}];inner.segments=[{ids:[count,count+1],name:'h/2',dx:-36,dy:-6,ends:'none'},{ids:[count+1,count+2],name:'r',dx:8,dy:-16,ends:'none'},{ids:[count,count+2],name:'R',dx:36,dy:12,ends:'none'}];inner.angles=[{ids:[count,count+1,count+2],name:'',dx:0,dy:20}];}
-      if(s.nested==='coneCylinder')inner.segments=[{ids:[1,2],name:'g',dx:20,dy:-10,ends:'none'}];
-      const scaleSpan=spanFor(outer,inner);first=renderSolid({...outer,fill:false,showMeasures:s.nested!=='cylinderSphere',showLabels:false,points:[],segments:[],planes:[],angles:[]},{span:scaleSpan,origin:true})+renderSolid({...inner,fill:true,showMeasures:s.nested!=='cylinderSphere',showLabels:false,hideAnswers:s.nested==='cylinderSphere'||s.hideAnswers},{span:scaleSpan,origin:true,ghost:true});captionA=SHAPES[inner.shape]+' em '+SHAPES[outer.shape].toLowerCase();
+      let {outer,inner,relation:relationText}=nestedSolids(s);
+      if(s.showMeasures&&s.nested==='cylinderSphere'){const count=constructionPoints(inner).length;inner.points=[{p:[0,0,0],name:'O'},{p:[0,inner.h/2,0],name:'M'},{p:[inner.a,inner.h/2,0],name:'P'}];inner.segments=[{ids:[count,count+1],name:'h/2',dx:-36,dy:-6,ends:'none'},{ids:[count+1,count+2],name:'r',dx:8,dy:-16,ends:'none'},{ids:[count,count+2],name:'R',dx:36,dy:12,ends:'none'}];inner.angles=[{ids:[count,count+1,count+2],name:'',dx:0,dy:20}];}
+      if(s.showMeasures&&s.nested==='coneCylinder')inner.segments=[{ids:[1,2],name:'g',dx:20,dy:-10,ends:'none'}];
+      const scaleSpan=spanFor(outer,inner);first=renderSolid({...outer,fill:false,showMeasures:s.showMeasures&&s.nested!=='cylinderSphere',showLabels:false,points:[],segments:[],planes:[],angles:[]},{span:scaleSpan,origin:true})+renderSolid({...inner,fill:true,showMeasures:s.showMeasures&&s.nested!=='cylinderSphere',showLabels:false,hideAnswers:s.nested==='cylinderSphere'||s.hideAnswers},{span:scaleSpan,origin:true,ghost:true});captionA=NESTED_TYPES[s.nested];
       results=row('Volume interno',value(measures(inner).volume,true)+' u.v.')+row('Volume externo',value(measures(outer).volume,isRound(outer))+' u.v.');explanation=`<p>${relationText}</p>`;
     }else if(tool==='cavalieri'){
       const a={...s,shape:s.cavalieri==='cone'?'cilindro':'prisma',frustum:false,points:[],segments:[],planes:[],angles:[]},b={...a,shape:s.cavalieri==='cone'?'cone':'prisma'},am=model(a),bm=model(b),H=a.h,d=-H/2+s.level*H;
@@ -193,7 +191,7 @@ export function mountWorkbench(ctx){
     $('#style-summary').textContent=`${SOLID_PALETTES[s.palette]} · ${fmt(s.transparency)}% transparente`;
     const canvases=$('#studio-canvases');canvases.dataset.layout=second?layout:'equal';$('#panel-layout-label').hidden=!second;
     document.querySelectorAll('[data-camera]').forEach(el=>{const camera=el.dataset.camera;el.setAttribute('aria-pressed',String(camera==='front'?s.rx===0&&s.ry===0:camera==='top'?s.rx===Math.PI/2&&s.ry===0:s.rx===.38&&s.ry===.56));});
-    $('#studio-hint').textContent=s.mode==='build'?'Selecione os pontos · Arraste o fundo para girar':s.mode==='figure'?'Arraste os rótulos para ajustar · Setas giram a figura':'Arraste para girar · Role para ampliar';
+    $('#studio-hint').textContent=s.mode==='build'?'Selecione os pontos · Arraste o fundo para girar':s.mode==='figure'?'Arraste os rótulos para ajustar · Setas giram a figura':tool==='revolution'&&s.motion==='revolve'?'Escala fixa · Arraste para girar · Use − para enquadrar':'Arraste para girar · Role para ampliar';
     const fs=tool==='pair'?model(s).faces:[],unique=[...new Map(fs.map(f=>[f.id,f])).values()];$('#face-picker').innerHTML=unique.length?`<span>Relacionar faces</span><button data-pick-face="" aria-pressed="${!s.face}">Todas</button>`+unique.map((f,i)=>`<button data-pick-face="${esc(f.id)}" aria-pressed="${s.face===f.id}">${esc(faceName(f))}</button>`).join(''):'';
     document.querySelectorAll('[data-pick-face]').forEach(el=>el.onclick=()=>{s.face=el.dataset.pickFace;draw();});document.querySelectorAll('[data-highlight]').forEach(el=>el.onclick=()=>{s.face='';s.highlight=s.highlight===el.dataset.highlight?'all':el.dataset.highlight;draw();});
   }

@@ -2807,3 +2807,4 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .point-display-options{display:grid;gap:6px;margin:4px 0 10px}
 .point-display-options .check{font-size:13px;margin:0;line-height:1.4}
 .point-display-options input{flex-shrink:0}
+.high-contrast .motion-measure path{stroke:#ffd08a}.high-contrast .motion-measure text{fill:#ffd08a;stroke:#131518}
