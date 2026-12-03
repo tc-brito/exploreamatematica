@@ -2809,3 +2809,4 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .point-display-options input{flex-shrink:0}
 .high-contrast .motion-measure path{stroke:#ffd08a}.high-contrast .motion-measure text{fill:#ffd08a;stroke:#131518}
 .platonic-info dl{display:flex;gap:14px;margin:8px 0}.platonic-info dl div{flex:1}.platonic-info dt{font-size:12px;color:var(--muted)}.platonic-info dd{margin:0;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.platonic-info dl{text-align:center}.platonic-euler{display:grid;gap:4px;text-align:center;margin:14px 0 16px}.platonic-euler strong{font-size:17px;font-weight:650}.platonic-euler span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}

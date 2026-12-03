@@ -20,3 +20,10 @@ test('cap uses its base radius and complete sphere has spatial reference circles
  assert.ok(svg.includes('r = 1,561'));assert.ok(!svg.includes('R = 2,2'));assert.ok(!hover.includes('r = 2,2'));
  const full=renderSolid({...s,spherePart:'whole'});assert.ok(full.includes('class="sphere-reference"'));assert.ok(!renderSolid({...s,spherePart:'whole',outlineEdges:false}).includes('class="sphere-reference"'));
 });
+test('Platonic study uses a fixed edge in shared state and AR',()=>{
+ for(const shape of Object.keys(PLATONIC_NAMES))for(const a of [.5,16,20]){
+  const s=sanitizeStudio({...defaults(),tool:'platonic',shape,a});assert.equal(s.a,10);assert.equal(s.showMeasures,false);
+  const ar=arSolid({studio:{...s,a:19}});const p=ar.faces[0].points;assert.ok(Math.abs(Math.hypot(...p[0].map((v,i)=>v-p[1][i]))-10)<1e-7);
+ }
+ assert.equal(PLATONIC_NAMES.cubo,'Cubo · Hexaedro');
+});

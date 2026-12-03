@@ -28,6 +28,7 @@ export function sanitizeStudio(raw={}) {
   s.shape=choice(raw.shape,Object.keys(SHAPES),'cubo');s.second=choice(raw.second,Object.keys(SHAPES),'cilindro');
   s.mode=choice(raw.mode,['explore','build','figure'],'explore');
   s.tool=choice(raw.tool,['pair','compare','decompose','slice','scale','nested','cavalieri','legacy','revolution','platonic'],'pair');
+  if(s.tool==='platonic'){s.a=10;s.showMeasures=false;}
   s.motion=choice(raw.motion,['rotate','revolve'],'revolve');s.revolutionAxis=choice(raw.revolutionAxis,['x','y'],'y');
   s.highlight=choice(raw.highlight,['all','base','lateral','volume'],'all');
   s.link=choice(raw.link,['none','height','radius','base','baseHeight','volume'],'baseHeight');

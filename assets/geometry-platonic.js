@@ -1,4 +1,4 @@
-export const PLATONIC_NAMES={tetraedro:'Tetraedro',cubo:'Cubo · hexaedro',octaedro:'Octaedro',dodecaedro:'Dodecaedro',icosaedro:'Icosaedro'};
+export const PLATONIC_NAMES={tetraedro:'Tetraedro',cubo:'Cubo · Hexaedro',octaedro:'Octaedro',dodecaedro:'Dodecaedro',icosaedro:'Icosaedro'};
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=v=>Math.hypot(...v),unit=v=>v.map(x=>x/norm(v));
 function hull(vertices){
  const sets=new Map(),N=vertices.length;
