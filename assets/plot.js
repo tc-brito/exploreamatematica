@@ -266,7 +266,7 @@ export function buildGraph(o) {
   );
   const ticks = (values, axis, step) => {
     const special = visiblePoints
-      .filter((p) => p.project || Math.abs(p[axis === "x" ? "y" : "x"]) < 1e-9)
+      .filter((p) => (typeof p.axisValues === "boolean" ? p.axisValues : p.project || Math.abs(p[axis === "x" ? "y" : "x"]) < 1e-9))
       .map((p) => p[axis]);
     const all = (o.tickMode === "points" ? [] : values).map((v) => ({
       v,
@@ -361,11 +361,11 @@ export function buildGraph(o) {
   for (const p of visiblePoints) {
     const x = X(p.x),
       y = Y(p.y),
-      label =
-        p.label ||
-        `(${o.radians ? piLabel(p.x) : decimal(p.x)}; ${decimal(p.y)})`;
+      coordinates = `(${o.radians ? piLabel(p.x) : decimal(p.x)}; ${decimal(p.y)})`,
+      label = [p.label || '', (p.showCoordinates ?? !p.label) ? coordinates : ''].filter(Boolean).join(' ');
     if (p.project && Math.abs(p.x) > 1e-9 && Math.abs(p.y) > 1e-9)
       html += `<path class="point-projection" d="M${yAxis} ${y}H${x}V${xAxis}" fill="none" stroke="${ink}" stroke-dasharray="4 3" stroke-width=".9"/>`;
+    if(!label){html+=`<g class="fixed-point"><circle cx="${x}" cy="${y}" r="3.5" fill="${ink}"/></g>`;continue;}
     const lw = label.length * font * 0.56;
     const candidates = [
       { x: x + 7, y: y - 8, anchor: "start" },

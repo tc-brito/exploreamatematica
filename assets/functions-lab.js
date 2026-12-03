@@ -138,7 +138,7 @@ export function mountFunctions(ctx) {
         ["points", "Apenas pontos destacados"],
       ],
       f.tickMode,
-    )}${check("show-origin", "Mostrar zero na origem", f.showOrigin)}${check("axes-bold", "Nomes dos eixos em negrito", f.axesBold)}${check("radians", "Eixo x em radianos", f.radians)}${check("grid", "Mostrar malha", f.grid)}<p class="small">Fonte: Calibri, quando instalada; alternativa sem serifa nos demais dispositivos. Nomes dos eixos sem itálico.</p></details>${specialControls()}<details class="control-section" id="points-panel"><summary>Inserir coordenadas</summary><div class="field-grid">${field("point-x", "Coordenada x", "0")}${field("point-y", "Coordenada y", "0")}</div>${field("point-label", "Nome do ponto (opcional)", "", 'maxlength="24"')}${check("point-project", "Projeções nos eixos", true)}<button id="add-point" class="wide-button" ${f.points.length >= 12 ? "disabled" : ""}>＋ Inserir ponto</button><p class="small error" id="point-error" role="status"></p><div id="point-list">${pointList()}</div></details><details class="control-section" open><summary>Tamanho da figura · cm</summary><div class="field-grid">${numeric("width-cm", "Largura (cm)", f.widthCm, 'min="6" max="30"')}${numeric("height-cm", "Altura (cm)", f.heightCm, 'min="4" max="25"')}</div><button id="apply-size" class="wide-button">Aplicar tamanho</button><p class="small error" id="size-error" role="status"></p><p class="small">Fundo transparente · SVG em tamanho físico · PNG a 300 dpi.</p></details>`;
+    )}${check("show-origin", "Mostrar zero na origem", f.showOrigin)}${check("axes-bold", "Nomes dos eixos em negrito", f.axesBold)}${check("radians", "Eixo x em radianos", f.radians)}${check("grid", "Mostrar malha", f.grid)}<p class="small">Fonte: Calibri, quando instalada; alternativa sem serifa nos demais dispositivos. Nomes dos eixos sem itálico.</p></details>${specialControls()}<details class="control-section" id="points-panel"><summary>Inserir coordenadas</summary><div class="field-grid">${field("point-x", "Coordenada x", "0")}${field("point-y", "Coordenada y", "0")}</div>${field("point-label", "Nome do ponto (opcional)", "", 'maxlength="24"')}${check("point-project", "Projeções nos eixos", true)}${check("point-axis-values", "Valores do ponto nos eixos", true)}${check("point-coordinates", "Coordenadas junto ao ponto", true)}<button id="add-point" class="wide-button" ${f.points.length >= 12 ? "disabled" : ""}>＋ Inserir ponto</button><p class="small error" id="point-error" role="status"></p><div id="point-list">${pointList()}</div></details><details class="control-section" open><summary>Tamanho da figura · cm</summary><div class="field-grid">${numeric("width-cm", "Largura (cm)", f.widthCm, 'min="6" max="30"')}${numeric("height-cm", "Altura (cm)", f.heightCm, 'min="4" max="25"')}</div><button id="apply-size" class="wide-button">Aplicar tamanho</button><p class="small error" id="size-error" role="status"></p><p class="small">Fundo transparente · SVG em tamanho físico · PNG a 300 dpi.</p></details>`;
   }
   function specialControls() {
     return `<details class="control-section" id="special-panel"><summary>Fixar pontos especiais</summary>${select(
@@ -197,6 +197,7 @@ export function mountFunctions(ctx) {
   function refreshPoints() {
     $("#point-list").innerHTML = pointList();
     bindPositions();
+    document.querySelectorAll('[data-point-option]').forEach(el=>el.onchange=()=>{pinned[+el.dataset.pointIndex][el.dataset.pointOption]=el.checked;draw();});
     if ($("#add-point")) $("#add-point").disabled = pinned.length >= 12;
     document.querySelectorAll("[data-remove-point]").forEach(
       (el) =>
@@ -211,7 +212,7 @@ export function mountFunctions(ctx) {
     return pinned
       .map(
         (p, i) =>
-          `<div class="point-row"><span>${xml(p.label || "P" + (i + 1))}: (${decimal(p.x)}; ${decimal(p.y)})</span><button data-remove-point="${i}" aria-label="Remover ponto ${i + 1}">×</button></div>${positionButtons("point-" + i, "texto de " + (p.label || "P" + (i + 1)))}`,
+          `<div class="point-row"><span>${xml(p.label || "P" + (i + 1))}: (${decimal(p.x)}; ${decimal(p.y)})</span><button data-remove-point="${i}" aria-label="Remover ponto ${i + 1}">×</button></div><div class="point-display-options" role="group" aria-label="Exibição do ponto ${xml(p.label || 'P'+(i+1))}"><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="axisValues" ${p.axisValues!==false?'checked':''}> Valores nos eixos</label><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="showCoordinates" ${(p.showCoordinates??!p.label)?'checked':''}> Coordenadas junto ao ponto</label></div>${positionButtons("point-" + i, "texto de " + (p.label || "P" + (i + 1)))}`,
       )
       .join("");
   }
@@ -577,6 +578,8 @@ export function mountFunctions(ctx) {
           y: finiteInput($("#point-y").value),
           label: $("#point-label").value,
           project: $("#point-project").checked,
+          axisValues: $("#point-axis-values").checked,
+          showCoordinates: $("#point-coordinates").checked,
         });
         $("#point-error").textContent = "";
         refreshPoints();

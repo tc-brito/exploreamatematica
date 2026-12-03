@@ -556,6 +556,8 @@ export function sanitizeFunctions(raw) {
         y: p.y,
         label: String(p.label || "").slice(0, 24),
         project: p.project !== false,
+        axisValues: typeof p.axisValues === "boolean" ? p.axisValues : p.project !== false || Math.abs(p.x)<1e-9 || Math.abs(p.y)<1e-9,
+        showCoordinates: typeof p.showCoordinates === "boolean" ? p.showCoordinates : !p.label,
         labelDx: finite(p.labelDx, 0, -200, 200),
         labelDy: finite(p.labelDy, 0, -200, 200),
       }));
@@ -628,6 +630,8 @@ export function sanitizeFunctions(raw) {
           y: finite(p.y, 0, -10000, 10000),
           label: String(p.label || "").slice(0, 24),
           project: p.project !== false,
+        axisValues: typeof p.axisValues === "boolean" ? p.axisValues : p.project !== false || Math.abs(p.x)<1e-9 || Math.abs(p.y)<1e-9,
+        showCoordinates: typeof p.showCoordinates === "boolean" ? p.showCoordinates : !p.label,
           labelDx: finite(p.labelDx, 0, -200, 200),
           labelDy: finite(p.labelDy, 0, -200, 200),
         }));

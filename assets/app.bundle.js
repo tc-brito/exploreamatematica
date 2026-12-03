@@ -1256,6 +1256,8 @@
         y: p.y,
         label: String(p.label || "").slice(0, 24),
         project: p.project !== false,
+        axisValues: typeof p.axisValues === "boolean" ? p.axisValues : p.project !== false || Math.abs(p.x) < 1e-9 || Math.abs(p.y) < 1e-9,
+        showCoordinates: typeof p.showCoordinates === "boolean" ? p.showCoordinates : !p.label,
         labelDx: finite(p.labelDx, 0, -200, 200),
         labelDy: finite(p.labelDy, 0, -200, 200)
       }));
@@ -1325,6 +1327,8 @@
           y: finite(p.y, 0, -1e4, 1e4),
           label: String(p.label || "").slice(0, 24),
           project: p.project !== false,
+          axisValues: typeof p.axisValues === "boolean" ? p.axisValues : p.project !== false || Math.abs(p.x) < 1e-9 || Math.abs(p.y) < 1e-9,
+          showCoordinates: typeof p.showCoordinates === "boolean" ? p.showCoordinates : !p.label,
           labelDx: finite(p.labelDx, 0, -200, 200),
           labelDy: finite(p.labelDy, 0, -200, 200)
         }));
@@ -3351,7 +3355,7 @@
       (p) => p.x >= o.xmin && p.x <= o.xmax && p.y >= o.ymin && p.y <= o.ymax
     );
     const ticks = (values, axis, step) => {
-      const special = visiblePoints.filter((p) => p.project || Math.abs(p[axis === "x" ? "y" : "x"]) < 1e-9).map((p) => p[axis]);
+      const special = visiblePoints.filter((p) => typeof p.axisValues === "boolean" ? p.axisValues : p.project || Math.abs(p[axis === "x" ? "y" : "x"]) < 1e-9).map((p) => p[axis]);
       const all = (o.tickMode === "points" ? [] : values).map((v2) => ({
         v: v2,
         special: false
@@ -3417,9 +3421,13 @@
     html += "</g>";
     const occupied = [];
     for (const p of visiblePoints) {
-      const x = X(p.x), y = Y(p.y), label = p.label || `(${o.radians ? piLabel(p.x) : decimal(p.x)}; ${decimal(p.y)})`;
+      const x = X(p.x), y = Y(p.y), coordinates = `(${o.radians ? piLabel(p.x) : decimal(p.x)}; ${decimal(p.y)})`, label = [p.label || "", p.showCoordinates ?? !p.label ? coordinates : ""].filter(Boolean).join(" ");
       if (p.project && Math.abs(p.x) > 1e-9 && Math.abs(p.y) > 1e-9)
         html += `<path class="point-projection" d="M${yAxis} ${y}H${x}V${xAxis}" fill="none" stroke="${ink}" stroke-dasharray="4 3" stroke-width=".9"/>`;
+      if (!label) {
+        html += `<g class="fixed-point"><circle cx="${x}" cy="${y}" r="3.5" fill="${ink}"/></g>`;
+        continue;
+      }
       const lw = label.length * font * 0.56;
       const candidates = [
         { x: x + 7, y: y - 8, anchor: "start" },
@@ -3742,7 +3750,7 @@
           ["points", "Apenas pontos destacados"]
         ],
         f.tickMode
-      )}${check2("show-origin", "Mostrar zero na origem", f.showOrigin)}${check2("axes-bold", "Nomes dos eixos em negrito", f.axesBold)}${check2("radians", "Eixo x em radianos", f.radians)}${check2("grid", "Mostrar malha", f.grid)}<p class="small">Fonte: Calibri, quando instalada; alternativa sem serifa nos demais dispositivos. Nomes dos eixos sem it\xE1lico.</p></details>${specialControls()}<details class="control-section" id="points-panel"><summary>Inserir coordenadas</summary><div class="field-grid">${field2("point-x", "Coordenada x", "0")}${field2("point-y", "Coordenada y", "0")}</div>${field2("point-label", "Nome do ponto (opcional)", "", 'maxlength="24"')}${check2("point-project", "Proje\xE7\xF5es nos eixos", true)}<button id="add-point" class="wide-button" ${f.points.length >= 12 ? "disabled" : ""}>\uFF0B Inserir ponto</button><p class="small error" id="point-error" role="status"></p><div id="point-list">${pointList()}</div></details><details class="control-section" open><summary>Tamanho da figura \xB7 cm</summary><div class="field-grid">${numeric("width-cm", "Largura (cm)", f.widthCm, 'min="6" max="30"')}${numeric("height-cm", "Altura (cm)", f.heightCm, 'min="4" max="25"')}</div><button id="apply-size" class="wide-button">Aplicar tamanho</button><p class="small error" id="size-error" role="status"></p><p class="small">Fundo transparente \xB7 SVG em tamanho f\xEDsico \xB7 PNG a 300 dpi.</p></details>`;
+      )}${check2("show-origin", "Mostrar zero na origem", f.showOrigin)}${check2("axes-bold", "Nomes dos eixos em negrito", f.axesBold)}${check2("radians", "Eixo x em radianos", f.radians)}${check2("grid", "Mostrar malha", f.grid)}<p class="small">Fonte: Calibri, quando instalada; alternativa sem serifa nos demais dispositivos. Nomes dos eixos sem it\xE1lico.</p></details>${specialControls()}<details class="control-section" id="points-panel"><summary>Inserir coordenadas</summary><div class="field-grid">${field2("point-x", "Coordenada x", "0")}${field2("point-y", "Coordenada y", "0")}</div>${field2("point-label", "Nome do ponto (opcional)", "", 'maxlength="24"')}${check2("point-project", "Proje\xE7\xF5es nos eixos", true)}${check2("point-axis-values", "Valores do ponto nos eixos", true)}${check2("point-coordinates", "Coordenadas junto ao ponto", true)}<button id="add-point" class="wide-button" ${f.points.length >= 12 ? "disabled" : ""}>\uFF0B Inserir ponto</button><p class="small error" id="point-error" role="status"></p><div id="point-list">${pointList()}</div></details><details class="control-section" open><summary>Tamanho da figura \xB7 cm</summary><div class="field-grid">${numeric("width-cm", "Largura (cm)", f.widthCm, 'min="6" max="30"')}${numeric("height-cm", "Altura (cm)", f.heightCm, 'min="4" max="25"')}</div><button id="apply-size" class="wide-button">Aplicar tamanho</button><p class="small error" id="size-error" role="status"></p><p class="small">Fundo transparente \xB7 SVG em tamanho f\xEDsico \xB7 PNG a 300 dpi.</p></details>`;
     }
     function specialControls() {
       return `<details class="control-section" id="special-panel"><summary>Fixar pontos especiais</summary>${select2(
@@ -3793,6 +3801,10 @@
     function refreshPoints() {
       $2("#point-list").innerHTML = pointList();
       bindPositions();
+      document.querySelectorAll("[data-point-option]").forEach((el) => el.onchange = () => {
+        pinned[+el.dataset.pointIndex][el.dataset.pointOption] = el.checked;
+        draw();
+      });
       if ($2("#add-point")) $2("#add-point").disabled = pinned.length >= 12;
       document.querySelectorAll("[data-remove-point]").forEach(
         (el) => el.onclick = () => {
@@ -3804,7 +3816,7 @@
     }
     function pointList() {
       return pinned.map(
-        (p, i) => `<div class="point-row"><span>${xml(p.label || "P" + (i + 1))}: (${decimal(p.x)}; ${decimal(p.y)})</span><button data-remove-point="${i}" aria-label="Remover ponto ${i + 1}">\xD7</button></div>${positionButtons("point-" + i, "texto de " + (p.label || "P" + (i + 1)))}`
+        (p, i) => `<div class="point-row"><span>${xml(p.label || "P" + (i + 1))}: (${decimal(p.x)}; ${decimal(p.y)})</span><button data-remove-point="${i}" aria-label="Remover ponto ${i + 1}">\xD7</button></div><div class="point-display-options" role="group" aria-label="Exibi\xE7\xE3o do ponto ${xml(p.label || "P" + (i + 1))}"><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="axisValues" ${p.axisValues !== false ? "checked" : ""}> Valores nos eixos</label><label class="check"><input type="checkbox" data-point-index="${i}" data-point-option="showCoordinates" ${p.showCoordinates ?? !p.label ? "checked" : ""}> Coordenadas junto ao ponto</label></div>${positionButtons("point-" + i, "texto de " + (p.label || "P" + (i + 1)))}`
       ).join("");
     }
     function compileRows() {
@@ -4137,7 +4149,9 @@
             x: finiteInput($2("#point-x").value),
             y: finiteInput($2("#point-y").value),
             label: $2("#point-label").value,
-            project: $2("#point-project").checked
+            project: $2("#point-project").checked,
+            axisValues: $2("#point-axis-values").checked,
+            showCoordinates: $2("#point-coordinates").checked
           });
           $2("#point-error").textContent = "";
           refreshPoints();

@@ -2804,3 +2804,6 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .high-contrast .revolution-guide text{fill:#ffd08a}
 @media(max-width:600px){.geometry-workbench .field>span{font-size:14px}.geometry-workbench .motion-controls button{min-height:44px}}
 .viewport-controls [hidden]{display:none!important}
+.point-display-options{display:grid;gap:6px;margin:4px 0 10px}
+.point-display-options .check{font-size:13px;margin:0;line-height:1.4}
+.point-display-options input{flex-shrink:0}
