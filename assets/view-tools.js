@@ -2,9 +2,10 @@ export const expandIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill=
 const collapseIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></svg>`;
 export const expandButton = () =>
   `<button id="expand-stage" title="Expandir visualização" aria-label="Expandir visualização" aria-pressed="false">${expandIcon}</button>`;
-export function bindExpandedView(target, button) {
-  let active = false,
+export function bindExpandedView(target, button, options = {}) {
+  let active = !!options.initialExpanded,
     previous = null;
+  if(active){target.classList.add('expanded-visual');document.body.classList.add('visual-expanded');button.innerHTML=collapseIcon;button.title='Recolher visualização (Esc)';button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed','true');}
   const finish = () => {
     active = false;
     target.classList.remove("expanded-visual");
@@ -73,7 +74,7 @@ export function bindExpandedView(target, button) {
   return () => {
     document.removeEventListener("fullscreenchange", changed);
     document.removeEventListener("keydown", key, true);
-    if (active) close();
+    if (active && !options.preserveOnCleanup?.()) close();
   };
 }
 export function initContrast() {

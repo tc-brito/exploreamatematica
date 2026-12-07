@@ -35,7 +35,7 @@ test('construction validates collinearity, measures angles, rejects skew perpend
 });
 test('scene file schema bounds malicious/invalid content and preserves labels',()=>{
  assert.throws(()=>readLesson({}));assert.throws(()=>readLesson({format:'explore-geometria',version:1,scenes:[{}]}));
- const raw={...defaults(),a:Infinity,n:200,labels:{0:{name:'A<&',dx:999}},segments:[{ids:[0,1],name:'d',ends:'arrow'}]};const s=sanitizeStudio(raw);assert.equal(s.a,4);assert.equal(s.n,6);assert.equal(s.labels[0].dx,180);assert.equal(s.segments[0].ends,'arrow');
+ const raw={...defaults(),a:Infinity,n:200,labels:{0:{name:'A<&',dx:999}},segments:[{ids:[0,1],name:'d',ends:'arrow'}]};const s=sanitizeStudio(raw);assert.equal(s.a,10);assert.equal(s.n,6);assert.equal(s.labels[0].dx,180);assert.equal(s.segments[0].ends,'arrow');
  const loaded=readLesson({format:'explore-geometria',version:1,scenes:[{title:'Cena',phase:'Hipótese',state:raw}]});assert.equal(loaded.length,1);
  const svg=renderSolid({...s,mode:'figure',showLabels:true});assert.ok(svg.includes('A&lt;&amp;'));assert.ok(!svg.includes('NaN'));
 });

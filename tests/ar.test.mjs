@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {solidGLB,arSolid,AR_UNIT_METERS} from '../assets/geometry-ar-model.js';
-import {defaults,SHAPES,model} from '../assets/geometry-workbench-model.js';
+import {defaults,SHAPES,model,sanitizeStudio} from '../assets/geometry-workbench-model.js';
 import {defaultGeometry,area3D} from '../assets/geometry-model.js';
 function parse(bytes){const v=new DataView(bytes.buffer);assert.equal(v.getUint32(0,true),0x46546c67);assert.equal(v.getUint32(4,true),2);assert.equal(v.getUint32(8,true),bytes.length);const len=v.getUint32(12,true);assert.equal(len%4,0);assert.equal(v.getUint32(16,true),0x4e4f534a);const json=JSON.parse(new TextDecoder().decode(bytes.slice(20,20+len))),at=20+len;assert.equal(v.getUint32(at+4,true),0x004e4942);const bin=bytes.slice(at+8);assert.equal(bin.length,json.buffers[0].byteLength);assert.equal(v.getUint32(at,true),bin.length);return{json,bin};}
 test('AR exports finite aligned GLBs for all solids, bases and frusta without external resources',()=>{
@@ -17,7 +17,7 @@ test('AR uses current dimensions in metres and preserves shape ratios',()=>{
 });
 test('AR triangles conserve surface area, including regular bases and frusta',()=>{
  for(const shape of ['cubo','prisma','regularPrism','regularPyramid','cone']){
-  const s={...defaults(),shape,frustum:true},solid=arSolid({studio:s}),{json,bin}=parse(solidGLB(solid)),v=json.bufferViews[0],p=new Float32Array(bin.buffer,bin.byteOffset+v.byteOffset,v.byteLength/4);let area=0;
+  const s=sanitizeStudio({...defaults(),shape,frustum:true}),solid=arSolid({studio:s}),{json,bin}=parse(solidGLB(solid)),v=json.bufferViews[0],p=new Float32Array(bin.buffer,bin.byteOffset+v.byteOffset,v.byteLength/4);let area=0;
   for(let i=0;i<p.length;i+=9)area+=area3D([[...p.slice(i,i+3)],[...p.slice(i+3,i+6)],[...p.slice(i+6,i+9)]]);
   const expected=model(s).faces.reduce((a,f)=>a+area3D(f.points),0)*AR_UNIT_METERS**2;assert.ok(Math.abs(area-expected)<1e-6);
  }

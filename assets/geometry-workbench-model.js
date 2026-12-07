@@ -23,11 +23,12 @@ export function sanitizeStudio(raw={}) {
   const d=defaults(),s={...d};
   for(const k of Object.keys(d))if(typeof d[k]==='boolean'&&typeof raw[k]==='boolean')s[k]=raw[k];
   for(const [k,lo,hi] of [['capHeight',.05,40],['wedgeAngle',1,360],['revolutionSpan',0,160],['revolutionAngle',0,360],['netOpening',0,100],['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
-  s.spherePart=choice(raw.spherePart,Object.keys(SPHERE_PARTS),'whole');s.capHeight=Math.min(s.capHeight,2*s.a);s.wedgeAngle=Math.round(s.wedgeAngle);
+  s.spherePart=choice(raw.spherePart,Object.keys(SPHERE_PARTS),'whole');s.wedgeAngle=Math.round(s.wedgeAngle);
   s.revolutionAngle=Math.round(s.revolutionAngle);s.n=Math.round(s.n);s.top=Math.min(s.a,s.top);
   s.shape=choice(raw.shape,Object.keys(SHAPES),'cubo');s.second=choice(raw.second,Object.keys(SHAPES),'cilindro');
   s.mode=choice(raw.mode,['explore','build','figure'],'explore');
   s.tool=choice(raw.tool,['pair','compare','decompose','slice','scale','nested','cavalieri','legacy','revolution','platonic'],'pair');
+  if(!['nested','cavalieri'].includes(s.tool)&&['cubo','esfera'].includes(s.shape)){s.a=10;s.capHeight=Math.min(s.capHeight,20);}
   if(s.tool==='platonic'){s.a=10;s.showMeasures=false;}
   s.motion=choice(raw.motion,['rotate','revolve'],'revolve');s.revolutionAxis=choice(raw.revolutionAxis,['x','y'],'y');
   s.highlight=choice(raw.highlight,['all','base','lateral','volume'],'all');
@@ -42,6 +43,7 @@ export function sanitizeStudio(raw={}) {
   const ids=v=>Array.isArray(v)&&v.every(i=>Number.isInteger(i)&&i>=0&&i<100);
   for(const [key,count]of [['segments',2],['planes',3],['angles',3]])s[key]=Array.isArray(raw[key])?raw[key].slice(0,24).filter(v=>v&&ids(v.ids)&&v.ids.length===count&&new Set(v.ids).size===count).map(v=>({ids:v.ids,name:short(v.name,key==='segments'?'d':'α'),value:short(v.value),dx:number(v.dx,10,-180,180),dy:number(v.dy,-12,-180,180),ends:choice(v.ends,['dot','arrow','tick','none'],'dot')})):[];
   if(raw.legacy && typeof raw.legacy === "object"){ const {studio, ...legacy}=raw.legacy; s.legacy=sanitizeGeometry(legacy); }
+  s.capHeight=Math.min(s.capHeight,2*s.a);
   const style=appearance(raw);s.palette=style.palette;s.solidColor=style.color;s.transparency=style.transparency;s.outlineEdges=style.edges;
   return s;
 }

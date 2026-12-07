@@ -2810,3 +2810,29 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .high-contrast .motion-measure path{stroke:#ffd08a}.high-contrast .motion-measure text{fill:#ffd08a;stroke:#131518}
 .platonic-info dl{display:flex;gap:14px;margin:8px 0}.platonic-info dl div{flex:1}.platonic-info dt{font-size:12px;color:var(--muted)}.platonic-info dd{margin:0;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
 .platonic-info dl{text-align:center}.platonic-euler{display:grid;gap:4px;text-align:center;margin:14px 0 16px}.platonic-euler strong{font-size:17px;font-weight:650}.platonic-euler span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* Classroom controls: immediate solid switching and compact contextual settings. */
+.geometry-workbench .viewport-controls{justify-content:flex-start;gap:8px 12px}
+.geometry-workbench #panel-layout-label{margin-left:auto}
+.geometry-workbench .quick-shape-label select{min-width:145px}
+.geometry-workbench .visual-controls{display:grid;gap:8px}
+.geometry-workbench .visual-controls .field,.geometry-workbench .visual-controls .check{margin:0}
+.geometry-workbench .visual-controls .check{font-size:13px;line-height:1.35}
+.geometry-workbench .dimension-controls .field{margin-block:8px}
+.geometry-workbench .dimension-number{min-height:30px}
+.geometry-workbench .dimension-controls input[type=range]{margin-top:6px}
+.geometry-workbench .expanded-visual #fullscreen-control-content{align-items:center;gap:12px 20px;padding:8px 0;max-height:190px}
+.geometry-workbench #fullscreen-control-content>.dimension-controls,.geometry-workbench #fullscreen-control-content>.opening-controls,.geometry-workbench #fullscreen-control-content>.motion-controls,.geometry-workbench #fullscreen-control-content>.visual-controls{display:contents}
+#fullscreen-control-content>.control-section>h2,#fullscreen-control-content .range-ends,#fullscreen-control-content .motion-controls>p{display:none}
+.geometry-workbench #fullscreen-control-content .field{flex:0 0 165px;width:165px;margin:0;font-size:13px}
+.geometry-workbench #fullscreen-control-content .dimension-number{width:56px!important}
+.geometry-workbench #fullscreen-control-content .check{flex:0 0 auto;max-width:210px;margin:0;font-size:13px;line-height:1.3}
+.geometry-workbench #fullscreen-control-content .inline-actions{display:flex;gap:6px}
+.geometry-workbench #fullscreen-control-content .field select{min-height:32px}
+.geometry-workbench #fullscreen-control-content .field input[type=range]{margin-block:6px}
+@media(max-width:600px){.geometry-workbench .quick-shape-label{width:auto;flex:1}.geometry-workbench .quick-shape-label select{flex:1;max-width:none}.geometry-workbench .viewport-controls>div{width:100%}.geometry-workbench #panel-layout-label{margin-left:0}.geometry-workbench .dimension-number{min-height:44px}.geometry-workbench .visual-controls .check{min-height:44px}}
+.geometry-workbench .expanded-visual #fullscreen-control-content{gap:10px 14px}
+.geometry-workbench #fullscreen-control-content .field{flex-basis:145px;width:145px}
+.geometry-workbench #fullscreen-control-content .field>span{font-size:12px}
+.geometry-workbench #fullscreen-control-content .dimension-number{width:44px!important}
+.high-contrast .geometry-workbench .studio-canvases:not(.print-preview) svg text{fill:#f2f2f2;stroke:#131518}
+.geometry-workbench #fullscreen-control-content .field>span{white-space:normal;min-height:30px}.geometry-workbench #fullscreen-control-content .dimension-number{flex-shrink:0}
