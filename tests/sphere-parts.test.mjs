@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaults,sanitizeStudio,model,measures,solidName} from '../assets/geometry-workbench-model.js';
-import {renderSolid} from '../assets/geometry-workbench-render.js';
+import {renderSolid,sphereReferenceCurves} from '../assets/geometry-workbench-render.js';
 import {arSolid,solidGLB} from '../assets/geometry-ar-model.js';
 import {nestedSolids} from '../assets/geometry-nested.js';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7);
@@ -20,4 +20,14 @@ test('spherical cap and wedge use their actual geometry and analytic measurement
  }
  const half={...defaults(),shape:'esfera',spherePart:'cap',a:4,capHeight:4};near(measures(half).volume,2*Math.PI*64/3);
  assert.equal(nestedSolids({...half,nested:'sphereCube'}).inner.spherePart,'whole');
+});
+
+test('wedge meridians and parallels follow the sphere and stay inside every opening',()=>{
+ for(const angle of [1,45,90,180,270,360]){
+  const s={...defaults(),shape:'esfera',spherePart:'wedge',wedgeAngle:angle};
+  const curves=sphereReferenceCurves(s);assert.ok(curves.some(c=>c.kind==='meridian'));assert.equal(curves.filter(c=>c.kind==='parallel').length,3);
+  for(const c of curves)for(const p of c.points){near(Math.hypot(...p),s.a);if(Math.hypot(p[0],p[2])>1e-7){let phi=Math.atan2(p[2],p[0]);if(phi< -1e-8)phi+=2*Math.PI;assert.ok(phi<=angle*Math.PI/180+1e-7);}}
+  const svg=renderSolid(s);assert.match(svg,/sphere-reference meridian/);assert.match(svg,/sphere-reference parallel/);assert.match(svg,/stroke-dasharray="3 4"/);
+  assert.doesNotMatch(renderSolid({...s,outlineEdges:false}),/sphere-reference/);
+ }
 });

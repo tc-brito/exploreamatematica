@@ -11,6 +11,17 @@ export function project(s,points,flat=false,span=0,origin=false,fixed=false){
   const at=p=>{const v=rotate(p);return[300+(v[0]-cx)*factor,195-(v[1]-cy)*factor];};
   return{rotate,at,factor,points:ps=>ps.map(at).map(p=>p.map(x=>x.toFixed(3)).join(',')).join(' ')};
 }
+// Curves stay on the curved surface, bounded by the wedge's actual opening.
+export function sphereReferenceCurves(s){
+  const sweep=(s.spherePart==='wedge'?s.wedgeAngle:360)*Math.PI/180,R=s.a;
+  const divisions=Math.max(1,Math.ceil(sweep/(Math.PI/2))),full=sweep>=2*Math.PI-1e-8,curves=[];
+  for(let j=0;j<=divisions-(full?1:0);j++){
+    const phi=sweep*j/divisions;
+    curves.push({kind:'meridian',points:Array.from({length:65},(_,i)=>{const t=Math.PI*i/64;return[R*Math.sin(t)*Math.cos(phi),R*Math.cos(t),R*Math.sin(t)*Math.sin(phi)];})});
+  }
+  for(const latitude of [-Math.PI/4,0,Math.PI/4])curves.push({kind:'parallel',points:Array.from({length:97},(_,i)=>{const phi=sweep*i/96;return[R*Math.cos(latitude)*Math.cos(phi),R*Math.sin(latitude),R*Math.cos(latitude)*Math.sin(phi)];})});
+  return curves;
+}
 export function renderSolid(s,opts={}){
   const net=!!opts.net,m=opts.model||model(s,net,opts.opening??100),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net&&(s.shape!=='esfera'||s.spherePart!=='cap'||s.showLabels||s.mode==='build')?cp:[]);
   if(!all.length)return'<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planificação exata</text>';
@@ -48,8 +59,12 @@ export function renderSolid(s,opts={}){
     else{p=curved?[0,s.shape==='esfera'?0:-H/2,0]:base?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];q=curved?[a,s.shape==='esfera'?0:-H/2,0]:base?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];name=curved?'r':'a';}
     return `<g class="dimension-highlight" pointer-events="none">${segment(p,q,s.shape==='esfera'&&s.spherePart==='cap'&&s.showMeasures?'':name+(s.hideAnswers?'':' = '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(measured)),'#b76330',false,0,-16,'dot')}</g>`;
   }
-  if(!net&&s.shape==='esfera'&&s.spherePart==='whole'&&style.edges){
-    for(const plane of ['xz','xy'])for(let i=0;i<96;i++){const make=t=>{const a=t*Math.PI*2/96;return plane==='xz'?[s.a*Math.cos(a),0,s.a*Math.sin(a)]:[s.a*Math.cos(a),s.a*Math.sin(a),0];},p=make(i),q=make(i+1),front=rotate(scale(add(p,q),.5))[2]>=0;if(!front&&!s.hiddenEdges)continue;html+=`<path class="sphere-reference" d="M${at(p)}L${at(q)}" fill="none" stroke="${ink}" stroke-width="${Math.max(1.5,lineWidth)}" ${front?'':'stroke-dasharray="3 4" opacity=".5"'}/>`;}
+  if(!net&&s.shape==='esfera'&&['whole','wedge'].includes(s.spherePart)&&style.edges){
+    for(const curve of sphereReferenceCurves(s))for(let i=1;i<curve.points.length;i++){
+      const p=curve.points[i-1],q=curve.points[i],front=rotate(scale(add(p,q),.5))[2]>=0;
+      if(!front&&!s.hiddenEdges)continue;
+      html+=`<path class="sphere-reference ${curve.kind}" d="M${at(p)}L${at(q)}" fill="none" pointer-events="none" stroke="${ink}" stroke-width="${Math.max(1.5,lineWidth)}" ${front?'':'stroke-dasharray="3 4" opacity=".5"'}/>`;
+    }
   }
   if(opts.section){const sec=opts.section,[u,v]=planeBasis(sec.normal),c=scale(sec.normal,sec.d),extent=sec.extent||Math.max(s.a,height(s))*.7;const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>add(c,add(scale(u,x*extent),scale(v,y*extent))));
     html+=`<polygon points="${points(corners)}" fill="#d39226" fill-opacity=".12" stroke="#a56c13" stroke-dasharray="5 4"/>`;

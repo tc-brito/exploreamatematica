@@ -2836,3 +2836,19 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench #fullscreen-control-content .dimension-number{width:44px!important}
 .high-contrast .geometry-workbench .studio-canvases:not(.print-preview) svg text{fill:#f2f2f2;stroke:#131518}
 .geometry-workbench #fullscreen-control-content .field>span{white-space:normal;min-height:30px}.geometry-workbench #fullscreen-control-content .dimension-number{flex-shrink:0}
+
+/* Classroom controls stay immediately available without selecting label text. */
+.geometry-workbench .viewport-controls,.geometry-workbench .fullscreen-controls,.geometry-workbench .solid-buttons{user-select:none;-webkit-user-select:none}
+.geometry-workbench .fullscreen-controls input.dimension-number{user-select:text;-webkit-user-select:text}
+.geometry-workbench .solid-buttons{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.geometry-workbench .solid-buttons button{min-height:32px;padding:5px 9px;font-size:12px;white-space:nowrap}
+.geometry-workbench .solid-buttons [aria-pressed=true]{background:var(--lime);border-color:var(--forest);color:var(--ink)}
+.geometry-workbench .sidebar-solids>span{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+.geometry-workbench .sidebar-solids .solid-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.geometry-workbench .sidebar-solids .solid-buttons button{padding-inline:5px}
+.geometry-workbench .studio-canvases figure>.solid-buttons{padding:0 12px 10px;flex-shrink:0}
+.geometry-workbench .expanded-visual .fullscreen-controls{padding-block:2px;border-top:0}
+.high-contrast .geometry-workbench .solid-buttons [aria-pressed=true]{background:#392b16;color:#ffd08a;border-color:#ffad33}
+@media(max-width:600px){.geometry-workbench .solid-buttons button{min-height:44px}.geometry-workbench .viewport-controls>.solid-buttons{width:100%}.geometry-workbench .studio-canvases figure>.solid-buttons{padding-inline:8px}}
+
+.geometry-workbench .sidebar-solids .platonic-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}

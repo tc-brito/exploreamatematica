@@ -9,8 +9,8 @@ test('dimension overlays stay finite across solids and do not export faces or hi
  }
  const svg=renderSolid({...defaults(),a:4.5},{dimensionOnly:'a'});assert.ok(svg.includes('4,5'));
 });
-test('proportion preference survives shared-state sanitization and face names agree',()=>{
- assert.equal(sanitizeStudio({...defaults(),lockProportions:true}).lockProportions,true);
+test('obsolete proportion locking is disabled in shared state and face names agree',()=>{
+ assert.equal(sanitizeStudio({...defaults(),lockProportions:true}).lockProportions,false);
  assert.equal(faceName({id:'base0',group:'base'}),'Base inferior');
  assert.equal(faceName({id:'side2',group:'lateral'}),'Lateral C');
  assert.ok(renderSolid(defaults()).includes('<title>Lateral C</title>'));
