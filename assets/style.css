@@ -3007,3 +3007,5 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(min-width:1100px){.geometry-workbench #fullscreen-control-content{column-gap:8px}.geometry-workbench #fullscreen-control-content .field input[type=range]{width:48px;min-width:44px}}
 .geometry-workbench #fullscreen-control-content #studio-n{width:88px}
 @media(min-width:1100px){.geometry-workbench #fullscreen-control-content .field,.geometry-workbench #fullscreen-control-content .field>span,.geometry-workbench #fullscreen-control-content .check{font-size:11px}.geometry-workbench #fullscreen-control-content,.geometry-workbench .expanded-visual #fullscreen-control-content{column-gap:7px}}
+
+.geometry-workbench #fullscreen-control-content #studio-n{width:112px;min-width:112px;padding-right:22px}
