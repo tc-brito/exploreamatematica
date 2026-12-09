@@ -1,3 +1,4 @@
+import {referenceGeometry} from './geometry-reference.js';
 import { appearance, faceColor } from './geometry-appearance.js';
 import {isPlatonic,model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase,slantData} from './geometry-workbench-model.js';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,6 +26,7 @@ export function sphereReferenceCurves(s){
 export function renderSolid(s,opts={}){
   const net=!!opts.net,m=opts.model||model(s,net,opts.opening??100),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net&&(s.shape!=='esfera'||s.spherePart!=='cap'||s.showLabels||s.mode==='build')?cp:[]);
   if(!all.length)return'<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planificação exata</text>';
+  const refs=referenceGeometry(s.mode==='build'&&!net?s:{});if(refs.axes.length||refs.grid.length)all.push(...refs.axes.flatMap(axis=>[axis.p,axis.q]),...refs.grid.flat());
   const t=net?(opts.opening??100)/100:0,netCamera=net?{...s,rx:s.rx*(1-t)+Math.PI/2*t,ry:s.ry*(1-t)}:s;
   const shift=p=>[p[0],p[1]+(s.centerY||0),p[2]],pr=project(netCamera,all.map(shift),false,opts.span||0,opts.origin,opts.fixedSpan),rotate=pr.rotate,at=p=>pr.at(shift(p)),points=ps=>ps.map(at).map(p=>p.map(x=>x.toFixed(3)).join(',')).join(' '),ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
   const center=scale(all.reduce((a,p)=>add(a,p),[0,0,0]),1/all.length);
@@ -32,6 +34,7 @@ export function renderSolid(s,opts={}){
   const style=appearance(s);
   const active=f=>s.face?f.id===s.face:s.highlight==='all'||s.highlight==='volume'||f.group===s.highlight;
   let html='<defs><marker id="segment-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#365c96" stroke-width="1.5"/></marker></defs>';
+  for(const [p,q]of refs.grid)html+=`<path class="reference-grid" d="M${at(p)}L${at(q)}" stroke="#86998e" opacity=".3" stroke-width=".65" fill="none" pointer-events="none"/>`;
   for(const f of [...faceData].sort((a,b)=>a.z-b.z)){
     const selected=s.face===f.id,color=selected?'#e8a33c':faceColor(f,f.i,style);
     html+=`<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill||net?color:'transparent'}" fill-opacity="${(active(f)?opts.ghost?.2:.88:.16)*(1-style.transparency/100)}" stroke="${net?ink:'none'}" stroke-width="${net?lineWidth:.35}" class="solid-face"><title>${esc(faceName(f))}</title></polygon>`;
@@ -91,6 +94,11 @@ export function renderSolid(s,opts={}){
     }
     if(s.segments.length>=2){const [a,b]=s.segments.slice(-2),ps=[...a.ids,...b.ids].map(i=>cp[i]);if(ps.every(Boolean)){const rel=relation(...ps);if(rel)html+=`<text x="300" y="365" text-anchor="middle" font-size="18" fill="${ink}">${esc(a.name)} ${rel} ${esc(b.name)}</text>`;}}
     if(s.showLabels||s.mode==='build')cp.forEach((p,i)=>{const [x,y]=at(p),label=s.labels[i]||{};html+=`<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode==='build'?7:3}" fill="${s.selected.includes(i)?'#e8a33c':ink}" stroke="white" stroke-width="1.2"/>`;html+=text(p,pointName(s,i),ink,label.dx??10,label.dy??-12,`data-label="${i}" style="cursor:move"`);});
+  }
+  for(const axis of refs.axes){
+    html+=`<g class="reference-axis" pointer-events="none"><path d="M${at(axis.p)}L${at(axis.q)}" stroke="${axis.color}" stroke-width="1.3" fill="none" marker-end="url(#segment-arrow)"/>`+text(axis.q,axis.name,axis.color,8,-10);
+    for(const tick of axis.ticks)html+=`<path d="M${at(tick.q)}L${at(tick.r)}" stroke="${axis.color}" stroke-width="1"/>`+text(tick.p,new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(tick.value),axis.color,8,12,'class="axis-tick"');
+    html+='</g>';
   }
   return html;
 }

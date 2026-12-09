@@ -3106,3 +3106,21 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.build-workbench .build-row:has(#label-point)>.small{grid-column:1/-1;min-width:0;width:auto;font-size:11px;line-height:1.5;margin:0;text-align:center}
 .geometry-workbench .build-export input[type=number]{text-align:center;text-align-last:center;appearance:textfield;-moz-appearance:textfield;padding-inline:6px}
 .geometry-workbench .build-export input[type=number]::-webkit-inner-spin-button,.geometry-workbench .build-export input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.geometry-workbench.build-workbench #coordinate-point-row:not(.coordinate-active){display:none}
+.geometry-workbench.build-workbench .build-row:has(#label-point)[open]{display:block}
+.geometry-workbench.build-workbench .build-row:has(#label-point)>summary{text-align:left}
+.geometry-workbench.build-workbench .label-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.geometry-workbench.build-workbench .label-controls>.field,.geometry-workbench.build-workbench .label-controls>.studio-field{min-width:0;width:100%;margin:0;font-size:11px}
+.geometry-workbench.build-workbench .label-controls>.field>span{display:flex;justify-content:center;flex-wrap:wrap;font-size:11px;gap:4px}
+.geometry-workbench.build-workbench .label-controls input[type=range]{width:100%;min-width:0}
+.geometry-workbench.build-workbench #studio-appearance .appearance-options>details,.geometry-workbench.build-workbench #studio-appearance .visible-measures{display:contents}
+.geometry-workbench.build-workbench #studio-appearance .appearance-options>details>summary{display:none}
+.geometry-workbench.build-workbench #studio-appearance .visible-measures .check{font-size:11px;min-height:32px;margin:0;white-space:nowrap}
+.geometry-workbench.build-workbench .axis-toggles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:12px}
+.geometry-workbench.build-workbench .axis-names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.geometry-workbench.build-workbench .axis-sizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.geometry-workbench.build-workbench .axis-controls .studio-field{min-width:0;margin:8px 0;font-size:11px}
+.geometry-workbench.build-workbench .axis-controls input{width:100%;min-width:0;box-sizing:border-box;padding:5px;min-height:36px}
+.geometry-workbench .studio-canvases svg .axis-tick{font-size:9px;stroke-width:2px}
+.geometry-workbench.build-workbench .axis-toggles .check{display:flex;align-items:center;gap:6px;white-space:nowrap;margin:6px 0;font-size:11px}
+.geometry-workbench.build-workbench .axis-controls input[type=checkbox]{width:16px;height:16px;min-height:16px;flex:0 0 16px;padding:0}

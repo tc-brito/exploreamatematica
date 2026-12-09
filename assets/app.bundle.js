@@ -1583,14 +1583,15 @@
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
-  var defaults = () => ({ mode: "explore", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var defaults = () => ({ mode: "explore", showAxes: false, showGrid: false, axisExtent: 12, axisStep: 2, axisX: "x", axisY: "y", axisZ: "z", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
   var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
   var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
   var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
   function sanitizeStudio(raw = {}) {
     const d = defaults(), s = { ...d };
     for (const k of Object.keys(d)) if (typeof d[k] === "boolean" && typeof raw[k] === "boolean") s[k] = raw[k];
-    for (const [k, lo, hi] of [["secondN", 3, 6], ["secondRx", -Math.PI, Math.PI], ["secondRy", -100, 100], ["secondZoom", 0.4, 2.5], ["secondTransparency", 0, 85], ["capHeight", 0.05, 40], ["wedgeAngle", 1, 360], ["revolutionSpan", 0, 160], ["revolutionAngle", 0, 360], ["netOpening", 0, 100], ["a", 0.5, 20], ["h", 0.5, 20], ["b", 0.5, 20], ["top", 0.1, 20], ["n", 3, 6], ["rx", -Math.PI, Math.PI], ["ry", -100, 100], ["zoom", 0.4, 2.5], ["k", 0.25, 3], ["tilt", -90, 90], ["azimuth", -180, 180], ["offset", -1, 1], ["secondA", 0.5, 20], ["secondH", 0.5, 20], ["secondB", 0.5, 20], ["nestedRatio", 0.1, 0.95], ["level", 0, 1], ["shear", -8, 8], ["lineWidth", 0.5, 5], ["widthCm", 3, 30], ["heightCm", 3, 25], ["vertexIndex", 0, 100], ["segmentIndex", 0, 40]]) s[k] = number(raw[k], d[k], lo, hi);
+    for (const [k, lo, hi] of [["axisExtent", 1, 30], ["axisStep", 0.5, 10], ["secondN", 3, 6], ["secondRx", -Math.PI, Math.PI], ["secondRy", -100, 100], ["secondZoom", 0.4, 2.5], ["secondTransparency", 0, 85], ["capHeight", 0.05, 40], ["wedgeAngle", 1, 360], ["revolutionSpan", 0, 160], ["revolutionAngle", 0, 360], ["netOpening", 0, 100], ["a", 0.5, 20], ["h", 0.5, 20], ["b", 0.5, 20], ["top", 0.1, 20], ["n", 3, 6], ["rx", -Math.PI, Math.PI], ["ry", -100, 100], ["zoom", 0.4, 2.5], ["k", 0.25, 3], ["tilt", -90, 90], ["azimuth", -180, 180], ["offset", -1, 1], ["secondA", 0.5, 20], ["secondH", 0.5, 20], ["secondB", 0.5, 20], ["nestedRatio", 0.1, 0.95], ["level", 0, 1], ["shear", -8, 8], ["lineWidth", 0.5, 5], ["widthCm", 3, 30], ["heightCm", 3, 25], ["vertexIndex", 0, 100], ["segmentIndex", 0, 40]]) s[k] = number(raw[k], d[k], lo, hi);
+    for (const key of ["axisX", "axisY", "axisZ"]) s[key] = short(raw[key], d[key]).trim().slice(0, 12) || d[key];
     s.lockProportions = false;
     s.lineWidth = 1.5;
     s.spherePart = choice(raw.spherePart, Object.keys(SPHERE_PARTS), "whole");
@@ -1924,6 +1925,26 @@
     return active ? scenes.indexOf(active) : -1;
   }
 
+  // outputs/exploracao-matematica/assets/geometry-reference.js
+  function referenceGeometry(s) {
+    const extent = Math.min(30, Math.max(1, s.axisExtent || 12)), step = Math.min(10, Math.max(0.5, s.axisStep || 2)), grid = [], axes = [];
+    if (s.showGrid) for (let i = -Math.floor(extent / step); i <= Math.floor(extent / step); i++) {
+      const v2 = i * step;
+      grid.push([[-extent, 0, v2], [extent, 0, v2]], [[v2, 0, -extent], [v2, 0, extent]]);
+    }
+    if (s.showAxes) for (let k = 0; k < 3; k++) {
+      const point = (value) => [0, 0, 0].map((_, i) => i === k ? value : 0), ticks = [];
+      for (let i = -Math.floor(extent / step); i <= Math.floor(extent / step); i++) if (i) {
+        const value = i * step, p = point(value), q = [...p], r = [...p], j = (k + 1) % 3;
+        q[j] -= extent * 0.012;
+        r[j] += extent * 0.012;
+        ticks.push({ value, p, q, r });
+      }
+      axes.push({ name: s[["axisX", "axisY", "axisZ"][k]] || ["x", "y", "z"][k], p: point(-extent), q: point(extent), ticks, color: ["#b05232", "#367c52", "#416ab2"][k] });
+    }
+    return { extent, grid, axes };
+  }
+
   // outputs/exploracao-matematica/assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function faceName(f) {
@@ -1967,6 +1988,8 @@
   function renderSolid(s, opts = {}) {
     const net = !!opts.net, m = opts.model || model(s, net, opts.opening ?? 100), cp = constructionPoints(s), all = m.faces.flatMap((f) => f.points).concat(!net && (s.shape !== "esfera" || s.spherePart !== "cap" || s.showLabels || s.mode === "build") ? cp : []);
     if (!all.length) return '<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planifica\xE7\xE3o exata</text>';
+    const refs = referenceGeometry(s.mode === "build" && !net ? s : {});
+    if (refs.axes.length || refs.grid.length) all.push(...refs.axes.flatMap((axis) => [axis.p, axis.q]), ...refs.grid.flat());
     const t = net ? (opts.opening ?? 100) / 100 : 0, netCamera = net ? { ...s, rx: s.rx * (1 - t) + Math.PI / 2 * t, ry: s.ry * (1 - t) } : s;
     const shift = (p) => [p[0], p[1] + (s.centerY || 0), p[2]], pr = project(netCamera, all.map(shift), false, opts.span || 0, opts.origin, opts.fixedSpan), rotate = pr.rotate, at = (p) => pr.at(shift(p)), points = (ps) => ps.map(at).map((p) => p.map((x) => x.toFixed(3)).join(",")).join(" "), ink = s.mode === "figure" ? "#17211c" : "#244e42", lineWidth = s.lineWidth;
     const center2 = scale(all.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / all.length);
@@ -1980,6 +2003,7 @@
     const style = appearance(s);
     const active = (f) => s.face ? f.id === s.face : s.highlight === "all" || s.highlight === "volume" || f.group === s.highlight;
     let html = '<defs><marker id="segment-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#365c96" stroke-width="1.5"/></marker></defs>';
+    for (const [p, q] of refs.grid) html += `<path class="reference-grid" d="M${at(p)}L${at(q)}" stroke="#86998e" opacity=".3" stroke-width=".65" fill="none" pointer-events="none"/>`;
     for (const f of [...faceData].sort((a, b) => a.z - b.z)) {
       const selected = s.face === f.id, color = selected ? "#e8a33c" : faceColor(f, f.i, style);
       html += `<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill || net ? color : "transparent"}" fill-opacity="${(active(f) ? opts.ghost ? 0.2 : 0.88 : 0.16) * (1 - style.transparency / 100)}" stroke="${net ? ink : "none"}" stroke-width="${net ? lineWidth : 0.35}" class="solid-face"><title>${esc(faceName(f))}</title></polygon>`;
@@ -2149,6 +2173,11 @@
         html += `<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode === "build" ? 7 : 3}" fill="${s.selected.includes(i) ? "#e8a33c" : ink}" stroke="white" stroke-width="1.2"/>`;
         html += text(p, pointName(s, i), ink, label.dx ?? 10, label.dy ?? -12, `data-label="${i}" style="cursor:move"`);
       });
+    }
+    for (const axis of refs.axes) {
+      html += `<g class="reference-axis" pointer-events="none"><path d="M${at(axis.p)}L${at(axis.q)}" stroke="${axis.color}" stroke-width="1.3" fill="none" marker-end="url(#segment-arrow)"/>` + text(axis.q, axis.name, axis.color, 8, -10);
+      for (const tick of axis.ticks) html += `<path d="M${at(tick.q)}L${at(tick.r)}" stroke="${axis.color}" stroke-width="1"/>` + text(tick.p, new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(tick.value), axis.color, 8, 12, 'class="axis-tick"');
+      html += "</g>";
     }
     return html;
   }
@@ -2767,7 +2796,7 @@
     if (s.mode === "build") controls += `<section class="control-section build-construction"><h2>Construir</h2><div class="build-tool-buttons" role="group" aria-label="Ferramentas de constru\xE7\xE3o">${[["segment", "Segmento"], ["plane", "Plano"], ["angle", "\xC2ngulo"]].map(([key, name]) => `<button data-build-tool="${key}" aria-pressed="${s.construction === key}">${name}</button>`).join("")}${button("open-coordinate-point", "Ponto por coordenadas")}</div><div hidden>${sel("studio-construction", "Ferramenta", { segment: "Segmento", plane: "Plano", angle: "\xC2ngulo" }, s.construction)}</div><p class="small" id="selection-hint"></p><div class="build-action-row">${sel("point-a", "Primeiro ponto", names2, 0)}${sel("point-b", s.construction === "angle" ? "V\xE9rtice do \xE2ngulo" : "Segundo ponto", names2, 1)}${s.construction !== "segment" ? sel("point-c", "Terceiro ponto", names2, 2) : ""}${button("create-construction", { segment: "Criar segmento", plane: "Criar plano", angle: "Criar \xE2ngulo" }[s.construction], 'class="primary"')}${button("clear-selection", "Limpar sele\xE7\xE3o")}</div></section><details id="coordinate-point-row" class="control-section build-row"><summary>Ponto por coordenadas</summary><div class="build-action-row">${field("point-x", "x", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-y", "y", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-z", "z", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-name", "Nome do ponto", "P")}${button("add-point", "Adicionar ponto")}</div></details>`;
     if (s.mode !== "explore") {
       const index = Math.min(Math.floor(s.vertexIndex), cp.length - 1), label = s.labels[index] || {};
-      controls += `<details class="control-section build-row"><summary>V\xE9rtices e r\xF3tulos</summary>${sel("label-point", "Ponto", names2, index)}${field("label-name", "Nome", label.name || pointName(s, index), "text", 'maxlength="30"')}${range2("label-dx", "Posi\xE7\xE3o horizontal", label.dx ?? 10, -180, 180, 1)}${range2("label-dy", "Posi\xE7\xE3o vertical", label.dy ?? -12, -180, 180, 1)}<p class="small">Voc\xEA tamb\xE9m pode arrastar o texto na figura.</p></details>`;
+      controls += `<details class="control-section build-row"><summary>V\xE9rtices e r\xF3tulos</summary><div class="label-controls">${sel("label-point", "Ponto", names2, index)}${field("label-name", "Nome", label.name || pointName(s, index), "text", 'maxlength="30"')}${range2("label-dx", "Posi\xE7\xE3o horizontal", label.dx ?? 10, -180, 180, 1)}${range2("label-dy", "Posi\xE7\xE3o vertical", label.dy ?? -12, -180, 180, 1)}</div></details>`;
       if (s.segments.length) {
         const i = Math.min(Math.floor(s.segmentIndex), s.segments.length - 1), seg = s.segments[i];
         controls += `<details class="control-section build-row"><summary>Segmentos e medidas</summary>${sel("segment-select", "Segmento", Object.fromEntries(s.segments.map((x, j) => [j, x.name])), i)}${sel("segment-start", "Extremidade inicial", names2, seg.ids[0])}${sel("segment-end", "Extremidade final", names2, seg.ids[1])}${field("segment-name", "Identifica\xE7\xE3o", seg.name, "text", 'maxlength="30"')}${field("segment-value", "Medida personalizada (vazio = c\xE1lculo)", seg.value, "text", 'placeholder="Ex.: 4\u221A2" maxlength="40"')}${sel("segment-ends", "Marca nas extremidades", { dot: "Pontos", arrow: "Setas", tick: "Tra\xE7os", none: "Sem marca" }, seg.ends)}${range2("segment-dx", "Posi\xE7\xE3o horizontal do r\xF3tulo", seg.dx, -180, 180, 1)}${range2("segment-dy", "Posi\xE7\xE3o vertical do r\xF3tulo", seg.dy, -180, 180, 1)}${button("remove-segment", "Remover segmento")}</details>`;
@@ -2776,7 +2805,8 @@
     }
     controls += `<div class="control-section visual-controls">${range2("studio-transparency", "Transpar\xEAncia", s.transparency, 0, 85, 5, "%")}</div>`;
     if (s.tool !== "platonic") controls += `<details id="studio-appearance" class="appearance-controls" ${s.mode === "figure" ? "open" : ""}><summary>Apar\xEAncia e medidas</summary><div class="appearance-options">${check2("studio-showLabels", "Nomear pontos", s.showLabels)}${check2("studio-showMeasures", "Mostrar medidas principais", s.showMeasures)}${check2("studio-exact", "Manter \u03C0 e radicais", s.exact)}${check2("studio-hideAnswers", "Ocultar valores; manter letras", s.hideAnswers)}${check2("studio-fill", "Preencher faces", s.fill)}${check2("studio-hiddenEdges", "Arestas ocultas tracejadas", s.hiddenEdges)}<details><summary>Escolher medidas vis\xEDveis</summary><div class="visible-measures">${check2("studio-measureA", "Aresta / raio / lado", s.measureA)}${check2("studio-measureH", "Altura", s.measureH)}${check2("studio-measureB", "Largura", s.measureB)}${check2("studio-measureG", "Geratriz / ap\xF3tema lateral", s.measureG)}</div></details></div></details>`;
-    if (s.mode === "build") controls += `<section class="control-section build-export"><h2>Baixar figura</h2><div class="coordinate-fields">${field("figure-width", "Largura (cm)", s.widthCm, "number", 'min="3" max="30" step=".1"')}${field("figure-height", "Altura (cm)", s.heightCm, "number", 'min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi. A propor\xE7\xE3o da figura \xE9 preservada.</p>${button("export-png", "Baixar PNG", 'class="primary wide-button"')}${button("export-svg", "Baixar SVG vetorial", 'class="wide-button"')}</section>`;
+    if (s.mode === "build") controls += `<section class="control-section build-export"><h2>Baixar figura</h2><div class="coordinate-fields">${field("figure-width", "Largura (cm)", s.widthCm, "number", 'min="3" max="30" step=".1"')}${field("figure-height", "Altura (cm)", s.heightCm, "number", 'min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi.</p>${button("export-png", "Baixar PNG", 'class="primary wide-button"')}${button("export-svg", "Baixar SVG vetorial", 'class="wide-button"')}</section>`;
+    if (s.mode === "build") controls += `<details class="control-section build-row axis-controls"><summary>Eixos e grade</summary><div class="axis-toggles">${check2("studio-showAxes", "Eixos XYZ", s.showAxes)}${check2("studio-showGrid", "Grade no plano XZ", s.showGrid)}</div><div class="axis-names">${field("axis-X", "Nome de X", s.axisX, "text", 'maxlength="12"')}${field("axis-Y", "Nome de Y", s.axisY, "text", 'maxlength="12"')}${field("axis-Z", "Nome de Z", s.axisZ, "text", 'maxlength="12"')}</div><div class="axis-sizes">${field("axis-extent", "Extens\xE3o (\xB1)", s.axisExtent, "number", 'min="1" max="30" step="1"')}${field("axis-step", "Intervalo", s.axisStep, "number", 'min=".5" max="10" step=".5"')}</div></details>`;
     const svg = (id, label) => `<svg id="${id}" viewBox="0 0 600 400" role="img" aria-label="${label}" tabindex="0"></svg>`;
     const content = `<div class="workbench-header"><strong id="studio-title" class="visually-hidden"></strong><div id="experience-control"></div><div id="appearance-control"></div>${button("restore-view", "Restaurar visualiza\xE7\xE3o")}</div><div id="task-settings" class="task-settings">${controls}</div><div class="viewport-controls">${comparing ? "" : cameraButtons()}${nestedTool || s.tool === "cavalieri" || s.tool === "compare" ? "" : solidButtons(s.shape, "primary", s.tool === "platonic" ? PLATONIC_NAMES : s.tool === "revolution" ? REVOLUTION_SHAPES : VISIBLE_SHAPES)}<label id="panel-layout-label">Pain\xE9is<select id="panel-layout"><option value="equal">Equilibrados</option><option value="solid">Priorizar s\xF3lido</option><option value="secondary">Priorizar representa\xE7\xE3o</option><option value="onlySolid">S\xF3 s\xF3lido</option><option value="onlySecondary">S\xF3 representa\xE7\xE3o</option></select></label></div><div class="fullscreen-controls" role="group" aria-label="Ajustes do s\xF3lido"><div id="fullscreen-control-content"></div></div><div class="studio-canvases" id="studio-canvases"><figure>${comparing ? `<div class="comparison-head">${solidButtons(s.shape)}${cameraButtons()}</div><div id="compare-primary-controls" class="solid-adjustments" role="group" aria-label="Ajustes do s\xF3lido da esquerda"></div>` : ""}<figcaption id="caption-a"></figcaption>${svg("studio-solid", "S\xF3lido interativo: arraste para girar; setas giram a c\xE2mera")}</figure><figure id="second-figure">${comparing ? `<div class="comparison-head">${solidButtons(s.second, "secondary")}${cameraButtons("secondary")}</div><div id="compare-secondary-controls" class="solid-adjustments" role="group" aria-label="Ajustes do s\xF3lido da direita">${comparisonDimensions(s).filter(({ key }) => !["cubo", "esfera"].includes(s.second) || key !== "secondA").map(({ key, label, value }) => range2("studio-" + key, label, value, 0.5, 20, 0.1)).join("")}${slantRange(comparison(s), "studio-secondG")}${s.second.startsWith("regular") ? sel("studio-secondN", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.secondN) : ""}${range2("studio-secondTransparency", "Transpar\xEAncia", s.secondTransparency, 0, 85, 5, "%")}</div>` : ""}<figcaption id="caption-b"></figcaption>${svg("studio-secondary", "Representa\xE7\xE3o correspondente")}</figure></div><div class="studio-toolbar"><span id="studio-hint">Arraste para girar \xB7 Selecione uma face para relacion\xE1-la</span><div>${button("studio-zoom-out", "\u2212", 'aria-label="Diminuir figura"')}${button("studio-zoom-in", "+", 'aria-label="Ampliar figura"')}${expandButton()}</div></div><div id="face-picker" class="face-picker" aria-label="Selecionar face"></div><div id="studio-results" class="studio-results" aria-live="polite"></div><div id="studio-explanation" class="studio-explanation"></div><details class="lesson-sequence" ${Number.isInteger(state2.geometry.studioSceneIndex) ? "open" : ""}><summary>Cenas e sequ\xEAncia de aula <span id="scene-count"></span></summary><div class="scene-tools">${field("scene-title", "T\xEDtulo da cena", s.sceneTitle, "text", 'maxlength="80"')}${sel("scene-phase", "Etapa", { Hip\u00F3tese: "Hip\xF3tese", Experimento: "Experimento", Conclus\u00E3o: "Conclus\xE3o" }, s.scenePhase)}${button("save-scene", "Guardar cena")}</div><ol id="scene-list" class="scene-list"></ol><div class="inline-actions">${button("scene-prev", "Cena anterior")}${button("scene-next", "Pr\xF3xima cena")}${button("export-scenes", "Salvar aula em arquivo")}${button("import-scenes", "Abrir arquivo de aula")}<input hidden id="scene-file" type="file" accept="application/json,.json"></div><p class="small" id="scene-status">As cenas ficam neste navegador. Salve o arquivo para transportar a aula.</p></details>`;
     const markup = shell2("Geometria espacial", "Relacione representa\xE7\xF5es, construa argumentos e prepare suas figuras.", "", content, modeNav(s.mode));
@@ -2810,7 +2840,12 @@
         if (element) view.append(element);
       }
     }
-    if (s.mode === "build" && $2("#studio-appearance")) $2("#studio-appearance").open = true;
+    if (s.mode === "build" && $2("#studio-appearance")) {
+      const appearance2 = $2("#studio-appearance"), measures2 = appearance2.querySelector(".visible-measures"), details = measures2.closest("details");
+      appearance2.open = true;
+      appearance2.querySelector(".appearance-options").append(...measures2.children);
+      details.remove();
+    }
     function closeAppearance() {
       if (s.mode === "build") return false;
       const appearance2 = $2("#studio-appearance");
@@ -3062,6 +3097,31 @@
     });
     on("panel-layout", "change", (e) => {
       layout = e.target.value;
+      draw();
+    });
+    for (const [id, key, lo, hi] of [["axis-extent", "axisExtent", 1, 30], ["axis-step", "axisStep", 0.5, 10]]) on(id, "input", (e) => {
+      const value = +e.target.value;
+      if (e.target.value !== "" && Number.isFinite(value) && value >= lo && value <= hi) {
+        s[key] = value;
+        draw();
+      }
+    });
+    for (const key of ["showAxes", "showGrid"]) on("studio-" + key, "change", (e) => {
+      s[key] = e.target.checked;
+      draw();
+    });
+    for (const axis of ["X", "Y", "Z"]) on("axis-" + axis, "input", (e) => {
+      s["axis" + axis] = e.target.value.trim().slice(0, 12) || axis.toLowerCase();
+      draw();
+    });
+    for (const [id, key, lo, hi] of [["axis-extent", "axisExtent", 1, 30], ["axis-step", "axisStep", 0.5, 10]]) on(id, "change", (e) => {
+      const value = +e.target.value;
+      if (!Number.isFinite(value) || value < lo || value > hi) {
+        e.target.value = s[key];
+        toast2(`Use um valor entre ${lo} e ${hi}.`);
+        return;
+      }
+      s[key] = value;
       draw();
     });
     for (const key of ["showLabels", "showMeasures", "exact", "hideAnswers", "fill", "hiddenEdges", "measureA", "measureH", "measureB", "measureG"]) on("studio-" + key, "change", (e) => {
