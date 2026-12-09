@@ -3380,6 +3380,13 @@
       else fullContainer.append(el);
     }
     if (comparing) {
+      for (const id of ["#compare-primary-controls", "#compare-secondary-controls"]) {
+        $2(id).style.setProperty("--comparison-columns", $2(id).querySelectorAll(".field,.check").length);
+        for (const label of $2(id).querySelectorAll(".field>span")) {
+          const text = label.childNodes[0];
+          if (text?.nodeType === 3) text.textContent = text.textContent.replace("Lado da base", "Lado").replace("Base regular", "Base");
+        }
+      }
       for (const panel of ["#compare-primary-controls", "#compare-secondary-controls"]) {
         const parent = $2(panel), trans = parent.querySelector(".transparency-control"), slant = parent.querySelector(".slant-control");
         if (trans && !slant) {
