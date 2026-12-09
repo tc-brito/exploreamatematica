@@ -1583,7 +1583,7 @@
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
-  var defaults = () => ({ mode: "explore", showAxes: false, showGrid: false, axisExtent: 12, axisStep: 2, axisX: "x", axisY: "y", axisZ: "z", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showVertices: true, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var defaults = () => ({ mode: "explore", radicalA: 1, radicalH: 1, radicalG: 1, secondRadicalA: 1, secondRadicalH: 1, secondRadicalG: 1, showAxes: false, showGrid: false, axisExtent: 12, axisStep: 2, axisX: "x", axisY: "y", axisZ: "z", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showVertices: true, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
   var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
   var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
   var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
@@ -1592,6 +1592,9 @@
     for (const k of Object.keys(d)) if (typeof d[k] === "boolean" && typeof raw[k] === "boolean") s[k] = raw[k];
     for (const [k, lo, hi] of [["axisExtent", 1, 30], ["axisStep", 0.5, 10], ["secondN", 3, 6], ["secondRx", -Math.PI, Math.PI], ["secondRy", -100, 100], ["secondZoom", 0.4, 2.5], ["secondTransparency", 0, 85], ["capHeight", 0.05, 40], ["wedgeAngle", 1, 360], ["revolutionSpan", 0, 160], ["revolutionAngle", 0, 360], ["netOpening", 0, 100], ["a", 0.5, 20], ["h", 0.5, 20], ["b", 0.5, 20], ["top", 0.1, 20], ["n", 3, 6], ["rx", -Math.PI, Math.PI], ["ry", -100, 100], ["zoom", 0.4, 2.5], ["k", 0.25, 3], ["tilt", -90, 90], ["azimuth", -180, 180], ["offset", -1, 1], ["secondA", 0.5, 20], ["secondH", 0.5, 20], ["secondB", 0.5, 20], ["nestedRatio", 0.1, 0.95], ["level", 0, 1], ["shear", -8, 8], ["lineWidth", 0.5, 5], ["widthCm", 3, 30], ["heightCm", 3, 25], ["vertexIndex", 0, 100], ["segmentIndex", 0, 40]]) s[k] = number(raw[k], d[k], lo, hi);
     for (const key of ["axisX", "axisY", "axisZ"]) s[key] = short(raw[key], d[key]).trim().slice(0, 12) || d[key];
+    for (const key of ["radicalA", "radicalH", "radicalG", "secondRadicalA", "secondRadicalH", "secondRadicalG"]) s[key] = [1, 2, 3].includes(raw[key]) ? raw[key] : 1;
+    s.hiddenEdges = true;
+    s.measureB = false;
     s.lockProportions = false;
     s.lineWidth = 1.5;
     s.hideAnswers = false;
@@ -1780,7 +1783,7 @@
     return key === "g" ? [Math.hypot(s.h, c * (amin - top)), Math.hypot(s.h, c * (20 - top))] : [Math.max(0.5, Math.sqrt(Math.max(0, g * g - (c * (20 - top)) ** 2))), Math.min(20, Math.sqrt(Math.max(0, g * g - (c * (amin - top)) ** 2)))];
   }
   function comparison(s) {
-    const t = { ...s, dimensionDrivers: s.secondDimensionDrivers, shape: s.second, spherePart: "whole", n: s.secondN ?? s.n, rx: s.secondRx ?? s.rx, ry: s.secondRy ?? s.ry, zoom: s.secondZoom ?? s.zoom, transparency: s.secondTransparency ?? s.transparency, outlineEdges: s.secondOutlineEdges ?? s.outlineEdges, a: s.secondA, b: s.secondB, h: s.secondH, frustum: false, points: [], segments: [], planes: [], angles: [], labels: {} }, m = measures(s);
+    const t = { ...s, radicalA: s.secondRadicalA, radicalH: s.secondRadicalH, radicalG: s.secondRadicalG, dimensionDrivers: s.secondDimensionDrivers, shape: s.second, spherePart: "whole", n: s.secondN ?? s.n, rx: s.secondRx ?? s.rx, ry: s.secondRy ?? s.ry, zoom: s.secondZoom ?? s.zoom, transparency: s.secondTransparency ?? s.transparency, outlineEdges: s.secondOutlineEdges ?? s.outlineEdges, a: s.secondA, b: s.secondB, h: s.secondH, frustum: false, points: [], segments: [], planes: [], angles: [], labels: {} }, m = measures(s);
     if (["height", "baseHeight"].includes(s.link)) {
       t.h = m.height;
       if (t.shape === "cubo") t.a = m.height;
@@ -1864,6 +1867,10 @@
     return "\u2248 " + new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(x);
   }
   function formatMeasure(value, s, pi2 = false) {
+    if (!pi2) for (const [key, v2] of [["A", s.a], ["H", s.h], ["G", slantData(s)?.g]]) {
+      const n = s["radical" + key];
+      if ([2, 3].includes(n) && Number.isFinite(v2) && Math.abs(value - v2) < 1e-8) return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(value / Math.sqrt(n)) + "\u221A" + n;
+    }
     return s.exact ? pi2 ? `${exactNumber(value / Math.PI)}\u03C0` : radical(value) : new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(value);
   }
   function constructionPoints(s) {
@@ -2138,7 +2145,7 @@
         }
         if (s.measureH && !["cubo", "esfera"].includes(s.shape)) html += segment([0, -H / 2, 0], [0, H / 2, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(H, s)}`, "#65428d", true, -24, 0, "tick");
         if (s.measureB && s.shape === "prisma") html += segment([a / 2, -H / 2, -s.b / 2], [a / 2, -H / 2, s.b / 2], `b${s.hideAnswers ? "" : " = " + formatMeasure(s.b, s)}`, "#365c96", false, 20, 12, "tick");
-        if (regular) {
+        if (regular && s.measureG !== false) {
           const mid = scale(add(base[0], base[1]), 0.5);
           html += segment([0, -H / 2, 0], mid, `ap${s.hideAnswers ? "" : " = " + formatMeasure(norm(sub3(mid, [0, -H / 2, 0])), s)}`, "#754813", true, 0, -12);
         }
@@ -2818,7 +2825,7 @@
       if (s.planes.length || s.angles.length) controls += `<details class="control-section"><summary>Planos e \xE2ngulos (${s.planes.length + s.angles.length})</summary>${s.planes.map((p, i) => `<p>Plano ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-plane="${i}">Remover</button></p>`).join("")}${s.angles.map((p, i) => `<p>\xC2ngulo ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-angle="${i}">Remover</button></p>`).join("")}</details>`;
     }
     controls += `<div class="control-section visual-controls">${range2("studio-transparency", "Transpar\xEAncia", s.transparency, 0, 85, 5, "%")}</div>`;
-    controls += `<div id="studio-appearance" class="appearance-controls"><div class="appearance-options">${check2("studio-showLabels", "Nomear pontos", s.showLabels)}${check2("studio-showVertices", "Mostrar v\xE9rtices", s.showVertices)}${check2("studio-showMeasures", "Mostrar medidas principais", s.showMeasures)}${check2("studio-exact", "Manter \u03C0 e radicais", s.exact)}${check2("studio-fill", "Preencher faces", s.fill)}${check2("studio-hiddenEdges", "Arestas ocultas tracejadas", s.hiddenEdges)}<details><summary>Escolher medidas vis\xEDveis</summary><div class="visible-measures">${check2("studio-measureA", "Aresta / raio / lado", s.measureA)}${check2("studio-measureH", "Altura", s.measureH)}${check2("studio-measureB", "Largura", s.measureB)}${check2("studio-measureG", "Geratriz / ap\xF3tema lateral", s.measureG)}</div></details></div></div>`;
+    controls += `<div id="studio-appearance" class="appearance-controls"><div class="appearance-options">${check2("studio-showLabels", "Nomear pontos", s.showLabels)}${check2("studio-showVertices", "Mostrar v\xE9rtices", s.showVertices)}${check2("studio-showMeasures", "Mostrar medidas principais", s.showMeasures)}${check2("studio-exact", "Manter \u03C0 e radicais", s.exact)}${check2("studio-fill", "Preencher faces", s.fill)}<details><summary>Escolher medidas vis\xEDveis</summary><div class="visible-measures">${check2("studio-measureA", "Aresta / raio", s.measureA)}${check2("studio-measureH", "Altura", s.measureH)}${check2("studio-measureG", "Geratriz / ap\xF3tema lateral", s.measureG)}</div></details></div></div>`;
     if (s.mode === "build") controls += `<section class="control-section build-export"><h2>Baixar figura</h2><div class="coordinate-fields">${field("figure-width", "Largura (cm)", s.widthCm, "number", 'min="3" max="30" step=".1"')}${field("figure-height", "Altura (cm)", s.heightCm, "number", 'min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi.</p>${button("export-png", "Baixar PNG", 'class="primary wide-button"')}${button("export-svg", "Baixar SVG vetorial", 'class="wide-button"')}</section>`;
     if (s.mode === "build") controls += `<details class="control-section build-row axis-controls"><summary>Eixos e grade</summary><div class="axis-toggles">${check2("studio-showAxes", "Eixos XYZ", s.showAxes)}${check2("studio-showGrid", "Grade no plano XY", s.showGrid)}</div><div class="axis-names">${field("axis-X", "Nome de X", s.axisX, "text", 'maxlength="12"')}${field("axis-Y", "Nome de Y", s.axisY, "text", 'maxlength="12"')}${field("axis-Z", "Nome de Z", s.axisZ, "text", 'maxlength="12"')}</div><div class="axis-sizes">${field("axis-extent", "Extens\xE3o (\xB1)", s.axisExtent, "number", 'min="1" max="30" step="1"')}${field("axis-step", "Intervalo", s.axisStep, "number", 'min=".5" max="10" step=".5"')}</div></details>`;
     const svg = (id, label) => `<svg id="${id}" viewBox="0 0 600 400" role="img" aria-label="${label}" tabindex="0"></svg>`;
@@ -2974,7 +2981,10 @@
     const dimensionKeys = ["a", "h", "b", "top", "capHeight", "g", "secondG", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "revolutionAngle", "wedgeAngle"];
     const geometricKeys = ["a", "h", "b", "top", "capHeight", "g"];
     const slantState = (key) => key.startsWith("second") ? comparison(s) : s;
-    const dimensionValue = (key) => ["g", "secondG"].includes(key) ? slantData(slantState(key)).g : s[key];
+    const radicalKey = (key) => ({ a: "radicalA", h: "radicalH", g: "radicalG", secondA: "secondRadicalA", secondH: "secondRadicalH", secondG: "secondRadicalG" })[key];
+    const factor = (key) => Math.sqrt(s[radicalKey(key)] || 1);
+    const actualDimensionValue = (key) => ["g", "secondG"].includes(key) ? slantData(slantState(key)).g : s[key];
+    const dimensionValue = (key) => actualDimensionValue(key) / factor(key);
     const dimensionText = (value) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1, useGrouping: false }).format(value);
     const coupledKey = (key) => key.startsWith("second") ? { secondA: "a", secondH: "h", secondG: "g" }[key] : ["a", "h", "g"].includes(key) ? key : null;
     const coupledState = (key) => !nestedTool && slantData(slantState(key)) && coupledKey(key);
@@ -2987,10 +2997,14 @@
         const el = $2("#studio-" + key), num2 = $2("#studio-" + key + "-number");
         if (!el) continue;
         const value = dimensionValue(key), baseKey = coupledState(key), state3 = slantState(key);
+        if (radicalKey(key) && !baseKey) {
+          el.min = 0.5 / factor(key);
+          el.max = 20 / factor(key);
+        }
         if (baseKey) {
           const [min, max] = dimensionBounds(state3, baseKey, state3.dimensionDrivers);
-          el.min = min;
-          el.max = max;
+          el.min = min / factor(key);
+          el.max = max / factor(key);
         }
         el.value = value;
         $2("#studio-" + key + "-out").textContent = dimensionText(value);
@@ -3009,7 +3023,9 @@
     function setDimension(key, value) {
       if (key === "revolutionAngle") stopMotion();
       if (["revolutionAngle", "wedgeAngle"].includes(key)) value = Math.round(value);
-      const el = $2("#studio-" + key), lo = +el.min, hi = key === "top" ? s.a : key === "capHeight" ? 2 * s.a : +el.max;
+      value *= factor(key);
+      const el = $2("#studio-" + key), lo = radicalKey(key) ? 0.5 : +el.min * factor(key), hi = radicalKey(key) ? 20 : key === "top" ? s.a : key === "capHeight" ? 2 * s.a : +el.max * factor(key);
+      let accepted = true;
       try {
         const baseKey = coupledState(key);
         if (baseKey) {
@@ -3027,10 +3043,12 @@
         s.capHeight = Math.min(s.capHeight, 2 * s.a);
         if ($2("#studio-capHeight")) $2("#studio-capHeight").max = 2 * s.a;
       } catch (error) {
+        accepted = false;
         toast2(error.message);
       }
       syncDimensions();
       draw();
+      return accepted;
     }
     for (const key of dimensionKeys) {
       const el = $2("#studio-" + key);
@@ -3042,6 +3060,21 @@
       label.querySelector("output").hidden = true;
       label.querySelector("span").insertAdjacentHTML("beforeend", `<input id="studio-${key}-number" class="dimension-number" type="text" inputmode="decimal" aria-label="${esc(text)}: valor" value="${dimensionText(dimensionValue(key))}">`);
       const num2 = $2("#studio-" + key + "-number");
+      if (radicalKey(key)) {
+        el.min = +el.min / factor(key);
+        el.max = +el.max / factor(key);
+        label.insertAdjacentHTML("beforeend", `<span class="radical-options">${[2, 3].map((n) => `<button type="button" role="checkbox" aria-checked="${s[radicalKey(key)] === n}" aria-label="${esc(text)}: multiplicar por raiz de ${n}" data-radical="${n}">\u221A${n}</button>`).join("")}</span>`);
+        label.querySelectorAll("[data-radical]").forEach((btn) => btn.onclick = (e) => {
+          e.preventDefault();
+          const prop = radicalKey(key), before = s[prop], coefficient = dimensionValue(key), n = +btn.dataset.radical;
+          s[prop] = before === n ? 1 : n;
+          if (!setDimension(key, coefficient)) {
+            s[prop] = before;
+            syncDimensions();
+          }
+          label.querySelectorAll("[data-radical]").forEach((b) => b.setAttribute("aria-checked", String(s[prop] === +b.dataset.radical)));
+        });
+      }
       num2.dataset.edited = "false";
       num2.addEventListener("input", () => num2.dataset.edited = "true");
       const commit = () => {
@@ -3260,9 +3293,9 @@
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         drag.moved || (drag.moved = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4);
         if (drag.label !== null) {
-          const l = (_a = s.labels)[_b = drag.label] || (_a[_b] = { name: pointName(s, drag.label), dx: 10, dy: -12 }), factor = 600 / svg2.getBoundingClientRect().width;
-          l.dx = Math.max(-180, Math.min(180, l.dx + dx * factor));
-          l.dy = Math.max(-180, Math.min(180, l.dy + dy * factor));
+          const l = (_a = s.labels)[_b = drag.label] || (_a[_b] = { name: pointName(s, drag.label), dx: 10, dy: -12 }), factor2 = 600 / svg2.getBoundingClientRect().width;
+          l.dx = Math.max(-180, Math.min(180, l.dx + dx * factor2));
+          l.dy = Math.max(-180, Math.min(180, l.dy + dy * factor2));
         } else if (!(id === "studio-secondary" && s.tool === "pair")) {
           s[ryKey] += dx * 9e-3;
           s[rxKey] = Math.max(-Math.PI, Math.min(Math.PI, s[rxKey] + dy * 9e-3));

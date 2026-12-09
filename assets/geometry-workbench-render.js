@@ -84,7 +84,7 @@ export function renderSolid(s,opts={}){
       if(s.measureA&&s.shape!=='cubo'){const p=curved?[0,s.shape==='esfera'?0:-H/2,0]:regular?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2],q=curved?[a,s.shape==='esfera'?0:-H/2,0]:regular?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];html+=segment(p,q,`${curved?'r':'a'}${s.hideAnswers?'':' = '+formatMeasure(a,s)}`,'#754813',false,0,24,'tick');}
       if(s.measureH&&!['cubo','esfera'].includes(s.shape))html+=segment([0,-H/2,0],[0,H/2,0],`h${s.hideAnswers?'':' = '+formatMeasure(H,s)}`,'#65428d',true,-24,0,'tick');
       if(s.measureB&&s.shape==='prisma')html+=segment([a/2,-H/2,-s.b/2],[a/2,-H/2,s.b/2],`b${s.hideAnswers?'':' = '+formatMeasure(s.b,s)}`,'#365c96',false,20,12,'tick');
-      if(regular){const mid=scale(add(base[0],base[1]),.5);html+=segment([0,-H/2,0],mid,`ap${s.hideAnswers?'':' = '+formatMeasure(norm(sub(mid,[0,-H/2,0])),s)}`,'#754813',true,0,-12);}
+      if(regular&&s.measureG!==false){const mid=scale(add(base[0],base[1]),.5);html+=segment([0,-H/2,0],mid,`ap${s.hideAnswers?'':' = '+formatMeasure(norm(sub(mid,[0,-H/2,0])),s)}`,'#754813',true,0,-12);}
     }
     for(const plane of s.planes){const ps=plane.ids.map(i=>cp[i]);if(ps.some(p=>!p))continue;try{const p=planeThrough(ps),cut=section(m.faces,p.normal,p.d);if(cut.points.length>=3)html+=`<polygon points="${points(cut.points)}" fill="#8e79b0" fill-opacity=".3" stroke="#65428d" stroke-width="2"/>`;}catch{}}
     for(let i=0;i<s.segments.length;i++){const seg=s.segments[i],[p,q]=seg.ids.map(j=>cp[j]);if(!p||!q)continue;const label=seg.name+(s.hideAnswers?'':' = '+(seg.value||formatMeasure(norm(sub(p,q)),s)));html+=segment(p,q,label,'#365c96',false,seg.dx,seg.dy,seg.ends);}

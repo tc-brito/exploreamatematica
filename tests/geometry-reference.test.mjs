@@ -28,3 +28,9 @@ test('XY camera projects X rightwards and Y upwards with the vertical Z axis per
  const x=at([0,0,1]),y=at([1,0,0]),z=at([0,1,0]);
  assert.ok(x[0]>o[0]);assert.ok(Math.abs(x[1]-o[1])<1e-7);assert.ok(y[1]<o[1]);assert.ok(Math.abs(y[0]-o[0])<1e-7);assert.ok(Math.hypot(z[0]-o[0],z[1]-o[1])<1e-7);
 });
+test('radical dimensions retain actual geometry and format their coefficients',async()=>{
+ const {formatMeasure,slantData}=await import('../assets/geometry-workbench-model.js');
+ for(const n of [2,3]){const s=sanitizeStudio({...defaults(),shape:'regularPyramid',a:10*Math.sqrt(n),h:6,radicalA:n});assert.equal(formatMeasure(s.a,s),'10√'+n);assert.ok(Math.abs(s.a-10*Math.sqrt(n))<1e-9);assert.ok(Number.isFinite(slantData(s).g));}
+ const s=sanitizeStudio({hiddenEdges:false,measureB:true});assert.equal(s.hiddenEdges,true);assert.equal(s.measureB,false);
+ const svg=renderSolid({...defaults(),shape:'regularPrism',showMeasures:true,measureG:false});assert.ok(!svg.includes('ap ='));
+});

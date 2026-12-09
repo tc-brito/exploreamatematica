@@ -3136,3 +3136,9 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench:not(.build-workbench) .workbench-header #appearance-control{flex-basis:100%;order:2}
 .geometry-workbench:not(.build-workbench) .workbench-header #restore-view{margin-left:auto}
 @media(max-width:600px){.geometry-workbench #studio-appearance .appearance-options>.check{min-height:44px}.geometry-workbench #appearance-control{flex-basis:100%}}
+.geometry-workbench .radical-options{display:inline-flex!important;flex:none!important;gap:3px!important;min-width:0}
+.geometry-workbench .radical-options button{min-width:24px;min-height:30px;font-size:11px;padding:3px;border-radius:4px}
+.geometry-workbench .radical-options [aria-checked=true]{background:var(--lime);color:var(--forest);border-color:var(--forest)}
+.geometry-workbench.comparison-study .solid-adjustments .field:has(.radical-options){grid-template-rows:32px 16px 30px;min-height:78px}
+.geometry-workbench.comparison-study .solid-adjustments .radical-options{grid-row:3;grid-column:1/-1;justify-content:center}
+.geometry-workbench.comparison-study .solid-adjustments:has(.radical-options){grid-auto-rows:84px;min-height:100px}

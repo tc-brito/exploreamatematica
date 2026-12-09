@@ -61,7 +61,7 @@ export function mountWorkbench(ctx){
     if(s.planes.length||s.angles.length)controls+=`<details class="control-section"><summary>Planos e ângulos (${s.planes.length+s.angles.length})</summary>${s.planes.map((p,i)=>`<p>Plano ${p.ids.map(j=>esc(pointName(s,j))).join('')}: <button data-remove-plane="${i}">Remover</button></p>`).join('')}${s.angles.map((p,i)=>`<p>Ângulo ${p.ids.map(j=>esc(pointName(s,j))).join('')}: <button data-remove-angle="${i}">Remover</button></p>`).join('')}</details>`;
   }
   controls+=`<div class="control-section visual-controls">${range('studio-transparency','Transparência',s.transparency,0,85,5,'%')}</div>`;
-  controls+=`<div id="studio-appearance" class="appearance-controls"><div class="appearance-options">${check('studio-showLabels','Nomear pontos',s.showLabels)}${check('studio-showVertices','Mostrar vértices',s.showVertices)}${check('studio-showMeasures','Mostrar medidas principais',s.showMeasures)}${check('studio-exact','Manter π e radicais',s.exact)}${check('studio-fill','Preencher faces',s.fill)}${check('studio-hiddenEdges','Arestas ocultas tracejadas',s.hiddenEdges)}<details><summary>Escolher medidas visíveis</summary><div class="visible-measures">${check('studio-measureA','Aresta / raio / lado',s.measureA)}${check('studio-measureH','Altura',s.measureH)}${check('studio-measureB','Largura',s.measureB)}${check('studio-measureG','Geratriz / apótema lateral',s.measureG)}</div></details></div></div>`;
+  controls+=`<div id="studio-appearance" class="appearance-controls"><div class="appearance-options">${check('studio-showLabels','Nomear pontos',s.showLabels)}${check('studio-showVertices','Mostrar vértices',s.showVertices)}${check('studio-showMeasures','Mostrar medidas principais',s.showMeasures)}${check('studio-exact','Manter π e radicais',s.exact)}${check('studio-fill','Preencher faces',s.fill)}<details><summary>Escolher medidas visíveis</summary><div class="visible-measures">${check('studio-measureA','Aresta / raio',s.measureA)}${check('studio-measureH','Altura',s.measureH)}${check('studio-measureG','Geratriz / apótema lateral',s.measureG)}</div></details></div></div>`;
   if(s.mode==='build')controls+=`<section class="control-section build-export"><h2>Baixar figura</h2><div class="coordinate-fields">${field('figure-width','Largura (cm)',s.widthCm,'number','min="3" max="30" step=".1"')}${field('figure-height','Altura (cm)',s.heightCm,'number','min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi.</p>${button('export-png','Baixar PNG','class="primary wide-button"')}${button('export-svg','Baixar SVG vetorial','class="wide-button"')}</section>`;
   if(s.mode==='build')controls+=`<details class="control-section build-row axis-controls"><summary>Eixos e grade</summary><div class="axis-toggles">${check('studio-showAxes','Eixos XYZ',s.showAxes)}${check('studio-showGrid','Grade no plano XY',s.showGrid)}</div><div class="axis-names">${field('axis-X','Nome de X',s.axisX,'text','maxlength="12"')}${field('axis-Y','Nome de Y',s.axisY,'text','maxlength="12"')}${field('axis-Z','Nome de Z',s.axisZ,'text','maxlength="12"')}</div><div class="axis-sizes">${field('axis-extent','Extensão (±)',s.axisExtent,'number','min="1" max="30" step="1"')}${field('axis-step','Intervalo',s.axisStep,'number','min=".5" max="10" step=".5"')}</div></details>`;
   const svg=(id,label)=>`<svg id="${id}" viewBox="0 0 600 400" role="img" aria-label="${label}" tabindex="0"></svg>`;
@@ -120,7 +120,10 @@ export function mountWorkbench(ctx){
   const dimensionKeys=['a','h','b','top','capHeight','g','secondG','secondA','secondH','secondB','tilt','azimuth','offset','revolutionAngle','wedgeAngle'];
   const geometricKeys=['a','h','b','top','capHeight','g'];
   const slantState=key=>key.startsWith('second')?comparison(s):s;
-  const dimensionValue=key=>['g','secondG'].includes(key)?slantData(slantState(key)).g:s[key];
+  const radicalKey=key=>({a:'radicalA',h:'radicalH',g:'radicalG',secondA:'secondRadicalA',secondH:'secondRadicalH',secondG:'secondRadicalG'}[key]);
+  const factor=key=>Math.sqrt(s[radicalKey(key)]||1);
+  const actualDimensionValue=key=>['g','secondG'].includes(key)?slantData(slantState(key)).g:s[key];
+  const dimensionValue=key=>actualDimensionValue(key)/factor(key);
   const dimensionText=value=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1,useGrouping:false}).format(value);
   const coupledKey=key=>key.startsWith('second')?({secondA:'a',secondH:'h',secondG:'g'}[key]):(['a','h','g'].includes(key)?key:null);
   const coupledState=key=>!nestedTool&&slantData(slantState(key))&&coupledKey(key);
@@ -128,14 +131,17 @@ export function mountWorkbench(ctx){
   const syncDimensions=()=>{for(const key of dimensionKeys){
     const el=$('#studio-'+key),num=$('#studio-'+key+'-number');if(!el)continue;
     const value=dimensionValue(key),baseKey=coupledState(key),state=slantState(key);
-    if(baseKey){const [min,max]=dimensionBounds(state,baseKey,state.dimensionDrivers);el.min=min;el.max=max;}
+    if(radicalKey(key)&&!baseKey){el.min=.5/factor(key);el.max=20/factor(key);}
+    if(baseKey){const [min,max]=dimensionBounds(state,baseKey,state.dimensionDrivers);el.min=min/factor(key);el.max=max/factor(key);}
     el.value=value;$('#studio-'+key+'-out').textContent=dimensionText(value);
     if(num){num.value=dimensionText(value);num.dataset.edited='false';const calculated=baseKey&&!dimensionPair(state.dimensionDrivers).includes(baseKey);num.classList.toggle('calculated-dimension',!!calculated);num.title=calculated?'Calculado a partir das duas últimas medidas editadas. Edite para escolher outra combinação.':'Editar medida';num.setAttribute('aria-description',num.title);}
   }const top=$('#studio-top');if(top)top.max=s.a;};
   function setDimension(key,value){
     if(key==='revolutionAngle')stopMotion();
     if(['revolutionAngle','wedgeAngle'].includes(key))value=Math.round(value);
-    const el=$('#studio-'+key),lo=+el.min,hi=key==='top'?s.a:key==='capHeight'?2*s.a:+el.max;
+    value*=factor(key);
+    const el=$('#studio-'+key),lo=radicalKey(key)?.5:+el.min*factor(key),hi=radicalKey(key)?20:key==='top'?s.a:key==='capHeight'?2*s.a:+el.max*factor(key);
+    let accepted=true;
     try{
       const baseKey=coupledState(key);
       if(baseKey){const state=slantState(key),drivers=dimensionPair(state.dimensionDrivers,baseKey);assignSolved(key,solveDimensions(state,drivers,{[baseKey]:value}));}
@@ -145,8 +151,8 @@ export function mountWorkbench(ctx){
         else s[key]=value;
       }
       s.top=Math.min(s.top,s.a);s.capHeight=Math.min(s.capHeight,2*s.a);if($('#studio-capHeight'))$('#studio-capHeight').max=2*s.a;
-    }catch(error){toast(error.message);}
-    syncDimensions();draw();
+    }catch(error){accepted=false;toast(error.message);}
+    syncDimensions();draw();return accepted;
   }
 
   for(const key of dimensionKeys){const el=$('#studio-'+key);if(!el)continue;
@@ -155,6 +161,7 @@ export function mountWorkbench(ctx){
     label.querySelector('output').hidden=true;
     label.querySelector('span').insertAdjacentHTML('beforeend',`<input id="studio-${key}-number" class="dimension-number" type="text" inputmode="decimal" aria-label="${esc(text)}: valor" value="${dimensionText(dimensionValue(key))}">`);
     const num=$('#studio-'+key+'-number');
+    if(radicalKey(key)){el.min=+el.min/factor(key);el.max=+el.max/factor(key);label.insertAdjacentHTML('beforeend',`<span class="radical-options">${[2,3].map(n=>`<button type="button" role="checkbox" aria-checked="${s[radicalKey(key)]===n}" aria-label="${esc(text)}: multiplicar por raiz de ${n}" data-radical="${n}">√${n}</button>`).join('')}</span>`);label.querySelectorAll('[data-radical]').forEach(btn=>btn.onclick=e=>{e.preventDefault();const prop=radicalKey(key),before=s[prop],coefficient=dimensionValue(key),n=+btn.dataset.radical;s[prop]=before===n?1:n;if(!setDimension(key,coefficient)){s[prop]=before;syncDimensions();}label.querySelectorAll('[data-radical]').forEach(b=>b.setAttribute('aria-checked',String(s[prop]===+b.dataset.radical)));});}
     num.dataset.edited='false';num.addEventListener('input',()=>num.dataset.edited='true');
     const commit=()=>{if(num.dataset.edited!=='true')return;const raw=num.value.trim().replace(',','.');setDimension(key,raw===''?NaN:Number(raw));};
     if(key==='revolutionAngle')num.addEventListener('input',stopMotion);
