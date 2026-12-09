@@ -230,3 +230,12 @@ export function reorderScenes(scenes,from,to,cursor){
   const active=scenes[cursor];const [moved]=scenes.splice(from,1);scenes.splice(to,0,moved);
   return active?scenes.indexOf(active):-1;
 }
+
+export function removeCreatedPoint(s,index){
+ if(!Number.isInteger(index)||index<0||index>=s.points.length)return false;
+ const removed=constructionPoints({...s,points:[]}).length+index;
+ s.points.splice(index,1);
+ for(const key of ['segments','planes','angles'])s[key]=s[key].filter(item=>!item.ids.includes(removed)).map(item=>({...item,ids:item.ids.map(id=>id>removed?id-1:id)}));
+ s.labels=Object.fromEntries(Object.entries(s.labels).filter(([id])=>+id!==removed).map(([id,label])=>[+id>removed?+id-1:+id,label]));
+ s.selected=[];s.vertexIndex=0;s.segmentIndex=0;return true;
+}

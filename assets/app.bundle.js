@@ -1925,6 +1925,17 @@
     scenes.splice(to, 0, moved);
     return active ? scenes.indexOf(active) : -1;
   }
+  function removeCreatedPoint(s, index) {
+    if (!Number.isInteger(index) || index < 0 || index >= s.points.length) return false;
+    const removed = constructionPoints({ ...s, points: [] }).length + index;
+    s.points.splice(index, 1);
+    for (const key of ["segments", "planes", "angles"]) s[key] = s[key].filter((item) => !item.ids.includes(removed)).map((item) => ({ ...item, ids: item.ids.map((id) => id > removed ? id - 1 : id) }));
+    s.labels = Object.fromEntries(Object.entries(s.labels).filter(([id]) => +id !== removed).map(([id, label]) => [+id > removed ? +id - 1 : +id, label]));
+    s.selected = [];
+    s.vertexIndex = 0;
+    s.segmentIndex = 0;
+    return true;
+  }
 
   // outputs/exploracao-matematica/assets/geometry-reference.js
   function referenceGeometry(s) {
@@ -2795,6 +2806,7 @@
       if (s.tool === "cavalieri") controls += `<div class="control-section task-adjustments"><h2>Se\xE7\xF5es correspondentes</h2>${sel("studio-cavalieri", "Experimento", { shear: "Prisma reto e prisma obl\xEDquo", cone: "Cilindro e cone: \xE1reas diferentes" }, s.cavalieri)}${range2("studio-level", "Altura do corte (t/h)", s.level, 0, 1, 0.01)}${s.cavalieri === "shear" ? range2("studio-shear", "Deslocamento do topo", s.shear, -8, 8, 0.1) : ""}</div>`;
     }
     if (s.mode === "build") controls += `<section class="control-section build-construction"><h2>Construir</h2><div class="build-tool-buttons" role="group" aria-label="Ferramentas de constru\xE7\xE3o">${[["segment", "Segmento"], ["plane", "Plano"], ["angle", "\xC2ngulo"]].map(([key, name]) => `<button data-build-tool="${key}" aria-pressed="${s.construction === key}">${name}</button>`).join("")}${button("open-coordinate-point", "Ponto por coordenadas")}</div><div hidden>${sel("studio-construction", "Ferramenta", { segment: "Segmento", plane: "Plano", angle: "\xC2ngulo" }, s.construction)}</div><p class="small" id="selection-hint"></p><div class="build-action-row">${sel("point-a", "Primeiro ponto", names2, 0)}${sel("point-b", s.construction === "angle" ? "V\xE9rtice do \xE2ngulo" : "Segundo ponto", names2, 1)}${s.construction !== "segment" ? sel("point-c", "Terceiro ponto", names2, 2) : ""}${button("create-construction", { segment: "Criar segmento", plane: "Criar plano", angle: "Criar \xE2ngulo" }[s.construction], 'class="primary"')}${button("clear-selection", "Limpar sele\xE7\xE3o")}</div></section><details id="coordinate-point-row" class="control-section build-row"><summary>Ponto por coordenadas</summary><div class="build-action-row">${field("point-x", "x", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-y", "y", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-z", "z", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-name", "Nome do ponto", "P")}${button("add-point", "Adicionar ponto")}</div></details>`;
+    if (s.mode === "build" && (s.points.length || s.segments.length || s.planes.length || s.angles.length)) controls += `<section class="control-section created-elements"><h2>Elementos criados</h2><ul>${[["points", "Ponto"], ["segments", "Segmento"], ["planes", "Plano"], ["angles", "\xC2ngulo"]].flatMap(([kind, label]) => s[kind].map((item, index) => `<li><span>${label} ${esc(kind === "points" ? item.name : item.ids.map((id) => pointName(s, id)).join("\u2013"))}</span><button data-delete-kind="${kind}" data-delete-index="${index}" aria-label="Excluir ${label.toLowerCase()} ${index + 1}">Excluir</button></li>`)).join("")}</ul></section>`;
     if (s.mode !== "explore") {
       const index = Math.min(Math.floor(s.vertexIndex), cp.length - 1), label = s.labels[index] || {};
       controls += `<details class="control-section build-row"><summary>V\xE9rtices e r\xF3tulos</summary><div class="label-controls">${sel("label-point", "Ponto", names2, index)}${field("label-name", "Nome", label.name || pointName(s, index), "text", 'maxlength="30"')}${range2("label-dx", "Posi\xE7\xE3o horizontal", label.dx ?? 10, -180, 180, 1)}${range2("label-dy", "Posi\xE7\xE3o vertical", label.dy ?? -12, -180, 180, 1)}</div></details>`;
@@ -3185,6 +3197,16 @@
       }
       seg.ids[i] = idx;
       draw();
+    });
+    document.querySelectorAll("[data-delete-kind]").forEach((el) => el.onclick = () => {
+      const kind = el.dataset.deleteKind, index = +el.dataset.deleteIndex;
+      if (kind === "points") removeCreatedPoint(s, index);
+      else if (["segments", "planes", "angles"].includes(kind) && s[kind][index]) {
+        s[kind].splice(index, 1);
+        s.segmentIndex = 0;
+        s.selected = [];
+      }
+      remount();
     });
     on("remove-segment", "click", () => {
       s.segments.splice(Math.min(s.segmentIndex, s.segments.length - 1), 1);
