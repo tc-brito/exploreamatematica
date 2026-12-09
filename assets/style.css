@@ -3018,3 +3018,24 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.comparison-study .solid-adjustments .field select{width:100%;flex:auto;min-height:30px;font-size:10px;padding:3px}
 .geometry-workbench.comparison-study .solid-adjustments .check{font-size:10px;white-space:normal;gap:3px}
 }
+
+/* Construction is a sequence of full-width, directly accessible tool rows. */
+.geometry-workbench.build-workbench .task-settings{display:flex;flex-direction:column;align-items:stretch;gap:0;max-height:42dvh;padding:0 14px;overflow:auto}
+.geometry-workbench.build-workbench .task-settings>.control-section{flex:none;width:100%;box-sizing:border-box;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.geometry-workbench.build-workbench .task-settings>.control-section>summary{padding:8px 0;min-height:36px;font-size:13px}
+.geometry-workbench.build-workbench .build-tool-buttons,.geometry-workbench.build-workbench .build-action-row{display:flex;align-items:end;flex-wrap:wrap;gap:8px 14px}
+.geometry-workbench.build-workbench .build-tool-buttons button{min-height:40px;padding:7px 16px}
+.geometry-workbench.build-workbench .build-tool-buttons [aria-pressed=true]{background:var(--lime);border-color:var(--forest);color:var(--forest)}
+.geometry-workbench.build-workbench .build-action-row .field,.geometry-workbench.build-workbench .build-action-row .studio-field{flex:0 1 150px;min-width:80px;margin:0}
+.geometry-workbench.build-workbench .build-action-row button{min-height:38px}
+.geometry-workbench.build-workbench #selection-hint{margin:8px 0;font-size:12px}
+.geometry-workbench.build-workbench .build-export{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;order:-1}
+.geometry-workbench.build-workbench .build-export h2{margin:0}
+.geometry-workbench.build-workbench .build-export .coordinate-fields{display:flex;gap:10px}
+.geometry-workbench.build-workbench .build-export .studio-field{width:90px;margin:0}
+.geometry-workbench.build-workbench .build-export .small{flex-basis:100%;order:2;margin:0}
+.geometry-workbench.build-workbench .build-export button{width:auto;min-height:38px;margin:0;padding:8px 14px}
+.geometry-workbench.build-workbench .build-row[open]>.field,.geometry-workbench.build-workbench .build-row[open]>.studio-field{display:inline-flex;flex-direction:column;vertical-align:top;width:180px;margin:8px 16px 8px 0}
+@media(max-width:600px){.geometry-workbench.build-workbench .task-settings{max-height:44dvh}.geometry-workbench.build-workbench .build-tool-buttons button,.geometry-workbench.build-workbench .build-export button{min-height:44px}.geometry-workbench.build-workbench .build-row[open]>.field,.geometry-workbench.build-workbench .build-row[open]>.studio-field{width:100%;margin-right:0}}
+.geometry-workbench.build-workbench .task-settings{flex-wrap:nowrap;overflow-x:hidden;overflow-y:auto}
+.geometry-workbench.build-workbench .task-settings>.control-section{flex-shrink:0;max-width:100%}

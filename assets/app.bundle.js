@@ -2687,7 +2687,7 @@
   // outputs/exploracao-matematica/assets/geometry-workbench.js
   var TOOLS = EXPERIENCES;
   var expandedTransfer = null;
-  var MODES = { explore: "Explorar", build: "Construir", figure: "Preparar figura" };
+  var MODES = { explore: "Explorar", build: "Construir" };
   var download = (content, name, type) => {
     const url = URL.createObjectURL(new Blob([content], { type })), a = document.createElement("a");
     a.href = url;
@@ -2700,7 +2700,7 @@
   var solidButtons = (selected, target = "primary", options = VISIBLE_SHAPES) => `<div class="solid-buttons${options === PLATONIC_NAMES ? " platonic-buttons" : ""}" role="group" aria-label="${target === "secondary" ? "S\xF3lido da direita" : "S\xF3lido da esquerda"}">${Object.entries(options).map(([key, label]) => `<button id="solid-${target}-${key}" data-solid="${key}" data-solid-target="${target}" aria-pressed="${key === selected}" title="${esc(label)}">${esc(label.replace(" regular", "").replace("Cubo \xB7 Hexaedro", "Hexaedro"))}</button>`).join("")}</div>`;
   var cameraButtons = (target = "primary") => `<div class="camera-buttons" role="group" aria-label="${target === "secondary" ? "Vistas do s\xF3lido da direita" : "Vistas r\xE1pidas"}">${[["front", "Frente"], ["top", "Topo"], ["perspective", "Perspectiva"]].map(([id, label]) => `<button data-camera="${id}" data-view-target="${target}">${label}</button>`).join("")}</div>`;
   function modeNav(mode) {
-    return `<div class="studio-modes" role="group" aria-label="Tarefa de geometria">${Object.entries(MODES).map(([id, name]) => `<button data-mode="${id}" aria-pressed="${mode === id}">${name}</button>`).join("")}</div>`;
+    return `<div class="studio-modes" role="group" aria-label="Tarefa de geometria">${Object.entries(MODES).map(([id, name]) => `<button data-mode="${id}" aria-pressed="${(mode === "figure" ? "build" : mode) === id}">${name}</button>`).join("")}</div>`;
   }
   function getScenes() {
     try {
@@ -2712,6 +2712,7 @@
   function mountWorkbench(ctx) {
     const { $: $2, state: state2, render: render2, shell: shell2, common: common2, select: select2, range: range2, check: check2, toast: toast2, fmt: fmt2 } = ctx;
     let s = state2.geometry.studio = sanitizeStudio(state2.geometry.studio || { shape: state2.geometry.type, a: state2.geometry.a, b: state2.geometry.b, h: state2.geometry.h });
+    if (s.mode === "figure") s.mode = "build";
     if (s.tool === "cavalieri" && s.mode === "explore") s.shape = s.cavalieri === "cone" ? "cilindro" : "prisma";
     if (["decompose", "scale"].includes(s.tool)) s.tool = "pair";
     if (s.tool === "legacy") {
@@ -2764,19 +2765,19 @@
       if (s.tool === "nested") controls += `<div class="control-section task-adjustments"><h2>Rela\xE7\xE3o entre s\xF3lidos</h2>${sel("studio-nested", "Constru\xE7\xE3o", NESTED_TYPES, s.nested)}${s.nested === "cylinderSphere" ? range2("studio-nestedRatio", "Meia altura / raio da esfera", s.nestedRatio, 0.1, 0.95, 0.01) : ""}<p class="small">${esc(nestedSolids(s).relation)}</p></div>`;
       if (s.tool === "cavalieri") controls += `<div class="control-section task-adjustments"><h2>Se\xE7\xF5es correspondentes</h2>${sel("studio-cavalieri", "Experimento", { shear: "Prisma reto e prisma obl\xEDquo", cone: "Cilindro e cone: \xE1reas diferentes" }, s.cavalieri)}${range2("studio-level", "Altura do corte (t/h)", s.level, 0, 1, 0.01)}${s.cavalieri === "shear" ? range2("studio-shear", "Deslocamento do topo", s.shear, -8, 8, 0.1) : ""}</div>`;
     }
-    if (s.mode === "build") controls += `<div class="control-section"><h2>Construir com pontos</h2>${sel("studio-construction", "Ferramenta", { segment: "Segmento \xB7 dois pontos", plane: "Plano \xB7 tr\xEAs pontos", angle: "\xC2ngulo \xB7 tr\xEAs pontos" }, s.construction)}<p class="small" id="selection-hint">Selecione os pontos na figura ou pelos campos. No \xE2ngulo, o segundo ponto \xE9 o v\xE9rtice.</p>${sel("point-a", "Primeiro ponto", names2, 0)}${sel("point-b", "Segundo ponto", names2, 1)}${sel("point-c", "Terceiro ponto", names2, 2)}${button("create-construction", "Criar constru\xE7\xE3o", 'class="wide-button"')}${button("clear-selection", "Limpar sele\xE7\xE3o", 'class="wide-button"')}<details><summary>Ponto por coordenadas</summary><div class="coordinate-fields">${field("point-x", "x", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-y", "y", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-z", "z", 0, "number", 'min="-100" max="100" step=".1"')}</div>${field("point-name", "Nome do ponto", "P")}${button("add-point", "Adicionar ponto")}</details></div>`;
+    if (s.mode === "build") controls += `<section class="control-section build-construction"><h2>Construir</h2><div class="build-tool-buttons" role="group" aria-label="Ferramentas de constru\xE7\xE3o">${[["segment", "Segmento"], ["plane", "Plano"], ["angle", "\xC2ngulo"]].map(([key, name]) => `<button data-build-tool="${key}" aria-pressed="${s.construction === key}">${name}</button>`).join("")}${button("open-coordinate-point", "Ponto por coordenadas")}</div><div hidden>${sel("studio-construction", "Ferramenta", { segment: "Segmento", plane: "Plano", angle: "\xC2ngulo" }, s.construction)}</div><p class="small" id="selection-hint"></p><div class="build-action-row">${sel("point-a", "Primeiro ponto", names2, 0)}${sel("point-b", s.construction === "angle" ? "V\xE9rtice do \xE2ngulo" : "Segundo ponto", names2, 1)}${s.construction !== "segment" ? sel("point-c", "Terceiro ponto", names2, 2) : ""}${button("create-construction", { segment: "Criar segmento", plane: "Criar plano", angle: "Criar \xE2ngulo" }[s.construction], 'class="primary"')}${button("clear-selection", "Limpar sele\xE7\xE3o")}</div></section><details id="coordinate-point-row" class="control-section build-row"><summary>Ponto por coordenadas</summary><div class="build-action-row">${field("point-x", "x", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-y", "y", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-z", "z", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-name", "Nome do ponto", "P")}${button("add-point", "Adicionar ponto")}</div></details>`;
     if (s.mode !== "explore") {
       const index = Math.min(Math.floor(s.vertexIndex), cp.length - 1), label = s.labels[index] || {};
-      controls += `<details open class="control-section"><summary>V\xE9rtices e r\xF3tulos</summary>${sel("label-point", "Ponto", names2, index)}${field("label-name", "Nome", label.name || pointName(s, index), "text", 'maxlength="30"')}${range2("label-dx", "Posi\xE7\xE3o horizontal", label.dx ?? 10, -180, 180, 1)}${range2("label-dy", "Posi\xE7\xE3o vertical", label.dy ?? -12, -180, 180, 1)}<p class="small">Voc\xEA tamb\xE9m pode arrastar o texto na figura.</p></details>`;
+      controls += `<details class="control-section build-row"><summary>V\xE9rtices e r\xF3tulos</summary>${sel("label-point", "Ponto", names2, index)}${field("label-name", "Nome", label.name || pointName(s, index), "text", 'maxlength="30"')}${range2("label-dx", "Posi\xE7\xE3o horizontal", label.dx ?? 10, -180, 180, 1)}${range2("label-dy", "Posi\xE7\xE3o vertical", label.dy ?? -12, -180, 180, 1)}<p class="small">Voc\xEA tamb\xE9m pode arrastar o texto na figura.</p></details>`;
       if (s.segments.length) {
         const i = Math.min(Math.floor(s.segmentIndex), s.segments.length - 1), seg = s.segments[i];
-        controls += `<details open class="control-section"><summary>Segmentos e medidas</summary>${sel("segment-select", "Segmento", Object.fromEntries(s.segments.map((x, j) => [j, x.name])), i)}${sel("segment-start", "Extremidade inicial", names2, seg.ids[0])}${sel("segment-end", "Extremidade final", names2, seg.ids[1])}${field("segment-name", "Identifica\xE7\xE3o", seg.name, "text", 'maxlength="30"')}${field("segment-value", "Medida personalizada (vazio = c\xE1lculo)", seg.value, "text", 'placeholder="Ex.: 4\u221A2" maxlength="40"')}${sel("segment-ends", "Marca nas extremidades", { dot: "Pontos", arrow: "Setas", tick: "Tra\xE7os", none: "Sem marca" }, seg.ends)}${range2("segment-dx", "Posi\xE7\xE3o horizontal do r\xF3tulo", seg.dx, -180, 180, 1)}${range2("segment-dy", "Posi\xE7\xE3o vertical do r\xF3tulo", seg.dy, -180, 180, 1)}${button("remove-segment", "Remover segmento")}</details>`;
+        controls += `<details class="control-section build-row"><summary>Segmentos e medidas</summary>${sel("segment-select", "Segmento", Object.fromEntries(s.segments.map((x, j) => [j, x.name])), i)}${sel("segment-start", "Extremidade inicial", names2, seg.ids[0])}${sel("segment-end", "Extremidade final", names2, seg.ids[1])}${field("segment-name", "Identifica\xE7\xE3o", seg.name, "text", 'maxlength="30"')}${field("segment-value", "Medida personalizada (vazio = c\xE1lculo)", seg.value, "text", 'placeholder="Ex.: 4\u221A2" maxlength="40"')}${sel("segment-ends", "Marca nas extremidades", { dot: "Pontos", arrow: "Setas", tick: "Tra\xE7os", none: "Sem marca" }, seg.ends)}${range2("segment-dx", "Posi\xE7\xE3o horizontal do r\xF3tulo", seg.dx, -180, 180, 1)}${range2("segment-dy", "Posi\xE7\xE3o vertical do r\xF3tulo", seg.dy, -180, 180, 1)}${button("remove-segment", "Remover segmento")}</details>`;
       }
       if (s.planes.length || s.angles.length) controls += `<details class="control-section"><summary>Planos e \xE2ngulos (${s.planes.length + s.angles.length})</summary>${s.planes.map((p, i) => `<p>Plano ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-plane="${i}">Remover</button></p>`).join("")}${s.angles.map((p, i) => `<p>\xC2ngulo ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-angle="${i}">Remover</button></p>`).join("")}</details>`;
     }
     controls += `<div class="control-section visual-controls">${range2("studio-transparency", "Transpar\xEAncia", s.transparency, 0, 85, 5, "%")}</div>`;
     if (s.tool !== "platonic") controls += `<details id="studio-appearance" class="appearance-controls" ${s.mode === "figure" ? "open" : ""}><summary>Apar\xEAncia e medidas</summary><div class="appearance-options">${check2("studio-showLabels", "Nomear pontos", s.showLabels)}${check2("studio-showMeasures", "Mostrar medidas principais", s.showMeasures)}${check2("studio-exact", "Manter \u03C0 e radicais", s.exact)}${check2("studio-hideAnswers", "Ocultar valores; manter letras", s.hideAnswers)}${check2("studio-fill", "Preencher faces", s.fill)}${check2("studio-hiddenEdges", "Arestas ocultas tracejadas", s.hiddenEdges)}<details><summary>Escolher medidas vis\xEDveis</summary><div class="visible-measures">${check2("studio-measureA", "Aresta / raio / lado", s.measureA)}${check2("studio-measureH", "Altura", s.measureH)}${check2("studio-measureB", "Largura", s.measureB)}${check2("studio-measureG", "Geratriz / ap\xF3tema lateral", s.measureG)}</div></details></div></details>`;
-    if (s.mode === "figure") controls += `<div class="control-section"><h2>Exportar figura</h2><div class="coordinate-fields">${field("figure-width", "Largura (cm)", s.widthCm, "number", 'min="3" max="30" step=".1"')}${field("figure-height", "Altura (cm)", s.heightCm, "number", 'min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi. A propor\xE7\xE3o da figura \xE9 preservada.</p>${button("export-png", "Baixar PNG", 'class="primary wide-button"')}${button("export-svg", "Baixar SVG vetorial", 'class="wide-button"')}</div>`;
+    if (s.mode === "build") controls += `<section class="control-section build-export"><h2>Baixar figura</h2><div class="coordinate-fields">${field("figure-width", "Largura (cm)", s.widthCm, "number", 'min="3" max="30" step=".1"')}${field("figure-height", "Altura (cm)", s.heightCm, "number", 'min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi. A propor\xE7\xE3o da figura \xE9 preservada.</p>${button("export-png", "Baixar PNG", 'class="primary wide-button"')}${button("export-svg", "Baixar SVG vetorial", 'class="wide-button"')}</section>`;
     const svg = (id, label) => `<svg id="${id}" viewBox="0 0 600 400" role="img" aria-label="${label}" tabindex="0"></svg>`;
     const content = `<div class="workbench-header"><strong id="studio-title" class="visually-hidden"></strong><div id="experience-control"></div><div id="appearance-control"></div>${button("restore-view", "Restaurar visualiza\xE7\xE3o")}</div><div id="task-settings" class="task-settings">${controls}</div><div class="viewport-controls">${comparing ? "" : cameraButtons()}${nestedTool || s.tool === "cavalieri" || s.tool === "compare" ? "" : solidButtons(s.shape, "primary", s.tool === "platonic" ? PLATONIC_NAMES : s.tool === "revolution" ? REVOLUTION_SHAPES : VISIBLE_SHAPES)}<label id="panel-layout-label">Pain\xE9is<select id="panel-layout"><option value="equal">Equilibrados</option><option value="solid">Priorizar s\xF3lido</option><option value="secondary">Priorizar representa\xE7\xE3o</option><option value="onlySolid">S\xF3 s\xF3lido</option><option value="onlySecondary">S\xF3 representa\xE7\xE3o</option></select></label></div><div class="fullscreen-controls" role="group" aria-label="Ajustes do s\xF3lido"><div id="fullscreen-control-content"></div></div><div class="studio-canvases" id="studio-canvases"><figure>${comparing ? `<div class="comparison-head">${solidButtons(s.shape)}${cameraButtons()}</div><div id="compare-primary-controls" class="solid-adjustments" role="group" aria-label="Ajustes do s\xF3lido da esquerda"></div>` : ""}<figcaption id="caption-a"></figcaption>${svg("studio-solid", "S\xF3lido interativo: arraste para girar; setas giram a c\xE2mera")}</figure><figure id="second-figure">${comparing ? `<div class="comparison-head">${solidButtons(s.second, "secondary")}${cameraButtons("secondary")}</div><div id="compare-secondary-controls" class="solid-adjustments" role="group" aria-label="Ajustes do s\xF3lido da direita">${comparisonDimensions(s).filter(({ key }) => !["cubo", "esfera"].includes(s.second) || key !== "secondA").map(({ key, label, value }) => range2("studio-" + key, label, value, 0.5, 20, 0.1)).join("")}${slantRange(comparison(s), "studio-secondG")}${s.second.startsWith("regular") ? sel("studio-secondN", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.secondN) : ""}${range2("studio-secondTransparency", "Transpar\xEAncia", s.secondTransparency, 0, 85, 5, "%")}</div>` : ""}<figcaption id="caption-b"></figcaption>${svg("studio-secondary", "Representa\xE7\xE3o correspondente")}</figure></div><div class="studio-toolbar"><span id="studio-hint">Arraste para girar \xB7 Selecione uma face para relacion\xE1-la</span><div>${button("studio-zoom-out", "\u2212", 'aria-label="Diminuir figura"')}${button("studio-zoom-in", "+", 'aria-label="Ampliar figura"')}${expandButton()}</div></div><div id="face-picker" class="face-picker" aria-label="Selecionar face"></div><div id="studio-results" class="studio-results" aria-live="polite"></div><div id="studio-explanation" class="studio-explanation"></div><details class="lesson-sequence" ${Number.isInteger(state2.geometry.studioSceneIndex) ? "open" : ""}><summary>Cenas e sequ\xEAncia de aula <span id="scene-count"></span></summary><div class="scene-tools">${field("scene-title", "T\xEDtulo da cena", s.sceneTitle, "text", 'maxlength="80"')}${sel("scene-phase", "Etapa", { Hip\u00F3tese: "Hip\xF3tese", Experimento: "Experimento", Conclus\u00E3o: "Conclus\xE3o" }, s.scenePhase)}${button("save-scene", "Guardar cena")}</div><ol id="scene-list" class="scene-list"></ol><div class="inline-actions">${button("scene-prev", "Cena anterior")}${button("scene-next", "Pr\xF3xima cena")}${button("export-scenes", "Salvar aula em arquivo")}${button("import-scenes", "Abrir arquivo de aula")}<input hidden id="scene-file" type="file" accept="application/json,.json"></div><p class="small" id="scene-status">As cenas ficam neste navegador. Salve o arquivo para transportar a aula.</p></details>`;
     const markup = shell2("Geometria espacial", "Relacione representa\xE7\xF5es, construa argumentos e prepare suas figuras.", "", content, modeNav(s.mode));
@@ -2789,9 +2790,11 @@
       transfer.element.innerHTML = template.content.querySelector(".stage-column").innerHTML;
     } else $2("#main").innerHTML = markup;
     $2(".workspace").classList.add("geometry-workbench");
+    $2(".workspace").classList.toggle("build-workbench", s.mode === "build");
     $2("#lab-controls").classList.add("extended-controls");
     $2("#studio-tool")?.closest("label") && $2("#experience-control").append($2("#studio-tool").closest("label"));
     if ($2("#studio-appearance")) $2("#appearance-control").append($2("#studio-appearance"));
+    if (s.mode === "build") $2("#task-settings").prepend($2(".build-export"));
     function closeAppearance() {
       const appearance2 = $2("#studio-appearance");
       if (!appearance2?.open) return false;
@@ -2837,10 +2840,19 @@
       s.selected = [];
       s.face = "";
     };
+    document.querySelectorAll("[data-build-tool]").forEach((el) => el.onclick = () => {
+      s.construction = el.dataset.buildTool;
+      s.selected = [];
+      remount();
+    });
+    on("open-coordinate-point", "click", () => {
+      const row = $2("#coordinate-point-row");
+      row.open = true;
+      $2("#point-x").focus();
+    });
     document.querySelectorAll("[data-mode]").forEach((el) => el.onclick = () => {
       s.mode = el.dataset.mode;
-      if (s.mode === "figure") {
-        s.fill = true;
+      if (s.mode === "build") {
         s.showLabels = true;
       }
       s.selected = [];
@@ -3203,6 +3215,7 @@
     async function exportFigure(type) {
       try {
         const copy = $2("#studio-solid").cloneNode(true);
+        copy.querySelectorAll(".dimension-highlight").forEach((el) => el.remove());
         copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
         copy.setAttribute("width", s.widthCm + "cm");
         copy.setAttribute("height", s.heightCm + "cm");
@@ -3485,7 +3498,7 @@
             explanation += `<p>${esc(a.name)} ${r || "e"} ${esc(b.name)}: ${r === "\u2225" ? "segmentos paralelos" : r === "\u22A5" ? "segmentos perpendiculares" : "sem rela\xE7\xE3o de paralelismo ou perpendicularidade"}.</p>`;
           }
         }
-        $2("#selection-hint").textContent = s.selected.length ? "Selecionados: " + s.selected.map((i) => pointName(s, i)).join(", ") : "Selecione os pontos na figura ou pelos campos. No \xE2ngulo, o segundo ponto \xE9 o v\xE9rtice.";
+        $2("#selection-hint").textContent = s.selected.length ? "Selecionados: " + s.selected.map((i) => pointName(s, i)).join(", ") : s.construction === "angle" ? "Selecione tr\xEAs pontos. O segundo \xE9 o v\xE9rtice do \xE2ngulo." : s.construction === "plane" ? "Selecione tr\xEAs pontos para definir o plano." : "Selecione dois pontos para criar o segmento.";
       }
       $2(".geometry-workbench").classList.toggle("comparison-study", tool === "compare");
       $2(".geometry-workbench").classList.toggle("face-study", tool === "pair");
