@@ -20,3 +20,9 @@ test('the default cube has no edge measurement while other solid measurements re
  assert.doesNotMatch(renderSolid({...defaults(),shape:'cubo',a:10,showMeasures:true}),/a = 10/);
  assert.match(renderSolid({...defaults(),shape:'cilindro',a:4,h:6,showMeasures:true}),/r = 4/);
 });
+
+test('slant annotations match the lateral segment and honor visible-measure settings',()=>{
+ const s={...defaults(),shape:'cone',a:3,h:4,showMeasures:true};
+ assert.match(renderSolid(s),/g = 5/);assert.match(renderSolid({...s,showMeasures:false},{dimensionOnly:'g'}),/g = 5/);assert.doesNotMatch(renderSolid(s,{dimensionOnly:'g'}),/g = 5/);
+ assert.doesNotMatch(renderSolid({...s,measureG:false}),/g = 5/);assert.doesNotMatch(renderSolid({...s,hideAnswers:true}),/g = 5/);
+});

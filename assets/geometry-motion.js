@@ -1,3 +1,4 @@
+import { slantData } from './geometry-workbench-model.js';
 import { featureEdges } from './geometry-appearance.js';
 import {revolutionMesh,revolutionProfile,revolvePoint} from './geometry-model.js';
 import {project,renderSolid} from './geometry-workbench-render.js';
@@ -26,6 +27,7 @@ export function renderRevolution(s,flat=false,span=revolutionSpan(s)){
   const transform=p=>flat?p:revolvePoint(p,0,s.revolutionAxis),value=(name,n)=>name+(s.hideAnswers?'':' = '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}).format(n));
   const dimension=(p,q,label,dx,dy)=>{const a=at(transform(p)),b=at(transform(q)),x=(a[0]+b[0])/2+dx,y=(a[1]+b[1])/2+dy;return `<g class="motion-measure" pointer-events="none"><path d="M${a}L${b}" stroke="#754813" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x}" y="${y}" text-anchor="middle" font-size="16" fill="#754813" paint-order="stroke" stroke="#fff" stroke-width="3">${label}</text></g>`;};
   const y=shape==='esfera'?0:-s.h/2;
+  if(s.measureG!==false&&shape==='cone'){const data=slantData({...s,shape});html+=dimension(data.p,data.q,value('g',data.g),24,0);}
   if(s.measureA)html+=dimension([0,y,0],[s.a,y,0],value('r',s.a),0,22);
   if(s.measureH&&shape!=='esfera')html+=dimension([0,-s.h/2,0],[0,s.h/2,0],value('h',s.h),-30,0);
  }

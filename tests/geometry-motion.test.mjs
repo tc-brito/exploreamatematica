@@ -13,7 +13,7 @@ test('revolution stays finite from planar profile to a full turn on both axes',(
 });
 test('motion preferences survive shared-state restoration',()=>{
  const s=sanitizeStudio({...defaults(),tool:'revolution',motion:'rotate',revolutionAngle:270,revolutionAxis:'x'});
- assert.equal(s.tool,'revolution');assert.equal(s.motion,'rotate');assert.equal(s.revolutionAxis,'x');assert.equal(s.revolutionAngle,270);
+ assert.equal(s.tool,'revolution');assert.equal(s.motion,'revolve');assert.equal(s.revolutionAxis,'x');assert.equal(s.revolutionAngle,270);
 });
 test('nested AR keeps both components concentric and makes the exterior transparent',()=>{
  for(const nested of ['sphereCube','coneCylinder','cylinderSphere']){

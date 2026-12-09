@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,sanitizeStudio,comparison,comparisonDimensions,measures,VISIBLE_SHAPES,REVOLUTION_SHAPES} from '../assets/geometry-workbench-model.js';
+import {defaults,sanitizeStudio,comparison,comparisonDimensions,measures,VISIBLE_SHAPES,REVOLUTION_SHAPES,EXPERIENCES,slantData,heightFromSlant} from '../assets/geometry-workbench-model.js';
 test('cube and sphere have fixed dimensions while adjustable experiments keep their reference radius',()=>{
  for(const shape of ['cubo','esfera'])for(const a of [.5,4,20]){
   const s=sanitizeStudio({...defaults(),shape,a,capHeight:99});assert.equal(s.a,10);assert.equal(s.capHeight,20);
@@ -40,4 +40,21 @@ test('old comparison links become independent dimensions and contours remain ena
 test('solid choices follow the classroom order and revolution only accepts round solids',()=>{
  assert.deepEqual(Object.keys(VISIBLE_SHAPES),['cubo','regularPrism','cilindro','regularPyramid','cone','esfera']);assert.deepEqual(Object.keys(REVOLUTION_SHAPES),['cilindro','cone','esfera']);
  for(const shape of Object.keys(VISIBLE_SHAPES))for(const motion of ['rotate','revolve']){const s=sanitizeStudio({...defaults(),tool:'revolution',shape,motion});assert.ok(Object.hasOwn(REVOLUTION_SHAPES,s.shape));}
+});
+
+test('revolution stays fixed for older scenes and experiences follow the requested classroom sequence',()=>{
+ assert.deepEqual(Object.keys(EXPERIENCES),['platonic','pair','compare','slice','revolution','nested','cavalieri']);
+ const s=sanitizeStudio({...defaults(),tool:'revolution',motion:'rotate',shape:'esfera',spherePart:'wedge'});assert.equal(s.motion,'revolve');assert.equal(s.spherePart,'whole');
+ assert.equal(defaults().nested,'cylinderSphere');assert.equal(sanitizeStudio({nested:'invalid'}).nested,'cylinderSphere');
+});
+test('slant controls respect the right triangle for cones, regular pyramids and their frusta',()=>{
+ for(const shape of ['cone','regularPyramid','piramide'])for(const n of [3,4,5,6])for(const a of [.5,4,20])for(const h of [.5,4,20])for(const frustum of [false,true]){
+  const s={...defaults(),shape,n,a,h,frustum,top:a*.4},d=slantData(s),g=measures(s).g;
+  assert.ok(Math.abs(d.g-g)<1e-9);assert.ok(Math.abs(Math.hypot(...d.p.map((x,i)=>x-d.q[i]))-g)<1e-9);assert.ok(Math.abs(heightFromSlant(s,g)-h)<1e-8);
+  assert.ok(Math.abs(heightFromSlant(s,d.min)-.5)<1e-8);assert.ok(Math.abs(heightFromSlant(s,d.max)-20)<1e-8);
+  assert.throws(()=>heightFromSlant(s,d.min-.01),RangeError);assert.throws(()=>heightFromSlant(s,d.max+.01),RangeError);assert.throws(()=>heightFromSlant(s,NaN),RangeError);
+ }
+ const cone={...defaults(),shape:'cone',a:3,h:9};assert.equal(heightFromSlant(cone,5),4);
+ const pyramid={...defaults(),shape:'regularPyramid',n:4,a:6,h:9};assert.ok(Math.abs(heightFromSlant(pyramid,5)-4)<1e-9);
+ const frustum={...defaults(),shape:'cone',a:5,top:2,frustum:true};assert.equal(heightFromSlant(frustum,5),4);
 });
