@@ -3147,3 +3147,12 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.comparison-study .solid-adjustments .field:has(.radical-options){grid-template-columns:minmax(0,1fr) 36px auto;grid-template-rows:32px 16px;min-height:48px}
 .geometry-workbench.comparison-study .solid-adjustments .radical-options{grid-column:3;grid-row:1;align-self:center}
 .geometry-workbench.comparison-study .solid-adjustments:has(.radical-options){grid-auto-rows:60px;min-height:76px}
+.geometry-workbench #studio-appearance .appearance-options{justify-content:center}
+.geometry-workbench .header-view-actions{display:flex;flex-direction:column;gap:6px;margin-left:auto;flex-shrink:0}
+.geometry-workbench #fullscreen-reset{display:none}
+.geometry-workbench .expanded-visual #fullscreen-reset{display:block;min-height:34px}
+.geometry-workbench .workbench-header #panel-layout-label{margin-left:10px;margin-right:auto;order:0;flex:none}
+.geometry-workbench .workbench-header .header-view-actions #restore-view{margin-left:0}
+.geometry-workbench .workbench-header #experience-control{flex:none}
+.geometry-workbench #appearance-control{order:2;flex-basis:100%}
+@media(max-width:600px){.geometry-workbench .workbench-header #experience-control{flex-basis:100%}.geometry-workbench .workbench-header #panel-layout-label{margin-left:0}}
