@@ -3167,3 +3167,12 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(max-width:999px){.geometry-workbench.comparison-study .solid-adjustments{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.geometry-workbench.comparison-study .solid-adjustments{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1000px) and (max-width:1600px){.geometry-workbench.comparison-study .solid-adjustments:has(.radical-options),.geometry-workbench.comparison-study .solid-adjustments{min-height:calc(var(--comparison-rows,2)*64px + (var(--comparison-rows,2) - 1)*6px + 16px)}}
+.geometry-workbench .viewport-controls>.platonic-info{display:flex;align-items:center;gap:12px;margin:0 0 0 12px;padding:0;border:0;flex-wrap:wrap}
+.geometry-workbench .viewport-controls>.platonic-info h2,.geometry-workbench .viewport-controls>.platonic-info p{display:none}
+.geometry-workbench .viewport-controls>.platonic-info dl{display:flex;align-items:center;gap:12px;margin:0;min-width:0}
+.geometry-workbench .viewport-controls>.platonic-info dl>div{display:flex;align-items:baseline;gap:5px;text-align:center}
+.geometry-workbench .viewport-controls>.platonic-info dt{font-size:11px;margin:0}
+.geometry-workbench .viewport-controls>.platonic-info dd{font-size:14px;font-weight:700;margin:0}
+.geometry-workbench .viewport-controls>.platonic-info .platonic-euler{display:flex;align-items:center;gap:10px;font-size:11px;margin:0}
+.geometry-workbench .viewport-controls>.platonic-info .platonic-euler strong{font-size:12px}
+@media(max-width:600px){.geometry-workbench .viewport-controls>.platonic-info{margin:4px 0;width:100%;justify-content:center}}

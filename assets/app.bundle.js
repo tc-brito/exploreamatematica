@@ -3557,6 +3557,7 @@
       $2("#studio-canvases").style.setProperty("--comparison-rows", rows);
     }
     if (!comparing) $2("#experience-control").after($2("#panel-layout-label"));
+    if (s.tool === "platonic" && $2(".platonic-info")) $2(".viewport-controls").append($2(".platonic-info"));
     if (transfer) {
       layout = transfer.layout || "equal";
       $2("#panel-layout").value = layout;
