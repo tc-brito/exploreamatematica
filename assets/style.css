@@ -3104,3 +3104,5 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.build-workbench .build-row:has(#label-point) .field>span{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;white-space:normal}
 .geometry-workbench.build-workbench .build-row:has(#label-point) input[type=range]{width:100%;margin:8px 0}
 .geometry-workbench.build-workbench .build-row:has(#label-point)>.small{grid-column:1/-1;min-width:0;width:auto;font-size:11px;line-height:1.5;margin:0;text-align:center}
+.geometry-workbench .build-export input[type=number]{text-align:center;text-align-last:center;appearance:textfield;-moz-appearance:textfield;padding-inline:6px}
+.geometry-workbench .build-export input[type=number]::-webkit-inner-spin-button,.geometry-workbench .build-export input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
