@@ -2813,6 +2813,7 @@
     }
     if (s.mode === "build" && $2("#studio-appearance")) $2("#studio-appearance").open = true;
     function closeAppearance() {
+      if (s.mode === "build") return false;
       const appearance2 = $2("#studio-appearance");
       if (!appearance2?.open) return false;
       appearance2.open = false;

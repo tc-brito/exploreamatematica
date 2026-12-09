@@ -3087,3 +3087,5 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.build-workbench #studio-appearance .appearance-options>.check{font-size:11px;white-space:nowrap;min-height:32px;margin:0}
 .geometry-workbench.build-workbench #studio-appearance .appearance-options>details{font-size:11px}
 .geometry-workbench.build-workbench .workbench-header{align-items:center;gap:10px}
+.geometry-workbench.build-workbench .build-row:has(#label-point)[open]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.geometry-workbench.build-workbench .build-row:has(#label-point) input,.geometry-workbench.build-workbench .build-row:has(#label-point) select{min-width:0;width:100%;padding:5px;box-sizing:border-box;font-size:11px}
