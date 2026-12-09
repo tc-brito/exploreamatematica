@@ -22,3 +22,9 @@ test('vertex letters follow the label toggle while construction points remain se
  const hidden=renderSolid(s);assert.ok(hidden.includes('data-point='));assert.ok(!hidden.includes('data-label='));
  const visible=renderSolid({...s,showLabels:true});assert.ok(visible.includes('data-label='));
 });
+test('XY camera projects X rightwards and Y upwards with the vertical Z axis perpendicular to the view',async()=>{
+ const {project}=await import('../assets/geometry-workbench-render.js');
+ const s={...defaults(),rx:Math.PI/2,ry:Math.PI/2},axes=referenceGeometry({...s,showAxes:true}).axes,at=project(s,axes.flatMap(a=>[a.p,a.q])).at,o=at([0,0,0]);
+ const x=at([0,0,1]),y=at([1,0,0]),z=at([0,1,0]);
+ assert.ok(x[0]>o[0]);assert.ok(Math.abs(x[1]-o[1])<1e-7);assert.ok(y[1]<o[1]);assert.ok(Math.abs(y[0]-o[0])<1e-7);assert.ok(Math.hypot(z[0]-o[0],z[1]-o[1])<1e-7);
+});

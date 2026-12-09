@@ -96,6 +96,7 @@ export function renderSolid(s,opts={}){
     if(s.showLabels||s.showVertices!==false)cp.forEach((p,i)=>{const [x,y]=at(p),label=s.labels[i]||{};if(s.showVertices!==false)html+=`<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode==='build'?7:3}" fill="${s.selected.includes(i)?'#e8a33c':ink}" stroke="white" stroke-width="1.2"/>`;if(s.showLabels)html+=text(p,pointName(s,i),ink,label.dx??10,label.dy??-12,`data-label="${i}" style="cursor:move"`);});
   }
   for(const axis of refs.axes){
+    if(Math.hypot(...at(axis.q).map((v,i)=>v-at(axis.p)[i]))<1)continue;
     html+=`<g class="reference-axis" pointer-events="none"><path d="M${at(axis.p)}L${at(axis.q)}" stroke="${axis.color}" stroke-width="1.3" fill="none" marker-end="url(#segment-arrow)"/>`+text(axis.q,axis.name,axis.color,8,-10);
     for(const tick of axis.ticks)html+=`<path d="M${at(tick.q)}L${at(tick.r)}" stroke="${axis.color}" stroke-width="1"/>`+text(tick.p,new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(tick.value),axis.color,8,12,'class="axis-tick"');
     html+='</g>';

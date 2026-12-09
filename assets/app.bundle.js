@@ -2187,6 +2187,7 @@
       });
     }
     for (const axis of refs.axes) {
+      if (Math.hypot(...at(axis.q).map((v2, i) => v2 - at(axis.p)[i])) < 1) continue;
       html += `<g class="reference-axis" pointer-events="none"><path d="M${at(axis.p)}L${at(axis.q)}" stroke="${axis.color}" stroke-width="1.3" fill="none" marker-end="url(#segment-arrow)"/>` + text(axis.q, axis.name, axis.color, 8, -10);
       for (const tick of axis.ticks) html += `<path d="M${at(tick.q)}L${at(tick.r)}" stroke="${axis.color}" stroke-width="1"/>` + text(tick.p, new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(tick.value), axis.color, 8, 12, 'class="axis-tick"');
       html += "</g>";
@@ -3103,7 +3104,7 @@
     });
     document.querySelectorAll("[data-camera]").forEach((el) => el.onclick = () => {
       window.getSelection()?.removeAllRanges();
-      const [rx, ry] = el.dataset.camera === "xy" ? [Math.PI / 2, 0] : el.dataset.camera === "xz" ? [0, Math.PI / 2] : el.dataset.camera === "yz" ? [0, 0] : [0.38, 0.56];
+      const [rx, ry] = el.dataset.camera === "xy" ? [Math.PI / 2, Math.PI / 2] : el.dataset.camera === "xz" ? [0, Math.PI / 2] : el.dataset.camera === "yz" ? [0, 0] : [0.38, 0.56];
       if (comparing && el.dataset.viewTarget === "secondary") Object.assign(s, { secondRx: rx, secondRy: ry });
       else Object.assign(s, { rx, ry });
       draw();
@@ -3627,7 +3628,7 @@
       $2("#panel-layout-label").hidden = !second;
       document.querySelectorAll("[data-camera]").forEach((el) => {
         const camera = el.dataset.camera, secondary = comparing && el.dataset.viewTarget === "secondary", rx = secondary ? s.secondRx : s.rx, ry = secondary ? s.secondRy : s.ry;
-        el.setAttribute("aria-pressed", String(camera === "xy" ? rx === Math.PI / 2 && ry === 0 : camera === "xz" ? rx === 0 && ry === Math.PI / 2 : camera === "yz" ? rx === 0 && ry === 0 : rx === 0.38 && ry === 0.56));
+        el.setAttribute("aria-pressed", String(camera === "xy" ? rx === Math.PI / 2 && ry === Math.PI / 2 : camera === "xz" ? rx === 0 && ry === Math.PI / 2 : camera === "yz" ? rx === 0 && ry === 0 : rx === 0.38 && ry === 0.56));
       });
       $2("#studio-hint").textContent = s.mode === "build" ? "Selecione os pontos \xB7 Arraste o fundo para girar" : s.mode === "figure" ? "Arraste os r\xF3tulos para ajustar \xB7 Setas giram a figura" : tool === "revolution" && s.motion === "revolve" ? "Escala fixa \xB7 Arraste para girar \xB7 Use \u2212 para enquadrar" : "Arraste para girar \xB7 Role para ampliar";
       const fs = tool === "pair" ? model(s).faces : [], unique = [...new Map(fs.map((f) => [f.id, f])).values()];
