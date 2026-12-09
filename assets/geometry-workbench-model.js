@@ -7,7 +7,7 @@ export { add, scale, cross, norm, area3D };
 export const sub=(a,b)=>a.map((x,i)=>x-b[i]);
 export const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
 export const unit=v=>scale(v,1/(norm(v)||1));
-export const SPHERE_PARTS={whole:'Esfera completa',cap:'Calota esférica',wedge:'Cunha esférica'};
+export const SPHERE_PARTS={whole:'Esfera completa',cap:'Calota esférica',wedge:'Cunha esférica',lune:'Fuso esférico'};
 export const solidName=s=>s.shape==='esfera'?SPHERE_PARTS[s.spherePart||'whole']:SHAPES[s.shape];
 export const SHAPES={tetraedro:'Tetraedro',octaedro:'Octaedro',dodecaedro:'Dodecaedro',icosaedro:'Icosaedro',cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma regular',piramide:'Pirâmide quadrangular',regularPyramid:'Pirâmide regular',cilindro:'Cilindro',cone:'Cone',esfera:'Esfera'};
 export const VISIBLE_SHAPES=Object.fromEntries(['cubo','regularPrism','cilindro','regularPyramid','cone','esfera'].map(key=>[key,SHAPES[key]]));
@@ -94,9 +94,9 @@ export function model(s, net=false, opening=100) {
     faces=fs.map((f,i)=>face(f.points.map(p=>add(p,[0,net?0:-H/2,0])),i===0?'base0':i===5?'base1':'side'+(i-1),i===0||i===5?'base':'lateral'));
   } else {
     if(net&&s.shape==='esfera')return{faces:[],vertices:[],edges:[]};
-    const fs=solidScene({...s,type:s.shape,view:net?'net':'solid',opening:t*100,part:s.shape==='esfera'?(s.spherePart||'whole'):'whole',capHeight:s.capHeight,wedge:s.wedgeAngle}).faces;
+    const fs=solidScene({...s,type:s.shape,view:net?'net':'solid',opening:t*100,part:s.shape==='esfera'?(s.spherePart==='lune'?'wedge':s.spherePart||'whole'):'whole',capHeight:s.capHeight,wedge:s.wedgeAngle}).faces;
     let baseIndex=0,cutIndex=0;
-    faces=fs.map(f=>{if(s.shape==='esfera'&&s.spherePart==='wedge'&&f.cut)return face(f.points,'cut'+cutIndex++,'cut',false);const flat=f.points.every(p=>Math.abs(p[1]-f.points[0][1])<1e-7);const base=net?!f.smooth:(s.shape!=='esfera'||s.spherePart==='cap')&&flat;
+    faces=fs.filter(f=>s.spherePart!=='lune'||!f.cut).map(f=>{if(s.shape==='esfera'&&s.spherePart==='wedge'&&f.cut)return face(f.points,'cut'+cutIndex++,'cut',false);const flat=f.points.every(p=>Math.abs(p[1]-f.points[0][1])<1e-7);const base=net?!f.smooth:(s.shape!=='esfera'||s.spherePart==='cap')&&flat;
       return face(f.points,base?'base'+baseIndex++:'lateral',base?'base':'lateral',f.smooth);});
   }
   const vertices=[],lookup=new Map(),edges=new Map();
@@ -106,6 +106,7 @@ export function model(s, net=false, opening=100) {
 }
 export function measures(s){
   if(isPlatonic(s))return platonicMeasures(s.shape,s.a);
+  if(s.shape==='esfera'&&s.spherePart==='lune'){const area=4*Math.PI*s.a*s.a*s.wedgeAngle/360;return{base:0,topBase:0,perimeter:2*Math.PI*s.a,apothem:0,g:0,lateral:area,area,volume:0,height:2*s.a};}
   if(s.shape==='esfera'&&s.spherePart==='cap'){const m=capMetrics(s.a,s.capHeight);return{base:m.base,topBase:0,perimeter:2*Math.PI*m.baseRadius,apothem:0,g:0,lateral:m.curved,area:m.total,volume:m.volume,height:s.capHeight};}
   if(s.shape==='esfera'&&s.spherePart==='wedge'){const m=wedgeMetrics(s.a,s.wedgeAngle);return{base:m.cut,topBase:0,perimeter:0,apothem:0,g:0,lateral:m.curved,area:m.total,volume:m.volume,height:2*s.a};}
   const H=height(s),tr=s.frustum&&isPyramid(s),pyramid=isPyramid(s),regular=s.shape.startsWith('regular'),round=isRound(s);
@@ -203,6 +204,7 @@ export function relation(a,b,c,d){const u=sub(b,a),v=sub(d,c),size=norm(u)*norm(
 export function readLesson(raw){if(!raw||raw.format!=='explore-geometria'||raw.version!==1||!Array.isArray(raw.scenes)||raw.scenes.length>40)throw Error('Arquivo de aula inválido. Use uma sequência exportada por este laboratório (até 40 cenas).');return raw.scenes.map(x=>{if(!x||typeof x.title!=='string'||!x.state||typeof x.state!=='object')throw Error('Uma das cenas está incompleta.');return{title:short(x.title),phase:choice(x.phase,['Hipótese','Experimento','Conclusão'],'Experimento'),state:sanitizeStudio(x.state)};});}
 // Expressions keep irrational terms symbolic; approximations are explicitly selected.
 export function metricText(s,key){
+  if(s.shape==='esfera'&&s.spherePart==='lune')return key==='volume'?'—':formatMeasure(measures(s)[key],s,['area','lateral','perimeter'].includes(key));
   const m=measures(s);if(s.hideAnswers)return'—';if(!s.exact)return new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}).format(m[key]);
   const A=exactNumber(s.a),H=exactNumber(height(s)),T=exactNumber(s.top),tr=s.frustum&&isPyramid(s),pyramid=isPyramid(s),regular=s.shape.startsWith('regular');
   const times=(a,b)=>a==='1'?b:b==='1'?a:`${a}·${b}`;

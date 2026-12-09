@@ -1573,7 +1573,7 @@
   var sub3 = (a, b) => a.map((x, i) => x - b[i]);
   var dot3 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0);
   var unit2 = (v2) => scale(v2, 1 / (norm(v2) || 1));
-  var SPHERE_PARTS = { whole: "Esfera completa", cap: "Calota esf\xE9rica", wedge: "Cunha esf\xE9rica" };
+  var SPHERE_PARTS = { whole: "Esfera completa", cap: "Calota esf\xE9rica", wedge: "Cunha esf\xE9rica", lune: "Fuso esf\xE9rico" };
   var solidName = (s) => s.shape === "esfera" ? SPHERE_PARTS[s.spherePart || "whole"] : SHAPES[s.shape];
   var SHAPES = { tetraedro: "Tetraedro", octaedro: "Octaedro", dodecaedro: "Dodecaedro", icosaedro: "Icosaedro", cubo: "Cubo", prisma: "Prisma retangular", regularPrism: "Prisma regular", piramide: "Pir\xE2mide quadrangular", regularPyramid: "Pir\xE2mide regular", cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" };
   var VISIBLE_SHAPES = Object.fromEntries(["cubo", "regularPrism", "cilindro", "regularPyramid", "cone", "esfera"].map((key) => [key, SHAPES[key]]));
@@ -1699,9 +1699,9 @@
       faces = fs.map((f, i) => face2(f.points.map((p) => add(p, [0, net ? 0 : -H / 2, 0])), i === 0 ? "base0" : i === 5 ? "base1" : "side" + (i - 1), i === 0 || i === 5 ? "base" : "lateral"));
     } else {
       if (net && s.shape === "esfera") return { faces: [], vertices: [], edges: [] };
-      const fs = solidScene({ ...s, type: s.shape, view: net ? "net" : "solid", opening: t * 100, part: s.shape === "esfera" ? s.spherePart || "whole" : "whole", capHeight: s.capHeight, wedge: s.wedgeAngle }).faces;
+      const fs = solidScene({ ...s, type: s.shape, view: net ? "net" : "solid", opening: t * 100, part: s.shape === "esfera" ? s.spherePart === "lune" ? "wedge" : s.spherePart || "whole" : "whole", capHeight: s.capHeight, wedge: s.wedgeAngle }).faces;
       let baseIndex = 0, cutIndex = 0;
-      faces = fs.map((f) => {
+      faces = fs.filter((f) => s.spherePart !== "lune" || !f.cut).map((f) => {
         if (s.shape === "esfera" && s.spherePart === "wedge" && f.cut) return face2(f.points, "cut" + cutIndex++, "cut", false);
         const flat = f.points.every((p) => Math.abs(p[1] - f.points[0][1]) < 1e-7);
         const base = net ? !f.smooth : (s.shape !== "esfera" || s.spherePart === "cap") && flat;
@@ -1729,6 +1729,10 @@
   }
   function measures(s) {
     if (isPlatonic(s)) return platonicMeasures(s.shape, s.a);
+    if (s.shape === "esfera" && s.spherePart === "lune") {
+      const area = 4 * Math.PI * s.a * s.a * s.wedgeAngle / 360;
+      return { base: 0, topBase: 0, perimeter: 2 * Math.PI * s.a, apothem: 0, g: 0, lateral: area, area, volume: 0, height: 2 * s.a };
+    }
     if (s.shape === "esfera" && s.spherePart === "cap") {
       const m = capMetrics(s.a, s.capHeight);
       return { base: m.base, topBase: 0, perimeter: 2 * Math.PI * m.baseRadius, apothem: 0, g: 0, lateral: m.curved, area: m.total, volume: m.volume, height: s.capHeight };
@@ -1898,6 +1902,7 @@
     });
   }
   function metricText(s, key) {
+    if (s.shape === "esfera" && s.spherePart === "lune") return key === "volume" ? "\u2014" : formatMeasure(measures(s)[key], s, ["area", "lateral", "perimeter"].includes(key));
     const m = measures(s);
     if (s.hideAnswers) return "\u2014";
     if (!s.exact) return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(m[key]);
@@ -1989,7 +1994,7 @@
     return { rotate, at, factor, points: (ps) => ps.map(at).map((p2) => p2.map((x) => x.toFixed(3)).join(",")).join(" ") };
   }
   function sphereReferenceCurves(s) {
-    const sweep = (s.spherePart === "wedge" ? s.wedgeAngle : 360) * Math.PI / 180, R = s.a;
+    const sweep = (["wedge", "lune"].includes(s.spherePart) ? s.wedgeAngle : 360) * Math.PI / 180, R = s.a;
     const divisions = Math.max(1, Math.ceil(sweep / (Math.PI / 2))), full = sweep >= 2 * Math.PI - 1e-8, curves = [];
     for (let j = 0; j <= divisions - (full ? 1 : 0); j++) {
       const phi2 = sweep * j / divisions;
@@ -2106,7 +2111,7 @@
       }
       return `<g class="dimension-highlight" pointer-events="none">${segment(p, q, (s.shape === "esfera" && s.spherePart === "cap" || key === "g" && s.measureG !== false) && s.showMeasures ? "" : name + (s.hideAnswers ? "" : " = " + new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(measured)), "#b76330", false, 0, -16, "dot")}</g>`;
     }
-    if (!net && s.shape === "esfera" && ["whole", "wedge"].includes(s.spherePart) && style.edges) {
+    if (!net && s.shape === "esfera" && ["whole", "wedge", "lune"].includes(s.spherePart) && style.edges) {
       for (const curve of sphereReferenceCurves(s)) for (let i = 1; i < curve.points.length; i++) {
         const p = curve.points[i - 1], q = curve.points[i], front = rotate(scale(add(p, q), 0.5))[2] >= 0;
         if (!front && !s.hiddenEdges) continue;
@@ -2120,7 +2125,7 @@
       if (sec.points.length >= 3) html += `<polygon points="${points(sec.points)}" fill="#e8a33c" fill-opacity=".65" stroke="#8e5713" stroke-width="2.5"/>`;
     }
     if (!net) {
-      if (s.showMeasures && s.shape === "esfera" && s.spherePart === "wedge" && s.wedgeAngle < 360) {
+      if (s.showMeasures && s.shape === "esfera" && ["wedge", "lune"].includes(s.spherePart) && s.wedgeAngle < 360) {
         const angle = s.wedgeAngle * Math.PI / 180, r = s.a * 0.4, arc = Array.from({ length: 33 }, (_, i) => [r * Math.cos(angle * i / 32), 0, r * Math.sin(angle * i / 32)]);
         html += `<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>` + text([r * Math.cos(angle / 2), 0, r * Math.sin(angle / 2)], s.hideAnswers ? "\u03B8" : `\u03B8 = ${s.wedgeAngle}\xB0`, "#65428d", 15, 50);
       }
@@ -2799,7 +2804,7 @@
     if (!nestedTool && !["cavalieri", "revolution"].includes(s.tool) && s.shape === "esfera") controls += sel("studio-spherePart", "Parte da esfera", SPHERE_PARTS, s.spherePart);
     const polygonNested = nestedTool && Object.hasOwn(NESTED_HOSTS, s.nested);
     const fixedSize = !nestedTool && ["cubo", "esfera"].includes(s.shape) && s.tool !== "cavalieri";
-    if (s.tool !== "platonic") controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${fixedSize ? "" : range2("studio-a", nestedTool ? polygonNested ? "Lado da base (a)" : "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && s.spherePart === "wedge" ? range2("studio-wedgeAngle", "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? s.nested === "coneCylinder" || polygonNested && s.nested !== "spherePrism" : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.tool !== "platonic" ? slantRange(s, "studio-g") : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${polygonNested || !nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
+    if (s.tool !== "platonic") controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${fixedSize ? "" : range2("studio-a", nestedTool ? polygonNested ? "Lado da base (a)" : "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && ["wedge", "lune"].includes(s.spherePart) ? range2("studio-wedgeAngle", s.spherePart === "lune" ? "\xC2ngulo do fuso" : "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? s.nested === "coneCylinder" || polygonNested && s.nested !== "spherePrism" : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.tool !== "platonic" ? slantRange(s, "studio-g") : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${polygonNested || !nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
     if (s.tool === "platonic") {
       const m = platonicModel(s.shape, s.a);
       controls += `<div class="control-section platonic-info"><h2>Estrutura do s\xF3lido</h2><dl><div><dt>Faces</dt><dd>${m.faces.length}</dd></div><div><dt>V\xE9rtices</dt><dd>${m.vertices.length}</dd></div><div><dt>Arestas</dt><dd>${m.edges.length}</dd></div></dl><div class="platonic-euler"><strong>V + F = A + 2</strong><span>${m.vertices.length} + ${m.faces.length} = ${m.edges.length} + 2</span></div><p class="small">${m.faces[0].points.length === 3 ? "Tri\xE2ngulos equil\xE1teros" : m.faces[0].points.length === 4 ? "Quadrados" : "Pent\xE1gonos regulares"} \xB7 ${m.faces.length} faces congruentes.</p><p class="small">Selecione uma face na figura para destac\xE1-la.</p></div>`;

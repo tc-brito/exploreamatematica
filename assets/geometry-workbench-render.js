@@ -14,7 +14,7 @@ export function project(s,points,flat=false,span=0,origin=false,fixed=false){
 }
 // Curves stay on the curved surface, bounded by the wedge's actual opening.
 export function sphereReferenceCurves(s){
-  const sweep=(s.spherePart==='wedge'?s.wedgeAngle:360)*Math.PI/180,R=s.a;
+  const sweep=(['wedge','lune'].includes(s.spherePart)?s.wedgeAngle:360)*Math.PI/180,R=s.a;
   const divisions=Math.max(1,Math.ceil(sweep/(Math.PI/2))),full=sweep>=2*Math.PI-1e-8,curves=[];
   for(let j=0;j<=divisions-(full?1:0);j++){
     const phi=sweep*j/divisions;
@@ -63,7 +63,7 @@ export function renderSolid(s,opts={}){
     else{p=curved?[0,s.shape==='esfera'?0:-H/2,0]:base?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];q=curved?[a,s.shape==='esfera'?0:-H/2,0]:base?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];name=curved?'r':'a';}
     return `<g class="dimension-highlight" pointer-events="none">${segment(p,q,((s.shape==='esfera'&&s.spherePart==='cap'||key==='g'&&s.measureG!==false)&&s.showMeasures)?'':name+(s.hideAnswers?'':' = '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(measured)),'#b76330',false,0,-16,'dot')}</g>`;
   }
-  if(!net&&s.shape==='esfera'&&['whole','wedge'].includes(s.spherePart)&&style.edges){
+  if(!net&&s.shape==='esfera'&&['whole','wedge','lune'].includes(s.spherePart)&&style.edges){
     for(const curve of sphereReferenceCurves(s))for(let i=1;i<curve.points.length;i++){
       const p=curve.points[i-1],q=curve.points[i],front=rotate(scale(add(p,q),.5))[2]>=0;
       if(!front&&!s.hiddenEdges)continue;
@@ -75,7 +75,7 @@ export function renderSolid(s,opts={}){
     if(sec.points.length>=3)html+=`<polygon points="${points(sec.points)}" fill="#e8a33c" fill-opacity=".65" stroke="#8e5713" stroke-width="2.5"/>`;
   }
   if(!net){
-    if(s.showMeasures&&s.shape==='esfera'&&s.spherePart==='wedge'&&s.wedgeAngle<360){const angle=s.wedgeAngle*Math.PI/180,r=s.a*.4,arc=Array.from({length:33},(_,i)=>[r*Math.cos(angle*i/32),0,r*Math.sin(angle*i/32)]);html+=`<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>`+text([r*Math.cos(angle/2),0,r*Math.sin(angle/2)],s.hideAnswers?'θ':`θ = ${s.wedgeAngle}°`,'#65428d',15,50);}
+    if(s.showMeasures&&s.shape==='esfera'&&['wedge','lune'].includes(s.spherePart)&&s.wedgeAngle<360){const angle=s.wedgeAngle*Math.PI/180,r=s.a*.4,arc=Array.from({length:33},(_,i)=>[r*Math.cos(angle*i/32),0,r*Math.sin(angle*i/32)]);html+=`<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>`+text([r*Math.cos(angle/2),0,r*Math.sin(angle/2)],s.hideAnswers?'θ':`θ = ${s.wedgeAngle}°`,'#65428d',15,50);}
     if(s.showMeasures&&s.shape==='esfera'&&s.spherePart==='cap'){const y=s.a-s.capHeight,b=Math.sqrt(Math.max(0,s.a*s.a-y*y));if(s.measureH)html+=segment([0,y,0],[0,s.a,0],`h${s.hideAnswers?'':' = '+formatMeasure(s.capHeight,s)}`,'#65428d',true,-28,0,'tick');if(s.measureA)html+=segment([0,y,0],[b,y,0],`r${s.hideAnswers?'':' = '+formatMeasure(b,s)}`,'#754813',true,24,-10,'tick');}
     if(s.showMeasures&&s.measureG!==false&&slantData(s)){const data=slantData(s);html+=segment(data.p,data.q,`g${s.hideAnswers?'':' = '+formatMeasure(data.g,s)}`,'#754813',true,22,0,'tick');}
     if(s.showMeasures&&isPlatonic(s)&&s.measureA){const edge=m.edges[0];html+=segment(m.vertices[edge.a],m.vertices[edge.b],`a${s.hideAnswers?'':' = '+formatMeasure(s.a,s)}`,'#754813',false,0,20,'tick');}
