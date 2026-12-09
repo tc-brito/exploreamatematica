@@ -3129,3 +3129,10 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench .created-elements li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;font-size:12px;text-align:left}
 .geometry-workbench .created-elements li span{min-width:0;overflow-wrap:anywhere}
 .geometry-workbench .created-elements button{min-height:36px;padding:5px 10px;font-size:12px;flex-shrink:0}
+/* Shared, always-visible display controls for Explore and Build. */
+.geometry-workbench #appearance-control{min-width:0;flex:1}
+.geometry-workbench #studio-appearance .appearance-options{position:static;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;width:auto;max-width:none;padding:0;border:0;box-shadow:none;background:transparent}
+.geometry-workbench #studio-appearance .appearance-options>.check{font-size:11px;min-height:32px;margin:0;white-space:nowrap}
+.geometry-workbench:not(.build-workbench) .workbench-header #appearance-control{flex-basis:100%;order:2}
+.geometry-workbench:not(.build-workbench) .workbench-header #restore-view{margin-left:auto}
+@media(max-width:600px){.geometry-workbench #studio-appearance .appearance-options>.check{min-height:44px}.geometry-workbench #appearance-control{flex-basis:100%}}

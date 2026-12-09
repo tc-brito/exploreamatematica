@@ -2818,7 +2818,7 @@
       if (s.planes.length || s.angles.length) controls += `<details class="control-section"><summary>Planos e \xE2ngulos (${s.planes.length + s.angles.length})</summary>${s.planes.map((p, i) => `<p>Plano ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-plane="${i}">Remover</button></p>`).join("")}${s.angles.map((p, i) => `<p>\xC2ngulo ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-angle="${i}">Remover</button></p>`).join("")}</details>`;
     }
     controls += `<div class="control-section visual-controls">${range2("studio-transparency", "Transpar\xEAncia", s.transparency, 0, 85, 5, "%")}</div>`;
-    if (s.tool !== "platonic") controls += `<details id="studio-appearance" class="appearance-controls" ${s.mode === "figure" ? "open" : ""}><summary>Apar\xEAncia e medidas</summary><div class="appearance-options">${check2("studio-showLabels", "Nomear pontos", s.showLabels)}${check2("studio-showVertices", "Mostrar v\xE9rtices", s.showVertices)}${check2("studio-showMeasures", "Mostrar medidas principais", s.showMeasures)}${check2("studio-exact", "Manter \u03C0 e radicais", s.exact)}${check2("studio-fill", "Preencher faces", s.fill)}${check2("studio-hiddenEdges", "Arestas ocultas tracejadas", s.hiddenEdges)}<details><summary>Escolher medidas vis\xEDveis</summary><div class="visible-measures">${check2("studio-measureA", "Aresta / raio / lado", s.measureA)}${check2("studio-measureH", "Altura", s.measureH)}${check2("studio-measureB", "Largura", s.measureB)}${check2("studio-measureG", "Geratriz / ap\xF3tema lateral", s.measureG)}</div></details></div></details>`;
+    controls += `<div id="studio-appearance" class="appearance-controls"><div class="appearance-options">${check2("studio-showLabels", "Nomear pontos", s.showLabels)}${check2("studio-showVertices", "Mostrar v\xE9rtices", s.showVertices)}${check2("studio-showMeasures", "Mostrar medidas principais", s.showMeasures)}${check2("studio-exact", "Manter \u03C0 e radicais", s.exact)}${check2("studio-fill", "Preencher faces", s.fill)}${check2("studio-hiddenEdges", "Arestas ocultas tracejadas", s.hiddenEdges)}<details><summary>Escolher medidas vis\xEDveis</summary><div class="visible-measures">${check2("studio-measureA", "Aresta / raio / lado", s.measureA)}${check2("studio-measureH", "Altura", s.measureH)}${check2("studio-measureB", "Largura", s.measureB)}${check2("studio-measureG", "Geratriz / ap\xF3tema lateral", s.measureG)}</div></details></div></div>`;
     if (s.mode === "build") controls += `<section class="control-section build-export"><h2>Baixar figura</h2><div class="coordinate-fields">${field("figure-width", "Largura (cm)", s.widthCm, "number", 'min="3" max="30" step=".1"')}${field("figure-height", "Altura (cm)", s.heightCm, "number", 'min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi.</p>${button("export-png", "Baixar PNG", 'class="primary wide-button"')}${button("export-svg", "Baixar SVG vetorial", 'class="wide-button"')}</section>`;
     if (s.mode === "build") controls += `<details class="control-section build-row axis-controls"><summary>Eixos e grade</summary><div class="axis-toggles">${check2("studio-showAxes", "Eixos XYZ", s.showAxes)}${check2("studio-showGrid", "Grade no plano XY", s.showGrid)}</div><div class="axis-names">${field("axis-X", "Nome de X", s.axisX, "text", 'maxlength="12"')}${field("axis-Y", "Nome de Y", s.axisY, "text", 'maxlength="12"')}${field("axis-Z", "Nome de Z", s.axisZ, "text", 'maxlength="12"')}</div><div class="axis-sizes">${field("axis-extent", "Extens\xE3o (\xB1)", s.axisExtent, "number", 'min="1" max="30" step="1"')}${field("axis-step", "Intervalo", s.axisStep, "number", 'min=".5" max="10" step=".5"')}</div></details>`;
     const svg = (id, label) => `<svg id="${id}" viewBox="0 0 600 400" role="img" aria-label="${label}" tabindex="0"></svg>`;
@@ -2854,26 +2854,13 @@
         if (element) view.append(element);
       }
     }
-    if (s.mode === "build" && $2("#studio-appearance")) {
+    if ($2("#studio-appearance")) {
       const appearance2 = $2("#studio-appearance"), measures2 = appearance2.querySelector(".visible-measures"), details = measures2.closest("details");
       appearance2.open = true;
       appearance2.querySelector(".appearance-options").append(...measures2.children);
       details.remove();
     }
-    function closeAppearance() {
-      if (s.mode === "build") return false;
-      const appearance2 = $2("#studio-appearance");
-      if (!appearance2?.open) return false;
-      appearance2.open = false;
-      appearance2.querySelector("summary").focus();
-      return true;
-    }
-    $2("#studio-appearance")?.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && closeAppearance()) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    });
+    const closeAppearance = () => false;
     if ($2(".dimension-controls") && !$2(".dimension-controls").querySelector("label,select,input")) $2(".dimension-controls").remove();
     $2("#studio-spherePart")?.closest("label").classList.add("portable-field");
     for (const id of ["studio-transparency", "studio-secondTransparency"]) $2("#" + id)?.closest("label").classList.add("transparency-control");
