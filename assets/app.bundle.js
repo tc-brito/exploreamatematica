@@ -3068,6 +3068,11 @@
       label.querySelector("span").insertAdjacentHTML("beforeend", `<input id="studio-${key}-number" class="dimension-number" type="text" inputmode="decimal" aria-label="${esc(text)}: valor" value="${dimensionText(dimensionValue(key))}">`);
       const num2 = $2("#studio-" + key + "-number");
       if (radicalKey(key)) {
+        const caption = document.createElement("span");
+        caption.className = "dimension-caption";
+        caption.textContent = text;
+        const first = label.querySelector("span").childNodes[0];
+        first.replaceWith(caption);
         el.min = +el.min / factor(key);
         el.max = +el.max / factor(key);
         num2.insertAdjacentHTML("afterend", `<span class="radical-options">${[2, 3].map((n) => `<button type="button" role="checkbox" aria-checked="${s[radicalKey(key)] === n}" aria-label="${esc(text)}: multiplicar por raiz de ${n}" data-radical="${n}"><math aria-hidden="true"><msqrt><mn>${n}</mn></msqrt></math></button>`).join("")}</span>`);

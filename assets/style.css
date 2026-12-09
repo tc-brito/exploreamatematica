@@ -3156,3 +3156,14 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench .workbench-header #experience-control{flex:none}
 .geometry-workbench #appearance-control{order:2;flex-basis:100%}
 @media(max-width:600px){.geometry-workbench .workbench-header #experience-control{flex-basis:100%}.geometry-workbench .workbench-header #panel-layout-label{margin-left:0}}
+/* Give each comparison parameter its own readable caption above the controls. */
+.geometry-workbench.comparison-study .solid-adjustments .field:has(.radical-options){grid-template-columns:minmax(20px,1fr) 36px 52px;grid-template-rows:22px 34px;gap:2px 4px;min-height:58px}
+.geometry-workbench.comparison-study .dimension-caption{grid-column:1/-1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;order:0}
+.geometry-workbench.comparison-study .solid-adjustments .field:has(.radical-options) .dimension-number{grid-column:2;grid-row:2}
+.geometry-workbench.comparison-study .solid-adjustments .field:has(.radical-options) input[type=range]{grid-column:1;grid-row:2;width:100%;min-width:20px}
+.geometry-workbench.comparison-study .solid-adjustments .radical-options{grid-column:3;grid-row:2;margin:0;gap:2px!important}
+.geometry-workbench.comparison-study .solid-adjustments:has(.radical-options){grid-auto-rows:64px;min-height:80px;column-gap:12px}
+@media(min-width:1000px) and (max-width:1600px){.geometry-workbench.comparison-study .solid-adjustments{grid-template-columns:repeat(3,minmax(0,1fr));min-height:144px}}
+@media(max-width:999px){.geometry-workbench.comparison-study .solid-adjustments{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.geometry-workbench.comparison-study .solid-adjustments{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1000px) and (max-width:1600px){.geometry-workbench.comparison-study .solid-adjustments:has(.radical-options),.geometry-workbench.comparison-study .solid-adjustments{min-height:calc(var(--comparison-rows,2)*64px + (var(--comparison-rows,2) - 1)*6px + 16px)}}
