@@ -2171,7 +2171,7 @@
       if (s.showLabels || s.mode === "build") cp.forEach((p, i) => {
         const [x, y] = at(p), label = s.labels[i] || {};
         html += `<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode === "build" ? 7 : 3}" fill="${s.selected.includes(i) ? "#e8a33c" : ink}" stroke="white" stroke-width="1.2"/>`;
-        html += text(p, pointName(s, i), ink, label.dx ?? 10, label.dy ?? -12, `data-label="${i}" style="cursor:move"`);
+        if (s.showLabels) html += text(p, pointName(s, i), ink, label.dx ?? 10, label.dy ?? -12, `data-label="${i}" style="cursor:move"`);
       });
     }
     for (const axis of refs.axes) {
