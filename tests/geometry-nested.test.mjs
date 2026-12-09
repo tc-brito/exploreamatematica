@@ -35,3 +35,14 @@ test('regular prism and pyramid constructions have exact contact and containment
   }
  }
 });
+test('insphere and inscribed cylinder in a cone retain exact tangency for different heights and radii',()=>{
+ for(const a of [.5,4,20])for(const h of [.5,6,20]){
+  const s={...defaults(),a,h},sphere=nestedSolids({...s,nested:'sphereCone'}).inner,g=Math.hypot(a,h);
+  near(sphere.centerY-sphere.a,-h/2);near(a*(h/2-sphere.centerY)/g,sphere.a);
+  for(const nestedRatio of [.1,.5,.95]){
+   const {inner,outer}=nestedSolids({...s,nested:'cylinderCone',nestedRatio});
+   near(inner.centerY-inner.h/2,-h/2);near(inner.a,outer.a*(1-inner.h/outer.h));
+   for(const p of positionNestedFaces(model(inner).faces,inner).flatMap(f=>f.points)){assert.ok(p[1]>=-h/2-1e-7&&p[1]<=h/2+1e-7);assert.ok(Math.hypot(p[0],p[2])<=a*(h/2-p[1])/h+1e-7);}
+  }
+ }
+});
