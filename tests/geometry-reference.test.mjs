@@ -34,3 +34,8 @@ test('radical dimensions retain actual geometry and format their coefficients',a
  const s=sanitizeStudio({hiddenEdges:false,measureB:true});assert.equal(s.hiddenEdges,true);assert.equal(s.measureB,false);
  const svg=renderSolid({...defaults(),shape:'regularPrism',showMeasures:true,measureG:false});assert.ok(!svg.includes('ap ='));
 });
+test('radicals in solid annotations include an SVG overbar that survives vector and raster export',async()=>{
+ const {radicalSVG}=await import('../assets/geometry-workbench-render.js');
+ assert.ok(radicalSVG('h = 6√3').includes('text-decoration="overline"'));assert.ok(radicalSVG('<script>√2').includes('&lt;script&gt;'));
+ const svg=renderSolid({...defaults(),shape:'regularPrism',a:10,h:6*Math.sqrt(3),radicalH:3,showMeasures:true});assert.ok(svg.includes('6√<tspan'));assert.ok(svg.includes('>3</tspan>'));
+});

@@ -2,6 +2,7 @@ import {referenceGeometry} from './geometry-reference.js';
 import { appearance, faceColor } from './geometry-appearance.js';
 import {isPlatonic,model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase,slantData} from './geometry-workbench-model.js';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const radicalSVG=label=>esc(label).replace(/√([0-9]+)/g,(_,n)=>`√<tspan text-decoration="overline" style="text-decoration:overline;text-decoration-skip-ink:none">${n}</tspan>`);
 export function faceName(f){if(f.id?.startsWith('poly'))return 'Face '+(Number(f.id.slice(4))+1);if(f.group==='cut')return 'Face de corte'+(/^cut\d+$/.test(f.id)?' '+(Number(f.id.replace('cut',''))+1):'');return f.group==='base'?(f.id==='base0'?'Base inferior':'Base superior'):f.id==='lateral'?'Superfície lateral':'Lateral '+String.fromCharCode(65+(Number(f.id.replace('side',''))||0));}
 export function pointName(s,i){return s.labels[i]?.name||s.points[i-constructionPoints({...s,points:[]}).length]?.name||String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');}
 export function project(s,points,flat=false,span=0,origin=false,fixed=false){
@@ -46,7 +47,7 @@ export function renderSolid(s,opts={}){
       const p=at(m.vertices[e.a]),q=at(m.vertices[e.b]);html+=`<path d="M${p}L${q}" fill="none" stroke="${ink}" stroke-width="${lineWidth}" ${visible?'':'stroke-dasharray="5 5" opacity=".65"'}/>`;
     }
   }
-  const text=(p,label,color=ink,dx=0,dy=0,extra='')=>{const [x,y]=at(p);return`<text x="${x+dx}" y="${y+dy}" fill="${color}" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" ${extra}>${esc(label)}</text>`;};
+  const text=(p,label,color=ink,dx=0,dy=0,extra='')=>{const [x,y]=at(p);return`<text x="${x+dx}" y="${y+dy}" fill="${color}" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" ${extra}>${radicalSVG(label)}</text>`;};
   const segment=(p,q,label='',color='#365c96',dash=false,dx=0,dy=-12,ends='none')=>{const a=at(p),b=at(q);let out=`<path d="M${a}L${b}" fill="none" stroke="${color}" stroke-width="${lineWidth}" ${dash?'stroke-dasharray="6 4"':''} ${ends==='arrow'?'marker-start="url(#segment-arrow)" marker-end="url(#segment-arrow)"':''}/>`;
     for(const v of [a,b])if(ends==='dot')out+=`<circle cx="${v[0]}" cy="${v[1]}" r="3" fill="${color}"/>`;else if(ends==='tick'){const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);out+=`<path d="M${v[0]-4*Math.sin(angle)},${v[1]+4*Math.cos(angle)}L${v[0]+4*Math.sin(angle)},${v[1]-4*Math.cos(angle)}" stroke="${color}"/>`;}
     if(label)out+=text(scale(add(p,q),.5),label,color,dx,dy);return out;};

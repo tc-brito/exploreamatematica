@@ -1971,6 +1971,7 @@
 
   // outputs/exploracao-matematica/assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var radicalSVG = (label) => esc(label).replace(/√([0-9]+)/g, (_, n) => `\u221A<tspan text-decoration="overline" style="text-decoration:overline;text-decoration-skip-ink:none">${n}</tspan>`);
   function faceName(f) {
     if (f.id?.startsWith("poly")) return "Face " + (Number(f.id.slice(4)) + 1);
     if (f.group === "cut") return "Face de corte" + (/^cut\d+$/.test(f.id) ? " " + (Number(f.id.replace("cut", "")) + 1) : "");
@@ -2049,7 +2050,7 @@
     }
     const text = (p, label, color = ink, dx = 0, dy = 0, extra = "") => {
       const [x, y] = at(p);
-      return `<text x="${x + dx}" y="${y + dy}" fill="${color}" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" ${extra}>${esc(label)}</text>`;
+      return `<text x="${x + dx}" y="${y + dy}" fill="${color}" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" ${extra}>${radicalSVG(label)}</text>`;
     };
     const segment = (p, q, label = "", color = "#365c96", dash = false, dx = 0, dy = -12, ends = "none") => {
       const a = at(p), b = at(q);
@@ -2255,10 +2256,10 @@
     let html = !flat && m.faces.length ? renderSolid(state2, { model: m, span: extent, origin: true, fixedSpan: true }) : "";
     html += `<g class="revolution-guide" pointer-events="none"><path d="M${at(axis[0])}L${at(axis[1])}" stroke="#754813" stroke-width="2" stroke-dasharray="7 5"/>${flat || s.revolutionAngle < 360 ? `<polygon points="${polygon}" fill="#e3a24a" fill-opacity="${flat ? 0.3 : 0.16}" stroke="#b76330" stroke-width="2.5"/>` : String("")}<text x="${Math.min(570, Math.max(18, at(axis[1])[0] + 14))}" y="${Math.min(382, Math.max(18, at(axis[1])[1] + 12))}" fill="#754813" font-size="17">${flat ? "eixo" : s.revolutionAxis}</text></g>`;
     if (s.showMeasures) {
-      const transform = (p) => flat ? p : revolvePoint(p, 0, s.revolutionAxis), value = (name, n) => name + (s.hideAnswers ? "" : " = " + new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(n));
+      const transform = (p) => flat ? p : revolvePoint(p, 0, s.revolutionAxis), value = (name, n) => name + (s.hideAnswers ? "" : " = " + formatMeasure(n, s));
       const dimension = (p, q, label, dx, dy) => {
         const a = at(transform(p)), b = at(transform(q)), x = (a[0] + b[0]) / 2 + dx, y2 = (a[1] + b[1]) / 2 + dy;
-        return `<g class="motion-measure" pointer-events="none"><path d="M${a}L${b}" stroke="#754813" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x}" y="${y2}" text-anchor="middle" font-size="16" fill="#754813" paint-order="stroke" stroke="#fff" stroke-width="3">${label}</text></g>`;
+        return `<g class="motion-measure" pointer-events="none"><path d="M${a}L${b}" stroke="#754813" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x}" y="${y2}" text-anchor="middle" font-size="16" fill="#754813" paint-order="stroke" stroke="#fff" stroke-width="3">${radicalSVG(label)}</text></g>`;
       };
       const y = shape === "esfera" ? 0 : -s.h / 2;
       if (s.measureG !== false && shape === "cone") {
