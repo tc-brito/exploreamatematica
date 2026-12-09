@@ -2735,7 +2735,6 @@
     s.palette = "didactic";
     state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : Object.hasOwn(PLATONIC_NAMES, s.shape) ? "cubo" : s.shape;
     if ((s.shape === "esfera" || s.second === "esfera") && ["base", "baseHeight"].includes(s.link)) s.link = "volume";
-    s.fill = true;
     let activeDimension = "", layout = "equal", motionSpan = s.revolutionSpan || revolutionSpan(s);
     s.revolutionSpan = motionSpan;
     let scenes = getScenes(), sceneCursor = -1;
@@ -2879,7 +2878,7 @@
     for (const key of ["tool", "shape", "n", "secondN", "frustum", "second", "nested", "cavalieri", "construction", "highlight", "palette", "revolutionAxis", "spherePart"]) on("studio-" + key, key === "frustum" ? "change" : "change", (e) => {
       if (["shape", "tool", "motion"].includes(key)) s.revolutionSpan = 0;
       const previous = { ...s }, lateral2 = !nestedTool && slantData(key === "secondN" ? comparison(s) : s);
-      if (key === "tool") s.fill = true;
+      if (key === "tool" && s.mode === "explore") s.fill = true;
       s[key] = key === "frustum" ? e.target.checked : ["n", "secondN"].includes(key) ? +e.target.value : e.target.value;
       if (lateral2 && ["n", "secondN", "frustum"].includes(key)) {
         try {
