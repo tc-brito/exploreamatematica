@@ -2811,6 +2811,7 @@
         if (element) view.append(element);
       }
     }
+    if (s.mode === "build" && $2("#studio-appearance")) $2("#studio-appearance").open = true;
     function closeAppearance() {
       const appearance2 = $2("#studio-appearance");
       if (!appearance2?.open) return false;

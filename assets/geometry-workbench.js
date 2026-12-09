@@ -79,6 +79,7 @@ export function mountWorkbench(ctx){
     const settings=$('#task-settings'),exports=$('.build-export');settings.before(body);body.append(tools,view);tools.append(settings,exports);
     for(const selector of ['.viewport-controls','.fullscreen-controls','.studio-canvases','.studio-toolbar','#face-picker','#studio-results','#studio-explanation','.lesson-sequence']){const element=$(selector);if(element)view.append(element);}
   }
+  if(s.mode==='build'&&$('#studio-appearance'))$('#studio-appearance').open=true;
   function closeAppearance(){const appearance=$('#studio-appearance');if(!appearance?.open)return false;appearance.open=false;appearance.querySelector('summary').focus();return true;}
   $('#studio-appearance')?.addEventListener('keydown',e=>{if(e.key==='Escape'&&closeAppearance()){e.preventDefault();e.stopPropagation();}});
   if($('.dimension-controls')&&!$('.dimension-controls').querySelector('label,select,input'))$('.dimension-controls').remove();

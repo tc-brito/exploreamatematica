@@ -3069,3 +3069,21 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(max-width:750px){.geometry-workbench.build-workbench .build-body{display:flex;flex-direction:column;height:auto}.geometry-workbench.build-workbench .build-tools{border-right:0;border-bottom:1px solid var(--line)}.geometry-workbench.build-workbench .build-tools .task-settings{max-height:36dvh;flex:auto}.geometry-workbench.build-workbench .build-tools>.build-export{flex-wrap:wrap}.geometry-workbench.build-workbench .build-tools>.build-export h2{flex-basis:auto}.geometry-workbench.build-workbench .build-tools>.build-export .coordinate-fields{width:160px}.geometry-workbench.build-workbench .build-view .studio-canvases svg{min-height:320px}.geometry-workbench.build-workbench .expanded-visual .build-body{overflow:auto}}
 .geometry-workbench.build-workbench .build-tools>.build-export{order:0}
 .geometry-workbench.build-workbench .build-tool-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+.geometry-workbench.build-workbench .build-construction .build-action-row{grid-template-columns:repeat(6,minmax(0,1fr))}
+.geometry-workbench.build-workbench .build-construction .build-action-row>.field{grid-column:span 2}
+.geometry-workbench.build-workbench .build-construction .build-action-row>button{grid-column:span 3}
+.geometry-workbench.build-workbench .build-construction .build-action-row>#create-construction{grid-column:1/span 3}
+.geometry-workbench.build-workbench #coordinate-point-row .build-action-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.geometry-workbench.build-workbench #coordinate-point-row .build-action-row>button{grid-column:1/-1}
+.geometry-workbench.build-workbench .build-action-row .field>span{font-size:10px}
+.geometry-workbench.build-workbench #coordinate-point-row .studio-field{font-size:10px}
+.geometry-workbench.build-workbench .build-action-row input,.geometry-workbench.build-workbench .build-action-row select{padding:6px;font-size:12px}
+.geometry-workbench.build-workbench .build-row:has(#label-point)[open]{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.geometry-workbench.build-workbench .build-row:has(#label-point)>summary,.geometry-workbench.build-workbench .build-row:has(#label-point)>.small{grid-column:1/-1}
+.geometry-workbench.build-workbench .build-row:has(#label-point)[open]>.field,.geometry-workbench.build-workbench .build-row:has(#label-point)[open]>.studio-field{min-width:0;width:100%;margin:0;font-size:11px}
+.geometry-workbench.build-workbench #appearance-control{flex:1;min-width:0}
+.geometry-workbench.build-workbench #studio-appearance>summary{display:none}
+.geometry-workbench.build-workbench #studio-appearance .appearance-options{position:static;display:flex;flex-wrap:wrap;gap:6px 12px;padding:0;border:0;box-shadow:none;background:transparent;width:auto;max-width:none}
+.geometry-workbench.build-workbench #studio-appearance .appearance-options>.check{font-size:11px;white-space:nowrap;min-height:32px;margin:0}
+.geometry-workbench.build-workbench #studio-appearance .appearance-options>details{font-size:11px}
+.geometry-workbench.build-workbench .workbench-header{align-items:center;gap:10px}
