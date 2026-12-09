@@ -10,12 +10,13 @@ export const unit=v=>scale(v,1/(norm(v)||1));
 export const SPHERE_PARTS={whole:'Esfera completa',cap:'Calota esférica',wedge:'Cunha esférica'};
 export const solidName=s=>s.shape==='esfera'?SPHERE_PARTS[s.spherePart||'whole']:SHAPES[s.shape];
 export const SHAPES={tetraedro:'Tetraedro',octaedro:'Octaedro',dodecaedro:'Dodecaedro',icosaedro:'Icosaedro',cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma regular',piramide:'Pirâmide quadrangular',regularPyramid:'Pirâmide regular',cilindro:'Cilindro',cone:'Cone',esfera:'Esfera'};
-export const VISIBLE_SHAPES=Object.fromEntries(Object.entries(SHAPES).filter(([key])=>!['prisma','piramide','tetraedro','octaedro','dodecaedro','icosaedro'].includes(key)));
+export const VISIBLE_SHAPES=Object.fromEntries(['cubo','regularPrism','cilindro','regularPyramid','cone','esfera'].map(key=>[key,SHAPES[key]]));
+export const REVOLUTION_SHAPES={cilindro:'Cilindro',cone:'Cone',esfera:'Esfera'};
 export const isPlatonic=s=>Object.hasOwn(PLATONIC_NAMES,s.shape)&&(s.shape!=='cubo'||s.tool==='platonic');
 export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
 export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
 export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
-export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,spherePart:'whole',capHeight:2,wedgeAngle:90,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondN:5,secondRx:.38,secondRy:.56,secondZoom:1,secondTransparency:0,secondOutlineEdges:true,secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
+export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,spherePart:'whole',capHeight:2,wedgeAngle:90,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondN:5,secondRx:.38,secondRy:.56,secondZoom:1,secondTransparency:0,secondOutlineEdges:true,secondA:4,secondH:6,secondB:3,link:'none',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
 const number=(v,d,lo,hi)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 const choice=(v,list,d)=>list.includes(v)?v:d;
 const short=(v,d='')=>typeof v==='string'?v.slice(0,80):d;
@@ -33,7 +34,9 @@ export function sanitizeStudio(raw={}) {
   if(s.tool==='platonic'){s.a=10;s.showMeasures=false;}
   s.motion=choice(raw.motion,['rotate','revolve'],'revolve');s.revolutionAxis=choice(raw.revolutionAxis,['x','y'],'y');
   s.highlight=choice(raw.highlight,['all','base','lateral','volume'],'all');
-  s.link=choice(raw.link,['none','height','radius','base','baseHeight','volume'],'baseHeight');
+  s.link=choice(raw.link,['none','height','radius','base','baseHeight','volume'],'none');
+  if(s.tool==='compare'){s.link='none';if(['cubo','esfera'].includes(s.second))s.secondA=10;}
+  if(s.tool==='revolution'&&!Object.hasOwn(REVOLUTION_SHAPES,s.shape))s.shape='cilindro';
   s.nested=choice(raw.nested,Object.keys(NESTED_TYPES),'sphereCube');
   s.cavalieri=choice(raw.cavalieri,['shear','cone'],'shear');
   s.construction=choice(raw.construction,['segment','plane','angle'],'segment');
@@ -47,6 +50,7 @@ export function sanitizeStudio(raw={}) {
   s.capHeight=Math.min(s.capHeight,2*s.a);
   const style=appearance(raw);s.palette=style.palette;s.solidColor=style.color;s.transparency=style.transparency;s.outlineEdges=style.edges;
   for(const [second,primary] of [['secondRx','rx'],['secondRy','ry'],['secondZoom','zoom'],['secondTransparency','transparency'],['secondOutlineEdges','outlineEdges'],['secondN','n']])if(raw[second]===undefined)s[second]=s[primary];
+  s.outlineEdges=true;s.secondOutlineEdges=true;
   return s;
 }
 export function regularBase(a,n,y=0) {

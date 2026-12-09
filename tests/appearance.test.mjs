@@ -10,8 +10,8 @@ test('only geometric edges are shown, without face diagonals or curved tessellat
 });
 test('appearance is bounded and persists through shared state',()=>{
  assert.deepEqual(appearance({palette:'invalid',solidColor:'url(x)',transparency:999}),{palette:'didactic',color:'#70a58a',transparency:85,edges:true});
- const s=sanitizeStudio({...defaults(),palette:'custom',solidColor:'#123abc',transparency:55,outlineEdges:false});assert.equal(s.palette,'custom');assert.equal(s.solidColor,'#123abc');assert.equal(s.transparency,55);assert.equal(s.outlineEdges,false);
- const svg=renderSolid(s);assert.ok(svg.includes('fill="#123abc"'));assert.ok(Math.abs(Number(svg.match(/fill-opacity="([^"]+)/)[1])-.396)<1e-8);assert.ok(!svg.includes('stroke-dasharray="5 5"'));
+ const s=sanitizeStudio({...defaults(),palette:'custom',solidColor:'#123abc',transparency:55,outlineEdges:false});assert.equal(s.palette,'custom');assert.equal(s.solidColor,'#123abc');assert.equal(s.transparency,55);assert.equal(s.outlineEdges,true);
+ const svg=renderSolid(s);assert.ok(svg.includes('fill="#123abc"'));assert.ok(Math.abs(Number(svg.match(/fill-opacity="([^"]+)/)[1])-.396)<1e-8);assert.ok(svg.includes('stroke-dasharray="5 5"'));
  assert.notEqual(faceColor({group:'base'},0,appearance()),faceColor({id:'side0'},0,appearance()));
 });
 

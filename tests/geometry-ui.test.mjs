@@ -15,3 +15,8 @@ test('obsolete proportion locking is disabled in shared state and face names agr
  assert.equal(faceName({id:'side2',group:'lateral'}),'Lateral C');
  assert.ok(renderSolid(defaults()).includes('<title>Lateral C</title>'));
 });
+
+test('the default cube has no edge measurement while other solid measurements remain visible',()=>{
+ assert.doesNotMatch(renderSolid({...defaults(),shape:'cubo',a:10,showMeasures:true}),/a = 10/);
+ assert.match(renderSolid({...defaults(),shape:'cilindro',a:4,h:6,showMeasures:true}),/r = 4/);
+});

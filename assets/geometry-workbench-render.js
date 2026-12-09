@@ -76,7 +76,7 @@ export function renderSolid(s,opts={}){
     if(s.showMeasures&&isPlatonic(s)&&s.measureA){const edge=m.edges[0];html+=segment(m.vertices[edge.a],m.vertices[edge.b],`a${s.hideAnswers?'':' = '+formatMeasure(s.a,s)}`,'#754813',false,0,20,'tick');}
     if(s.showMeasures&&!isPlatonic(s)&&!(s.shape==='esfera'&&s.spherePart==='cap')){
       const H=height(s),a=s.a,curved=isRound(s),regular=s.shape.startsWith('regular'),base=regular?regularBase(a,s.n,-H/2):null;
-      if(s.measureA){const p=curved?[0,s.shape==='esfera'?0:-H/2,0]:regular?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2],q=curved?[a,s.shape==='esfera'?0:-H/2,0]:regular?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];html+=segment(p,q,`${curved?'r':'a'}${s.hideAnswers?'':' = '+formatMeasure(a,s)}`,'#754813',false,0,24,'tick');}
+      if(s.measureA&&s.shape!=='cubo'){const p=curved?[0,s.shape==='esfera'?0:-H/2,0]:regular?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2],q=curved?[a,s.shape==='esfera'?0:-H/2,0]:regular?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];html+=segment(p,q,`${curved?'r':'a'}${s.hideAnswers?'':' = '+formatMeasure(a,s)}`,'#754813',false,0,24,'tick');}
       if(s.measureH&&!['cubo','esfera'].includes(s.shape))html+=segment([0,-H/2,0],[0,H/2,0],`h${s.hideAnswers?'':' = '+formatMeasure(H,s)}`,'#65428d',true,-24,0,'tick');
       if(s.measureB&&s.shape==='prisma')html+=segment([a/2,-H/2,-s.b/2],[a/2,-H/2,s.b/2],`b${s.hideAnswers?'':' = '+formatMeasure(s.b,s)}`,'#365c96',false,20,12,'tick');
       if(regular){const mid=scale(add(base[0],base[1]),.5);html+=segment([0,-H/2,0],mid,`ap${s.hideAnswers?'':' = '+formatMeasure(norm(sub(mid,[0,-H/2,0])),s)}`,'#754813',true,0,-12);}

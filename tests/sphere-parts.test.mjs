@@ -28,6 +28,6 @@ test('wedge meridians and parallels follow the sphere and stay inside every open
   const curves=sphereReferenceCurves(s);assert.ok(curves.some(c=>c.kind==='meridian'));assert.equal(curves.filter(c=>c.kind==='parallel').length,3);
   for(const c of curves)for(const p of c.points){near(Math.hypot(...p),s.a);if(Math.hypot(p[0],p[2])>1e-7){let phi=Math.atan2(p[2],p[0]);if(phi< -1e-8)phi+=2*Math.PI;assert.ok(phi<=angle*Math.PI/180+1e-7);}}
   const svg=renderSolid(s);assert.match(svg,/sphere-reference meridian/);assert.match(svg,/sphere-reference parallel/);assert.match(svg,/stroke-dasharray="3 4"/);
-  assert.doesNotMatch(renderSolid({...s,outlineEdges:false}),/sphere-reference/);
+  assert.match(renderSolid({...s,outlineEdges:false}),/sphere-reference/);
  }
 });

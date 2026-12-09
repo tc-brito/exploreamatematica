@@ -41,5 +41,5 @@ test('AR opacity uses native blend materials while edge tubes stay opaque',()=>{
  const solid=arSolid({studio:{...defaults(),transparency:65,palette:'blue',outlineEdges:true}}),{json}=parse(solidGLB(solid));
  const surface=json.materials.filter(m=>m.name!=='Arestas'),edge=json.materials.find(m=>m.name==='Arestas');assert.ok(surface.length);surface.forEach(m=>{assert.equal(m.alphaMode,'BLEND');assert.ok(Math.abs(m.pbrMetallicRoughness.baseColorFactor[3]-.35)<1e-7);});assert.ok(edge);assert.equal(edge.pbrMetallicRoughness.baseColorFactor[3],1);
  assert.ok(json.meshes[0].primitives.every(p=>p.mode===4));
- const without=parse(solidGLB(arSolid({studio:{...defaults(),outlineEdges:false}}))).json;assert.ok(!without.materials.some(m=>m.name==='Arestas'));
+ const without=parse(solidGLB(arSolid({studio:{...defaults(),outlineEdges:false}}))).json;assert.ok(without.materials.some(m=>m.name==='Arestas'));
 });

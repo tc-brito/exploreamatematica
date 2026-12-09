@@ -1400,7 +1400,7 @@
   var colors = { green: "#70a58a", blue: "#619bc6", amber: "#e3a24a", purple: "#a68ac7", teal: "#54a8a1" };
   var lateral = ["#619bc6", "#e3a24a", "#a68ac7", "#54a8a1", "#b0bd6f", "#c78264"];
   function appearance(raw = {}) {
-    return { palette: Object.hasOwn(SOLID_PALETTES, raw.palette) ? raw.palette : "didactic", color: typeof raw.solidColor === "string" && /^#[0-9a-f]{6}$/i.test(raw.solidColor) ? raw.solidColor : "#70a58a", transparency: Number.isFinite(raw.transparency) ? Math.max(0, Math.min(85, raw.transparency)) : 0, edges: raw.outlineEdges !== false };
+    return { palette: Object.hasOwn(SOLID_PALETTES, raw.palette) ? raw.palette : "didactic", color: typeof raw.solidColor === "string" && /^#[0-9a-f]{6}$/i.test(raw.solidColor) ? raw.solidColor : "#70a58a", transparency: Number.isFinite(raw.transparency) ? Math.max(0, Math.min(85, raw.transparency)) : 0, edges: true };
   }
   function faceColor(f, i, a) {
     if (a.palette === "custom") return a.color;
@@ -1433,7 +1433,7 @@
   }
 
   // outputs/exploracao-matematica/assets/geometry-nested.js
-  var NESTED_TYPES = { sphereCube: "Esfera inscrita no cubo", cubeSphere: "Cubo inscrito na esfera", cylinderSphere: "Cilindro inscrito na esfera", coneCylinder: "Cone inscrito no cilindro", sphereCylinder: "Esfera inscrita no cilindro", cylinderCube: "Cilindro inscrito no cubo", cubeCylinder: "Cubo inscrito no cilindro" };
+  var NESTED_TYPES = Object.fromEntries(Object.entries({ sphereCube: "Esfera inscrita no cubo", cubeSphere: "Cubo inscrito na esfera", cylinderSphere: "Cilindro inscrito na esfera", coneCylinder: "Cone inscrito no cilindro", sphereCylinder: "Esfera inscrita no cilindro", cylinderCube: "Cilindro inscrito no cubo", cubeCylinder: "Cubo inscrito no cilindro" }).sort((a, b) => a[1].localeCompare(b[1], "pt-BR")));
   function nestedSolids(s) {
     const R = s.a;
     let inner, outer, relation2;
@@ -1542,12 +1542,13 @@
   var SPHERE_PARTS = { whole: "Esfera completa", cap: "Calota esf\xE9rica", wedge: "Cunha esf\xE9rica" };
   var solidName = (s) => s.shape === "esfera" ? SPHERE_PARTS[s.spherePart || "whole"] : SHAPES[s.shape];
   var SHAPES = { tetraedro: "Tetraedro", octaedro: "Octaedro", dodecaedro: "Dodecaedro", icosaedro: "Icosaedro", cubo: "Cubo", prisma: "Prisma retangular", regularPrism: "Prisma regular", piramide: "Pir\xE2mide quadrangular", regularPyramid: "Pir\xE2mide regular", cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" };
-  var VISIBLE_SHAPES = Object.fromEntries(Object.entries(SHAPES).filter(([key]) => !["prisma", "piramide", "tetraedro", "octaedro", "dodecaedro", "icosaedro"].includes(key)));
+  var VISIBLE_SHAPES = Object.fromEntries(["cubo", "regularPrism", "cilindro", "regularPyramid", "cone", "esfera"].map((key) => [key, SHAPES[key]]));
+  var REVOLUTION_SHAPES = { cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" };
   var isPlatonic = (s) => Object.hasOwn(PLATONIC_NAMES, s.shape) && (s.shape !== "cubo" || s.tool === "platonic");
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
-  var defaults = () => ({ mode: "explore", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 5, frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 5, secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "baseHeight", nested: "sphereCube", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var defaults = () => ({ mode: "explore", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 5, frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 5, secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "sphereCube", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
   var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
   var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
   var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
@@ -1578,7 +1579,12 @@
     s.motion = choice(raw.motion, ["rotate", "revolve"], "revolve");
     s.revolutionAxis = choice(raw.revolutionAxis, ["x", "y"], "y");
     s.highlight = choice(raw.highlight, ["all", "base", "lateral", "volume"], "all");
-    s.link = choice(raw.link, ["none", "height", "radius", "base", "baseHeight", "volume"], "baseHeight");
+    s.link = choice(raw.link, ["none", "height", "radius", "base", "baseHeight", "volume"], "none");
+    if (s.tool === "compare") {
+      s.link = "none";
+      if (["cubo", "esfera"].includes(s.second)) s.secondA = 10;
+    }
+    if (s.tool === "revolution" && !Object.hasOwn(REVOLUTION_SHAPES, s.shape)) s.shape = "cilindro";
     s.nested = choice(raw.nested, Object.keys(NESTED_TYPES), "sphereCube");
     s.cavalieri = choice(raw.cavalieri, ["shear", "cone"], "shear");
     s.construction = choice(raw.construction, ["segment", "plane", "angle"], "segment");
@@ -1604,6 +1610,8 @@
     s.transparency = style.transparency;
     s.outlineEdges = style.edges;
     for (const [second, primary] of [["secondRx", "rx"], ["secondRy", "ry"], ["secondZoom", "zoom"], ["secondTransparency", "transparency"], ["secondOutlineEdges", "outlineEdges"], ["secondN", "n"]]) if (raw[second] === void 0) s[second] = s[primary];
+    s.outlineEdges = true;
+    s.secondOutlineEdges = true;
     return s;
   }
   function regularBase(a, n, y = 0) {
@@ -2002,7 +2010,7 @@
       }
       if (s.showMeasures && !isPlatonic(s) && !(s.shape === "esfera" && s.spherePart === "cap")) {
         const H = height(s), a = s.a, curved = isRound(s), regular = s.shape.startsWith("regular"), base = regular ? regularBase(a, s.n, -H / 2) : null;
-        if (s.measureA) {
+        if (s.measureA && s.shape !== "cubo") {
           const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[0] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[1] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
           html += segment(p, q, `${curved ? "r" : "a"}${s.hideAnswers ? "" : " = " + formatMeasure(a, s)}`, "#754813", false, 0, 24, "tick");
         }
@@ -2365,7 +2373,7 @@
       const style = appearance(geometry2.studio || geometry2);
       const controls = document.createElement("div");
       controls.className = "ar-style-controls";
-      controls.innerHTML = `<label>Cores<select class="ar-palette">${Object.entries(SOLID_PALETTES).map(([v2, label]) => `<option value="${v2}" ${style.palette === v2 ? "selected" : ""}>${label}</option>`).join("")}</select></label><label class="ar-custom" ${style.palette === "custom" ? "" : "hidden"}>Cor personalizada<input type="color" class="ar-color" value="${style.color}"></label><label class="ar-transparency-field">Transpar\xEAncia <output>${style.transparency}%</output><input type="range" class="ar-transparency" min="0" max="85" step="5" value="${style.transparency}"></label><label class="ar-edges-field"><input type="checkbox" class="ar-edges" ${style.edges ? "checked" : ""}> Arestas e contornos</label>`;
+      controls.innerHTML = `<label>Cores<select class="ar-palette">${Object.entries(SOLID_PALETTES).map(([v2, label]) => `<option value="${v2}" ${style.palette === v2 ? "selected" : ""}>${label}</option>`).join("")}</select></label><label class="ar-custom" ${style.palette === "custom" ? "" : "hidden"}>Cor personalizada<input type="color" class="ar-color" value="${style.color}"></label><label class="ar-transparency-field">Transpar\xEAncia <output>${style.transparency}%</output><input type="range" class="ar-transparency" min="0" max="85" step="5" value="${style.transparency}"></label>`;
       controls.querySelectorAll("input,select").forEach((el) => el.disabled = true);
       d.querySelector(".ar-preview").after(controls);
       const status = d.querySelector(".ar-status"), preview = d.querySelector(".ar-preview"), launch = d.querySelector(".ar-launch");
@@ -2479,10 +2487,6 @@
           clearTimeout(styleTimer);
           styleTimer = setTimeout(apply, 120);
         };
-        controls.querySelector(".ar-edges").onchange = (e) => {
-          style.edges = e.target.checked;
-          apply();
-        };
         if (solid.components) d.querySelector(".ar-scale-note").prepend("Conjunto completo: s\xF3lido inscrito e circunscrito. O externo aparece transparente para revelar o interno. ");
         if (solid.roundSphere) d.querySelector(".ar-scale-note").prepend("Na esfera, os contornos s\xE3o linhas de refer\xEAncia; ela n\xE3o possui arestas. ");
       } catch (error) {
@@ -2591,7 +2595,7 @@
   }
 
   // outputs/exploracao-matematica/assets/geometry-workbench.js
-  var TOOLS = { platonic: "S\xF3lidos de Plat\xE3o", pair: "S\xF3lido e planifica\xE7\xE3o", compare: "Comparar s\xF3lidos", slice: "Plano m\xF3vel e se\xE7\xE3o", nested: "Inscritos e circunscritos", cavalieri: "Princ\xEDpio de Cavalieri", revolution: "Revolu\xE7\xE3o" };
+  var TOOLS = Object.fromEntries(Object.entries({ platonic: "S\xF3lidos de Plat\xE3o", pair: "S\xF3lido e planifica\xE7\xE3o", compare: "Comparar s\xF3lidos", slice: "Plano m\xF3vel e se\xE7\xE3o", nested: "Inscritos e circunscritos", cavalieri: "Princ\xEDpio de Cavalieri", revolution: "Revolu\xE7\xE3o" }).sort((a, b) => a[1].localeCompare(b[1], "pt-BR")));
   var expandedTransfer = null;
   var MODES = { explore: "Explorar", build: "Construir", figure: "Preparar figura" };
   var download = (content, name, type) => {
@@ -2628,7 +2632,7 @@
       s.revolutionAxis = old.axis || "y";
     }
     if (s.tool === "revolution" && s.motion === "revolve" && s.shape === "esfera" && s.spherePart !== "whole") s.motion = "rotate";
-    if (s.tool === "revolution" && s.motion === "revolve" && !isRound(s)) s.shape = "cilindro";
+    if (s.tool === "revolution" && !Object.hasOwn(REVOLUTION_SHAPES, s.shape)) s.shape = "cilindro";
     if (s.tool === "platonic" && !Object.hasOwn(PLATONIC_NAMES, s.shape)) s.shape = "tetraedro";
     if (!["platonic", "nested", "cavalieri"].includes(s.tool) && ["prisma", "piramide"].includes(s.shape)) {
       s.shape = s.shape === "prisma" ? "regularPrism" : "regularPyramid";
@@ -2652,11 +2656,10 @@
       const m = platonicModel(s.shape, s.a);
       controls += `<div class="control-section platonic-info"><h2>Estrutura do s\xF3lido</h2><dl><div><dt>Faces</dt><dd>${m.faces.length}</dd></div><div><dt>V\xE9rtices</dt><dd>${m.vertices.length}</dd></div><div><dt>Arestas</dt><dd>${m.edges.length}</dd></div></dl><div class="platonic-euler"><strong>V + F = A + 2</strong><span>${m.vertices.length} + ${m.faces.length} = ${m.edges.length} + 2</span></div><p class="small">${m.faces[0].points.length === 3 ? "Tri\xE2ngulos equil\xE1teros" : m.faces[0].points.length === 4 ? "Quadrados" : "Pent\xE1gonos regulares"} \xB7 ${m.faces.length} faces congruentes.</p><p class="small">Selecione uma face na figura para destac\xE1-la.</p></div>`;
     }
-    if (s.mode === "explore" && s.tool === "revolution") controls += `<div class="control-section motion-controls"><h2>Movimento</h2>${sel("studio-motion", "Investigar", { rotate: "Rota\xE7\xE3o do s\xF3lido", revolve: "Gerar por revolu\xE7\xE3o" }, s.motion)}${s.motion === "revolve" ? sel("studio-revolutionAxis", "Eixo de revolu\xE7\xE3o", { y: "Vertical \xB7 y", x: "Horizontal \xB7 x" }, s.revolutionAxis) + range2("studio-revolutionAngle", "\xC2ngulo de giro", s.revolutionAngle, 0, 360, 1, "\xB0") : ""}<div class="inline-actions">${button("motion-play", "Animar", 'aria-pressed="false"')}${s.motion === "revolve" ? button("motion-zero", "0\xB0") + button("motion-full", "360\xB0") : ""}</div><p class="small">${s.motion === "rotate" ? "O s\xF3lido gira sem alterar sua forma ou suas dimens\xF5es." : s.shape === "cilindro" ? "Um ret\xE2ngulo gira em torno de um de seus lados." : s.shape === "cone" ? s.frustum ? "Um trap\xE9zio ret\xE2ngulo gera o tronco de cone." : "Um tri\xE2ngulo ret\xE2ngulo gira em torno de um cateto." : "Um semic\xEDrculo gira em torno do di\xE2metro."}</p></div>`;
+    if (s.mode === "explore" && s.tool === "revolution") controls += `<div class="control-section motion-controls"><h2>Movimento</h2>${sel("studio-motion", "Movimento", { revolve: "Revolu\xE7\xE3o", rotate: "Rota\xE7\xE3o" }, s.motion)}${s.motion === "revolve" ? sel("studio-revolutionAxis", "Eixo", { y: "Vertical \xB7 y", x: "Horizontal \xB7 x" }, s.revolutionAxis) + range2("studio-revolutionAngle", "\xC2ngulo de giro", s.revolutionAngle, 0, 360, 1, "\xB0") : ""}<div class="inline-actions">${button("motion-play", "Animar", 'aria-pressed="false"')}${s.motion === "revolve" ? button("motion-zero", "0\xB0") + button("motion-full", "360\xB0") : ""}</div><p class="small">${s.motion === "rotate" ? "O s\xF3lido gira sem alterar sua forma ou suas dimens\xF5es." : s.shape === "cilindro" ? "Um ret\xE2ngulo gira em torno de um de seus lados." : s.shape === "cone" ? s.frustum ? "Um trap\xE9zio ret\xE2ngulo gera o tronco de cone." : "Um tri\xE2ngulo ret\xE2ngulo gira em torno de um cateto." : "Um semic\xEDrculo gira em torno do di\xE2metro."}</p></div>`;
     if (s.mode === "explore") {
       if (s.tool === "pair" && s.shape !== "esfera") controls += `<div class="control-section opening-controls"><h2>Planifica\xE7\xE3o</h2>${range2("studio-netOpening", "Abertura", s.netOpening, 0, 100, 1, "%")}<div class="range-ends"><span>Fechado</span><span>Aberto</span></div></div>`;
       if (s.tool === "decompose") controls += sel("studio-highlight", "Destacar regi\xE3o", { all: "S\xF3lido completo", base: "Bases", lateral: "Superf\xEDcie lateral", volume: "Volume" }, s.highlight);
-      if (comparing) controls += `<div class="control-section comparison-link-controls">${sel("studio-link", "Manter iguais", { ...s.shape === "esfera" || s.second === "esfera" ? {} : { baseHeight: "\xC1rea da base e altura", base: "\xC1rea da base" }, height: "Altura", radius: "Raio / lado da base", volume: "Volume", none: "Ajustar livremente" }, s.link)}</div>`;
       if (s.tool === "slice") controls += `<div class="control-section task-adjustments"><h2>Posi\xE7\xE3o do plano</h2>${range2("studio-tilt", "Inclina\xE7\xE3o", s.tilt, -90, 90, 1, "\xB0")}${range2("studio-azimuth", "Dire\xE7\xE3o", s.azimuth, -180, 180, 1, "\xB0")}${range2("studio-offset", "Deslocamento relativo", s.offset, -1, 1, 0.01)}<p class="small">0 atravessa o centro; \u22121 e 1 s\xE3o planos de apoio. A se\xE7\xE3o aparece isolada ao lado.</p></div>`;
       if (s.tool === "scale") controls += `<div class="control-section"><h2>Fator de semelhan\xE7a</h2>${range2("studio-k", "Fator k", s.k, 0.25, 3, 0.05)}<p class="small">Todos os comprimentos, inclusive as bases de um tronco, s\xE3o multiplicados por k.</p></div>`;
       if (s.tool === "nested") controls += `<div class="control-section task-adjustments"><h2>Rela\xE7\xE3o entre s\xF3lidos</h2>${sel("studio-nested", "Constru\xE7\xE3o", NESTED_TYPES, s.nested)}${s.nested === "cylinderSphere" ? range2("studio-nestedRatio", "Meia altura / raio da esfera", s.nestedRatio, 0.1, 0.95, 0.01) : ""}<p class="small">${esc(nestedSolids(s).relation)}</p></div>`;
@@ -2672,11 +2675,11 @@
       }
       if (s.planes.length || s.angles.length) controls += `<details class="control-section"><summary>Planos e \xE2ngulos (${s.planes.length + s.angles.length})</summary>${s.planes.map((p, i) => `<p>Plano ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-plane="${i}">Remover</button></p>`).join("")}${s.angles.map((p, i) => `<p>\xC2ngulo ${p.ids.map((j) => esc(pointName(s, j))).join("")}: <button data-remove-angle="${i}">Remover</button></p>`).join("")}</details>`;
     }
-    controls += `<div class="control-section visual-controls">${range2("studio-transparency", "Transpar\xEAncia", s.transparency, 0, 85, 5, "%")}${check2("studio-outlineEdges", comparing ? "Contornos" : "Destacar arestas e contornos", s.outlineEdges)}</div>`;
+    controls += `<div class="control-section visual-controls">${range2("studio-transparency", "Transpar\xEAncia", s.transparency, 0, 85, 5, "%")}</div>`;
     if (s.tool !== "platonic") controls += `<details id="studio-appearance" class="appearance-controls" ${s.mode === "figure" ? "open" : ""}><summary>Apar\xEAncia e medidas</summary><div class="appearance-options">${check2("studio-showLabels", "Nomear pontos", s.showLabels)}${check2("studio-showMeasures", "Mostrar medidas principais", s.showMeasures)}${check2("studio-exact", "Manter \u03C0 e radicais", s.exact)}${check2("studio-hideAnswers", "Ocultar valores; manter letras", s.hideAnswers)}${check2("studio-fill", "Preencher faces", s.fill)}${check2("studio-hiddenEdges", "Arestas ocultas tracejadas", s.hiddenEdges)}<details><summary>Escolher medidas vis\xEDveis</summary><div class="visible-measures">${check2("studio-measureA", "Aresta / raio / lado", s.measureA)}${check2("studio-measureH", "Altura", s.measureH)}${check2("studio-measureB", "Largura", s.measureB)}</div></details></div></details>`;
     if (s.mode === "figure") controls += `<div class="control-section"><h2>Exportar figura</h2><div class="coordinate-fields">${field("figure-width", "Largura (cm)", s.widthCm, "number", 'min="3" max="30" step=".1"')}${field("figure-height", "Altura (cm)", s.heightCm, "number", 'min="3" max="25" step=".1"')}</div><p class="small">PNG transparente a 300 dpi. A propor\xE7\xE3o da figura \xE9 preservada.</p>${button("export-png", "Baixar PNG", 'class="primary wide-button"')}${button("export-svg", "Baixar SVG vetorial", 'class="wide-button"')}</div>`;
     const svg = (id, label) => `<svg id="${id}" viewBox="0 0 600 400" role="img" aria-label="${label}" tabindex="0"></svg>`;
-    const content = `<div class="workbench-header"><strong id="studio-title" class="visually-hidden"></strong><div id="experience-control"></div><div id="appearance-control"></div>${button("restore-view", "Restaurar visualiza\xE7\xE3o")}</div><div id="task-settings" class="task-settings">${controls}</div><div class="viewport-controls">${comparing ? "" : cameraButtons()}${nestedTool || s.tool === "cavalieri" || s.tool === "compare" ? "" : solidButtons(s.shape, "primary", s.tool === "platonic" ? PLATONIC_NAMES : VISIBLE_SHAPES)}<label id="panel-layout-label">Pain\xE9is<select id="panel-layout"><option value="equal">Equilibrados</option><option value="solid">Priorizar s\xF3lido</option><option value="secondary">Priorizar representa\xE7\xE3o</option><option value="onlySolid">S\xF3 s\xF3lido</option><option value="onlySecondary">S\xF3 representa\xE7\xE3o</option></select></label></div><div class="fullscreen-controls" role="group" aria-label="Ajustes do s\xF3lido"><div id="fullscreen-control-content"></div></div><div class="studio-canvases" id="studio-canvases"><figure>${comparing ? `<div class="comparison-head">${solidButtons(s.shape)}${cameraButtons()}</div><div id="compare-primary-controls" class="solid-adjustments" role="group" aria-label="Ajustes do s\xF3lido da esquerda"></div>` : ""}<figcaption id="caption-a"></figcaption>${svg("studio-solid", "S\xF3lido interativo: arraste para girar; setas giram a c\xE2mera")}</figure><figure id="second-figure">${comparing ? `<div class="comparison-head">${solidButtons(s.second, "secondary")}${cameraButtons("secondary")}</div><div id="compare-secondary-controls" class="solid-adjustments" role="group" aria-label="Ajustes do s\xF3lido da direita">${comparisonDimensions(s).map(({ key, label, value, calculated }) => calculated ? `<label class="field comparison-value"><span>${label}<output data-comparison-dimension="${key}" title="Calculado pelo v\xEDnculo" aria-label="${label}: calculado pelo v\xEDnculo">${fmt2(value)}</output></span></label>` : range2("studio-" + key, label, value, 0.5, 20, 0.1)).join("")}${s.second.startsWith("regular") ? sel("studio-secondN", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.secondN) : ""}${range2("studio-secondTransparency", "Transpar\xEAncia", s.secondTransparency, 0, 85, 5, "%")}${check2("studio-secondOutlineEdges", "Contornos", s.secondOutlineEdges)}</div>` : ""}<figcaption id="caption-b"></figcaption>${svg("studio-secondary", "Representa\xE7\xE3o correspondente")}</figure></div><div class="studio-toolbar"><span id="studio-hint">Arraste para girar \xB7 Selecione uma face para relacion\xE1-la</span><div>${button("studio-zoom-out", "\u2212", 'aria-label="Diminuir figura"')}${button("studio-zoom-in", "+", 'aria-label="Ampliar figura"')}${expandButton()}</div></div><div id="face-picker" class="face-picker" aria-label="Selecionar face"></div><div id="studio-results" class="studio-results" aria-live="polite"></div><div id="studio-explanation" class="studio-explanation"></div><details class="lesson-sequence" ${Number.isInteger(state2.geometry.studioSceneIndex) ? "open" : ""}><summary>Cenas e sequ\xEAncia de aula <span id="scene-count"></span></summary><div class="scene-tools">${field("scene-title", "T\xEDtulo da cena", s.sceneTitle, "text", 'maxlength="80"')}${sel("scene-phase", "Etapa", { Hip\u00F3tese: "Hip\xF3tese", Experimento: "Experimento", Conclus\u00E3o: "Conclus\xE3o" }, s.scenePhase)}${button("save-scene", "Guardar cena")}</div><ol id="scene-list" class="scene-list"></ol><div class="inline-actions">${button("scene-prev", "Cena anterior")}${button("scene-next", "Pr\xF3xima cena")}${button("export-scenes", "Salvar aula em arquivo")}${button("import-scenes", "Abrir arquivo de aula")}<input hidden id="scene-file" type="file" accept="application/json,.json"></div><p class="small" id="scene-status">As cenas ficam neste navegador. Salve o arquivo para transportar a aula.</p></details>`;
+    const content = `<div class="workbench-header"><strong id="studio-title" class="visually-hidden"></strong><div id="experience-control"></div><div id="appearance-control"></div>${button("restore-view", "Restaurar visualiza\xE7\xE3o")}</div><div id="task-settings" class="task-settings">${controls}</div><div class="viewport-controls">${comparing ? "" : cameraButtons()}${nestedTool || s.tool === "cavalieri" || s.tool === "compare" ? "" : solidButtons(s.shape, "primary", s.tool === "platonic" ? PLATONIC_NAMES : s.tool === "revolution" ? REVOLUTION_SHAPES : VISIBLE_SHAPES)}<label id="panel-layout-label">Pain\xE9is<select id="panel-layout"><option value="equal">Equilibrados</option><option value="solid">Priorizar s\xF3lido</option><option value="secondary">Priorizar representa\xE7\xE3o</option><option value="onlySolid">S\xF3 s\xF3lido</option><option value="onlySecondary">S\xF3 representa\xE7\xE3o</option></select></label></div><div class="fullscreen-controls" role="group" aria-label="Ajustes do s\xF3lido"><div id="fullscreen-control-content"></div></div><div class="studio-canvases" id="studio-canvases"><figure>${comparing ? `<div class="comparison-head">${solidButtons(s.shape)}${cameraButtons()}</div><div id="compare-primary-controls" class="solid-adjustments" role="group" aria-label="Ajustes do s\xF3lido da esquerda"></div>` : ""}<figcaption id="caption-a"></figcaption>${svg("studio-solid", "S\xF3lido interativo: arraste para girar; setas giram a c\xE2mera")}</figure><figure id="second-figure">${comparing ? `<div class="comparison-head">${solidButtons(s.second, "secondary")}${cameraButtons("secondary")}</div><div id="compare-secondary-controls" class="solid-adjustments" role="group" aria-label="Ajustes do s\xF3lido da direita">${comparisonDimensions(s).filter(({ key }) => !["cubo", "esfera"].includes(s.second) || key !== "secondA").map(({ key, label, value }) => range2("studio-" + key, label, value, 0.5, 20, 0.1)).join("")}${s.second.startsWith("regular") ? sel("studio-secondN", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.secondN) : ""}${range2("studio-secondTransparency", "Transpar\xEAncia", s.secondTransparency, 0, 85, 5, "%")}</div>` : ""}<figcaption id="caption-b"></figcaption>${svg("studio-secondary", "Representa\xE7\xE3o correspondente")}</figure></div><div class="studio-toolbar"><span id="studio-hint">Arraste para girar \xB7 Selecione uma face para relacion\xE1-la</span><div>${button("studio-zoom-out", "\u2212", 'aria-label="Diminuir figura"')}${button("studio-zoom-in", "+", 'aria-label="Ampliar figura"')}${expandButton()}</div></div><div id="face-picker" class="face-picker" aria-label="Selecionar face"></div><div id="studio-results" class="studio-results" aria-live="polite"></div><div id="studio-explanation" class="studio-explanation"></div><details class="lesson-sequence" ${Number.isInteger(state2.geometry.studioSceneIndex) ? "open" : ""}><summary>Cenas e sequ\xEAncia de aula <span id="scene-count"></span></summary><div class="scene-tools">${field("scene-title", "T\xEDtulo da cena", s.sceneTitle, "text", 'maxlength="80"')}${sel("scene-phase", "Etapa", { Hip\u00F3tese: "Hip\xF3tese", Experimento: "Experimento", Conclus\u00E3o: "Conclus\xE3o" }, s.scenePhase)}${button("save-scene", "Guardar cena")}</div><ol id="scene-list" class="scene-list"></ol><div class="inline-actions">${button("scene-prev", "Cena anterior")}${button("scene-next", "Pr\xF3xima cena")}${button("export-scenes", "Salvar aula em arquivo")}${button("import-scenes", "Abrir arquivo de aula")}<input hidden id="scene-file" type="file" accept="application/json,.json"></div><p class="small" id="scene-status">As cenas ficam neste navegador. Salve o arquivo para transportar a aula.</p></details>`;
     const markup = shell2("Geometria espacial", "Relacione representa\xE7\xF5es, construa argumentos e prepare suas figuras.", "", content, modeNav(s.mode));
     const transfer = expandedTransfer;
     expandedTransfer = null;
@@ -2705,7 +2708,7 @@
     });
     if ($2(".dimension-controls") && !$2(".dimension-controls").querySelector("label,select,input")) $2(".dimension-controls").remove();
     $2("#studio-spherePart")?.closest("label").classList.add("portable-field");
-    if (comparing) for (const id of ["studio-outlineEdges", "studio-secondOutlineEdges"]) $2("#" + id)?.closest("label").setAttribute("title", "Destacar arestas e contornos");
+    for (const id of ["studio-transparency", "studio-secondTransparency"]) $2("#" + id)?.closest("label").classList.add("transparency-control");
     const motionControls = $2(".motion-controls");
     if (motionControls && $2(".dimension-controls")) $2(".dimension-controls").before(motionControls);
     const on = (id, event, fn) => {
@@ -2744,7 +2747,7 @@
       s.selected = [];
       remount();
     });
-    for (const key of ["tool", "shape", "n", "secondN", "frustum", "second", "link", "nested", "cavalieri", "construction", "highlight", "palette", "motion", "revolutionAxis", "spherePart"]) on("studio-" + key, key === "frustum" ? "change" : "change", (e) => {
+    for (const key of ["tool", "shape", "n", "secondN", "frustum", "second", "nested", "cavalieri", "construction", "highlight", "palette", "motion", "revolutionAxis", "spherePart"]) on("studio-" + key, key === "frustum" ? "change" : "change", (e) => {
       if (["shape", "tool", "motion"].includes(key)) s.revolutionSpan = 0;
       s[key] = key === "frustum" ? e.target.checked : ["n", "secondN"].includes(key) ? +e.target.value : e.target.value;
       if (["shape", "n", "frustum"].includes(key)) {
@@ -2777,7 +2780,8 @@
       if ((s.shape === "esfera" || s.second === "esfera") && ["base", "baseHeight"].includes(s.link)) s.link = "volume";
       remount();
     });
-    const dimensionKeys = ["a", "h", "b", "top", "capHeight"];
+    const dimensionKeys = ["a", "h", "b", "top", "capHeight", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "revolutionAngle", "wedgeAngle"];
+    const geometricKeys = ["a", "h", "b", "top", "capHeight"];
     const syncDimensions = () => {
       for (const key of dimensionKeys) {
         const el = $2("#studio-" + key), num2 = $2("#studio-" + key + "-number");
@@ -2791,6 +2795,8 @@
       if (top) top.max = s.a;
     };
     function setDimension(key, value) {
+      if (key === "revolutionAngle") stopMotion();
+      if (["revolutionAngle", "wedgeAngle"].includes(key)) value = Math.round(value);
       const el = $2("#studio-" + key), lo = +el.min, hi = key === "top" ? s.a : key === "capHeight" ? 2 * s.a : +el.max;
       if (!Number.isFinite(value) || value < lo || value > hi) {
         toast2(`Use um valor entre ${fmt2(lo)} e ${fmt2(hi)}.`);
@@ -2817,6 +2823,7 @@
         const raw = num2.value.trim().replace(",", ".");
         setDimension(key, raw === "" ? NaN : Number(raw));
       };
+      if (key === "revolutionAngle") num2.addEventListener("input", stopMotion);
       num2.addEventListener("change", commit);
       num2.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
@@ -2825,11 +2832,11 @@
         }
         if (["ArrowUp", "ArrowDown"].includes(e.key)) {
           e.preventDefault();
-          setDimension(key, Math.max(+el.min, Math.min(+el.max, s[key] + (e.key === "ArrowUp" ? 1 : -1) * +el.step)));
+          setDimension(key, Math.max(+el.min, Math.min(+el.max, +(s[key] + (e.key === "ArrowUp" ? 1 : -1) * +el.step).toFixed(6))));
         }
       });
       label.addEventListener("focusin", () => {
-        activeDimension = key;
+        activeDimension = geometricKeys.includes(key) ? key : "";
         draw();
       });
       label.addEventListener("focusout", (e) => {
@@ -2839,7 +2846,7 @@
         }
       });
       label.addEventListener("pointerenter", () => {
-        activeDimension = key;
+        activeDimension = geometricKeys.includes(key) ? key : "";
         draw();
       });
       label.addEventListener("pointerleave", () => {
@@ -2850,7 +2857,7 @@
       });
       el.addEventListener("input", (e) => setDimension(key, +e.target.value));
     }
-    for (const key of ["wedgeAngle", "revolutionAngle", "transparency", "secondTransparency", "netOpening", "secondA", "secondH", "secondB", "tilt", "azimuth", "offset", "k", "nestedRatio", "level", "shear"]) on("studio-" + key, "input", (e) => {
+    for (const key of ["transparency", "secondTransparency", "netOpening", "k", "nestedRatio", "level", "shear"]) on("studio-" + key, "input", (e) => {
       s[key] = ["wedgeAngle", "revolutionAngle"].includes(key) ? Math.round(+e.target.value) : +e.target.value;
       $2("#studio-" + key + "-out").textContent = fmt2(s[key]) + (["tilt", "azimuth", "revolutionAngle", "wedgeAngle"].includes(key) ? "\xB0" : ["netOpening", "transparency", "secondTransparency"].includes(key) ? "%" : "");
       draw();
@@ -2866,7 +2873,7 @@
       layout = e.target.value;
       draw();
     });
-    for (const key of ["outlineEdges", "secondOutlineEdges", "showLabels", "showMeasures", "exact", "hideAnswers", "fill", "hiddenEdges", "measureA", "measureH", "measureB"]) on("studio-" + key, "change", (e) => {
+    for (const key of ["showLabels", "showMeasures", "exact", "hideAnswers", "fill", "hiddenEdges", "measureA", "measureH", "measureB"]) on("studio-" + key, "change", (e) => {
       s[key] = e.target.checked;
       draw();
     });
@@ -3152,6 +3159,12 @@
     });
     const removeExpanded = bindExpandedView($2(".stage-column"), $2("#expand-stage"), { initialExpanded: !!transfer, preserveOnCleanup: () => preserveExpanded, onEscape: closeAppearance });
     let animation = 0, lastFrame = 0, playing = false;
+    function syncRevolutionAngle() {
+      const value = s.revolutionAngle;
+      $2("#studio-revolutionAngle").value = value;
+      $2("#studio-revolutionAngle-out").textContent = value + "\xB0";
+      if ($2("#studio-revolutionAngle-number")) $2("#studio-revolutionAngle-number").value = value;
+    }
     function stopMotion() {
       playing = false;
       cancelAnimationFrame(animation);
@@ -3169,8 +3182,7 @@
         lastFrame = time;
         if (s.motion === "revolve") {
           s.revolutionAngle = Math.min(360, s.revolutionAngle + Math.max(1, Math.round(elapsed * 0.06)));
-          $2("#studio-revolutionAngle").value = s.revolutionAngle;
-          $2("#studio-revolutionAngle-out").textContent = fmt2(s.revolutionAngle) + "\xB0";
+          syncRevolutionAngle();
         } else s.ry += elapsed * 5e-4;
         draw();
         if (s.motion === "revolve" && s.revolutionAngle === 360) {
@@ -3185,7 +3197,10 @@
         stopMotion();
         return;
       }
-      if (s.motion === "revolve" && s.revolutionAngle >= 360) s.revolutionAngle = 0;
+      if (s.motion === "revolve" && s.revolutionAngle >= 360) {
+        s.revolutionAngle = 0;
+        syncRevolutionAngle();
+      }
       playing = true;
       lastFrame = 0;
       $2("#motion-play").textContent = "Pausar";
@@ -3196,8 +3211,7 @@
     for (const [id, value] of [["motion-zero", 0], ["motion-full", 360]]) on(id, "click", () => {
       stopMotion();
       s.revolutionAngle = value;
-      $2("#studio-revolutionAngle").value = value;
-      $2("#studio-revolutionAngle-out").textContent = value + "\xB0";
+      syncRevolutionAngle();
       draw();
     });
     cleanups.push(stopMotion);
@@ -3207,6 +3221,11 @@
       if (comparing && el.classList.contains("comparison-link-controls")) $2(".viewport-controls").prepend(el);
       else if (comparing) $2("#compare-primary-controls").append(el);
       else fullContainer.append(el);
+    }
+    if (comparing) {
+      $2(".workbench-header").insertBefore($2("#panel-layout-label"), $2("#restore-view"));
+      const rows = Math.ceil(Math.max(...["#compare-primary-controls", "#compare-secondary-controls"].map((id) => $2(id).querySelectorAll(".field,.check").length)) / 2);
+      $2("#studio-canvases").style.setProperty("--comparison-rows", rows);
     }
     if (transfer) {
       layout = transfer.layout || "equal";
@@ -3297,6 +3316,7 @@
         }
         $2("#selection-hint").textContent = s.selected.length ? "Selecionados: " + s.selected.map((i) => pointName(s, i)).join(", ") : "Selecione os pontos na figura ou pelos campos. No \xE2ngulo, o segundo ponto \xE9 o v\xE9rtice.";
       }
+      $2(".geometry-workbench").classList.toggle("comparison-study", tool === "compare");
       $2(".geometry-workbench").classList.toggle("face-study", tool === "pair");
       $2("#studio-title").textContent = s.mode === "explore" ? TOOLS[tool] || title : MODES[s.mode] + " \xB7 " + title;
       $2("#caption-a").textContent = captionA;

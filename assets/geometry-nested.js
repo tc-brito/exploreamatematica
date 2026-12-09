@@ -1,4 +1,4 @@
-export const NESTED_TYPES={sphereCube:'Esfera inscrita no cubo',cubeSphere:'Cubo inscrito na esfera',cylinderSphere:'Cilindro inscrito na esfera',coneCylinder:'Cone inscrito no cilindro',sphereCylinder:'Esfera inscrita no cilindro',cylinderCube:'Cilindro inscrito no cubo',cubeCylinder:'Cubo inscrito no cilindro'};
+export const NESTED_TYPES=Object.fromEntries(Object.entries({sphereCube:'Esfera inscrita no cubo',cubeSphere:'Cubo inscrito na esfera',cylinderSphere:'Cilindro inscrito na esfera',coneCylinder:'Cone inscrito no cilindro',sphereCylinder:'Esfera inscrita no cilindro',cylinderCube:'Cilindro inscrito no cubo',cubeCylinder:'Cubo inscrito no cilindro'}).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')));
 export function nestedSolids(s){
  const R=s.a;let inner,outer,relation;
  switch(s.nested){
