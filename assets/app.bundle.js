@@ -2865,6 +2865,11 @@
     on("open-coordinate-point", "click", () => {
       const row = $2("#coordinate-point-row");
       row.open = true;
+      $2(".build-construction .build-action-row").hidden = true;
+      $2(".build-construction").append(row);
+      row.classList.add("coordinate-active");
+      document.querySelectorAll("[data-build-tool]").forEach((el) => el.setAttribute("aria-pressed", "false"));
+      $2("#open-coordinate-point").setAttribute("aria-pressed", "true");
       $2("#point-x").focus();
     });
     document.querySelectorAll("[data-mode]").forEach((el) => el.onclick = () => {

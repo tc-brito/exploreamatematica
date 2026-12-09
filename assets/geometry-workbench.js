@@ -91,7 +91,7 @@ export function mountWorkbench(ctx){
   const remount=()=>{const target=$('.stage-column');if(target.classList.contains('expanded-visual')){preserveExpanded=true;expandedTransfer={element:target,layout,focusId:document.activeElement?.id};}state.geometry.studio=s;render();};
   const resetConstruction=()=>{s.points=[];s.segments=[];s.planes=[];s.angles=[];s.labels={};s.selected=[];s.face='';};
   document.querySelectorAll('[data-build-tool]').forEach(el=>el.onclick=()=>{s.construction=el.dataset.buildTool;s.selected=[];remount();});
-  on('open-coordinate-point','click',()=>{const row=$('#coordinate-point-row');row.open=true;$('#point-x').focus();});
+  on('open-coordinate-point','click',()=>{const row=$('#coordinate-point-row');row.open=true;$('.build-construction .build-action-row').hidden=true;$('.build-construction').append(row);row.classList.add('coordinate-active');document.querySelectorAll('[data-build-tool]').forEach(el=>el.setAttribute('aria-pressed','false'));$('#open-coordinate-point').setAttribute('aria-pressed','true');$('#point-x').focus();});
   document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{s.mode=el.dataset.mode;if(s.mode==='build'){s.showLabels=true;}s.selected=[];remount();});
   for(const key of ['tool','shape','n','secondN','frustum','second','nested','cavalieri','construction','highlight','palette','revolutionAxis','spherePart'])on('studio-'+key,key==='frustum'?'change':'change',e=>{
     if(['shape','tool','motion'].includes(key))s.revolutionSpan=0;

@@ -3089,3 +3089,18 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.build-workbench .workbench-header{align-items:center;gap:10px}
 .geometry-workbench.build-workbench .build-row:has(#label-point)[open]{grid-template-columns:repeat(4,minmax(0,1fr))}
 .geometry-workbench.build-workbench .build-row:has(#label-point) input,.geometry-workbench.build-workbench .build-row:has(#label-point) select{min-width:0;width:100%;padding:5px;box-sizing:border-box;font-size:11px}
+
+.geometry-workbench.build-workbench .build-tools{text-align:center}
+.geometry-workbench.build-workbench #selection-hint{display:none}
+.geometry-workbench.build-workbench .build-tools input,.geometry-workbench.build-workbench .build-tools select{text-align:center;text-align-last:center}
+.geometry-workbench.build-workbench .build-tools .field>span,.geometry-workbench.build-workbench .build-tools .studio-field{text-align:center}
+.geometry-workbench.build-workbench .build-construction .build-action-row[hidden]{display:none}
+.geometry-workbench.build-workbench .coordinate-active{border:0;margin:10px 0 0;padding:0}
+.geometry-workbench.build-workbench .coordinate-active>summary{display:none}
+.geometry-workbench.build-workbench .build-row:has(#label-point)[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.geometry-workbench.build-workbench .build-row:has(#label-point)>summary{grid-column:1/-1;text-align:center}
+.geometry-workbench.build-workbench .build-row:has(#label-point)[open]>.field,.geometry-workbench.build-workbench .build-row:has(#label-point)[open]>.studio-field{display:flex;flex-direction:column;align-items:stretch;min-width:0;width:100%;margin:0;text-align:center;font-size:12px}
+.geometry-workbench.build-workbench .build-row:has(#label-point)[open]>.field:has(input[type=range]){grid-column:1/-1}
+.geometry-workbench.build-workbench .build-row:has(#label-point) .field>span{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;white-space:normal}
+.geometry-workbench.build-workbench .build-row:has(#label-point) input[type=range]{width:100%;margin:8px 0}
+.geometry-workbench.build-workbench .build-row:has(#label-point)>.small{grid-column:1/-1;min-width:0;width:auto;font-size:11px;line-height:1.5;margin:0;text-align:center}
