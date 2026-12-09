@@ -3124,3 +3124,4 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench .studio-canvases svg .axis-tick{font-size:9px;stroke-width:2px}
 .geometry-workbench.build-workbench .axis-toggles .check{display:flex;align-items:center;gap:6px;white-space:nowrap;margin:6px 0;font-size:11px}
 .geometry-workbench.build-workbench .axis-controls input[type=checkbox]{width:16px;height:16px;min-height:16px;flex:0 0 16px;padding:0}
+.geometry-workbench.build-workbench .axis-controls>summary{text-align:left}
