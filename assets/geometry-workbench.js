@@ -214,7 +214,7 @@ export function mountWorkbench(ctx){
     else if(comparing)$('#compare-primary-controls').append(el);
     else fullContainer.append(el);
   }
-  if(comparing){$('.workbench-header').insertBefore($('#panel-layout-label'),$('#restore-view'));const rows=Math.ceil(Math.max(...['#compare-primary-controls','#compare-secondary-controls'].map(id=>$(id).querySelectorAll('.field,.check').length))/2);$('#studio-canvases').style.setProperty('--comparison-rows',rows);}
+  if(comparing){for(const panel of ['#compare-primary-controls','#compare-secondary-controls']){const parent=$(panel),trans=parent.querySelector('.transparency-control'),slant=parent.querySelector('.slant-control');if(trans&&!slant){const height=parent.querySelector('[data-dimension="h"],[data-dimension="secondH"]');if(height)height.after(trans);}}$('.workbench-header').insertBefore($('#panel-layout-label'),$('#restore-view'));const rows=Math.ceil(Math.max(...['#compare-primary-controls','#compare-secondary-controls'].map(id=>$(id).querySelectorAll('.field,.check').length))/3);$('#studio-canvases').style.setProperty('--comparison-rows',rows);}
   if(transfer){layout=transfer.layout||'equal';$('#panel-layout').value=layout;}
   function draw(){
     const m=measures(s),round=isRound(s),tool=s.mode==='explore'?s.tool:'single';let title=solidName(s),captionB='',second='',first='',explanation='',results='';

@@ -3378,8 +3378,15 @@
       else fullContainer.append(el);
     }
     if (comparing) {
+      for (const panel of ["#compare-primary-controls", "#compare-secondary-controls"]) {
+        const parent = $2(panel), trans = parent.querySelector(".transparency-control"), slant = parent.querySelector(".slant-control");
+        if (trans && !slant) {
+          const height2 = parent.querySelector('[data-dimension="h"],[data-dimension="secondH"]');
+          if (height2) height2.after(trans);
+        }
+      }
       $2(".workbench-header").insertBefore($2("#panel-layout-label"), $2("#restore-view"));
-      const rows = Math.ceil(Math.max(...["#compare-primary-controls", "#compare-secondary-controls"].map((id) => $2(id).querySelectorAll(".field,.check").length)) / 2);
+      const rows = Math.ceil(Math.max(...["#compare-primary-controls", "#compare-secondary-controls"].map((id) => $2(id).querySelectorAll(".field,.check").length)) / 3);
       $2("#studio-canvases").style.setProperty("--comparison-rows", rows);
     }
     if (transfer) {

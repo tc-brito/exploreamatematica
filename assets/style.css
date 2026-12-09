@@ -2979,3 +2979,18 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.comparison-study .dimension-rule{display:none}
 
 .geometry-workbench input.dimension-number{text-align:center}
+
+/* Comparison measurements share a compact row above each solid. */
+.geometry-workbench.comparison-study .studio-canvases figcaption{display:none}
+.geometry-workbench.comparison-study .solid-adjustments{grid-template-columns:repeat(3,minmax(0,1fr));min-height:calc(var(--comparison-rows,2)*44px + (var(--comparison-rows,2) - 1)*6px + 16px);gap:6px 10px}
+.geometry-workbench.comparison-study .solid-adjustments .field:has(input[type=range]){display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:0 6px;align-items:center;position:relative;padding-bottom:12px}
+.geometry-workbench.comparison-study .solid-adjustments .field:has(input[type=range])>span{display:contents;font-size:12px;white-space:nowrap}
+.geometry-workbench.comparison-study .solid-adjustments .field input[type=range],
+.geometry-workbench.comparison-study .solid-adjustments .field.slant-control input[type=range]{display:block;position:absolute;bottom:0;left:0;width:100%;min-width:0;max-width:none;height:12px;margin:0}
+.geometry-workbench.comparison-study .solid-adjustments .field .dimension-number{grid-column:2;grid-row:1;min-height:30px}
+.geometry-workbench.comparison-study .solid-adjustments .field.transparency-control output{grid-column:2;grid-row:1;text-align:center}
+@media(max-width:900px){.geometry-workbench.comparison-study .solid-adjustments{grid-template-columns:repeat(2,minmax(0,1fr));min-height:0}}
+@media(max-width:600px){.geometry-workbench.comparison-study .solid-adjustments{grid-template-columns:minmax(0,1fr)}.geometry-workbench.comparison-study .solid-adjustments .field:has(input[type=range]){min-height:52px}.geometry-workbench.comparison-study .solid-adjustments .field .dimension-number{min-height:36px}}
+.geometry-workbench.comparison-study .solid-adjustments .field:has(input[type=range]){grid-template-rows:32px 16px;padding-bottom:0;min-height:48px}
+.geometry-workbench.comparison-study .solid-adjustments .field input[type=range],.geometry-workbench.comparison-study .solid-adjustments .field.slant-control input[type=range]{position:static;grid-column:1/-1;grid-row:2;order:3;height:16px;align-self:center;transform:none}
+.geometry-workbench.comparison-study .solid-adjustments{grid-auto-rows:52px;min-height:calc(var(--comparison-rows,2)*52px + (var(--comparison-rows,2) - 1)*6px + 16px)}
