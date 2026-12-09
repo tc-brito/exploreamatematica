@@ -15,17 +15,17 @@ export const isPlatonic=s=>Object.hasOwn(PLATONIC_NAMES,s.shape)&&(s.shape!=='cu
 export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
 export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
 export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
-export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,spherePart:'whole',capHeight:2,wedgeAngle:90,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
+export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,spherePart:'whole',capHeight:2,wedgeAngle:90,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondN:5,secondRx:.38,secondRy:.56,secondZoom:1,secondTransparency:0,secondOutlineEdges:true,secondA:4,secondH:6,secondB:3,link:'baseHeight',nested:'sphereCube',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
 const number=(v,d,lo,hi)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 const choice=(v,list,d)=>list.includes(v)?v:d;
 const short=(v,d='')=>typeof v==='string'?v.slice(0,80):d;
 export function sanitizeStudio(raw={}) {
   const d=defaults(),s={...d};
   for(const k of Object.keys(d))if(typeof d[k]==='boolean'&&typeof raw[k]==='boolean')s[k]=raw[k];
-  for(const [k,lo,hi] of [['capHeight',.05,40],['wedgeAngle',1,360],['revolutionSpan',0,160],['revolutionAngle',0,360],['netOpening',0,100],['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
+  for(const [k,lo,hi] of [['secondN',3,6],['secondRx',-Math.PI,Math.PI],['secondRy',-100,100],['secondZoom',.4,2.5],['secondTransparency',0,85],['capHeight',.05,40],['wedgeAngle',1,360],['revolutionSpan',0,160],['revolutionAngle',0,360],['netOpening',0,100],['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
   s.lockProportions=false;
   s.spherePart=choice(raw.spherePart,Object.keys(SPHERE_PARTS),'whole');s.wedgeAngle=Math.round(s.wedgeAngle);
-  s.revolutionAngle=Math.round(s.revolutionAngle);s.n=Math.round(s.n);s.top=Math.min(s.a,s.top);
+  s.revolutionAngle=Math.round(s.revolutionAngle);s.n=Math.round(s.n);s.secondN=Math.round(s.secondN);s.top=Math.min(s.a,s.top);
   s.shape=choice(raw.shape,Object.keys(SHAPES),'cubo');s.second=choice(raw.second,Object.keys(SHAPES),'cilindro');
   s.mode=choice(raw.mode,['explore','build','figure'],'explore');
   s.tool=choice(raw.tool,['pair','compare','decompose','slice','scale','nested','cavalieri','legacy','revolution','platonic'],'pair');
@@ -46,6 +46,7 @@ export function sanitizeStudio(raw={}) {
   if(raw.legacy && typeof raw.legacy === "object"){ const {studio, ...legacy}=raw.legacy; s.legacy=sanitizeGeometry(legacy); }
   s.capHeight=Math.min(s.capHeight,2*s.a);
   const style=appearance(raw);s.palette=style.palette;s.solidColor=style.color;s.transparency=style.transparency;s.outlineEdges=style.edges;
+  for(const [second,primary] of [['secondRx','rx'],['secondRy','ry'],['secondZoom','zoom'],['secondTransparency','transparency'],['secondOutlineEdges','outlineEdges'],['secondN','n']])if(raw[second]===undefined)s[second]=s[primary];
   return s;
 }
 export function regularBase(a,n,y=0) {
@@ -109,7 +110,7 @@ export function measures(s){
   return {base,topBase,perimeter,apothem,g,lateral,area:base+topBase+lateral,volume,height:H};
 }
 export function comparison(s){
-  const t={...s,shape:s.second,spherePart:'whole',a:s.secondA,b:s.secondB,h:s.secondH,frustum:false,points:[],segments:[],planes:[],angles:[],labels:{}},m=measures(s);
+  const t={...s,shape:s.second,spherePart:'whole',n:s.secondN??s.n,rx:s.secondRx??s.rx,ry:s.secondRy??s.ry,zoom:s.secondZoom??s.zoom,transparency:s.secondTransparency??s.transparency,outlineEdges:s.secondOutlineEdges??s.outlineEdges,a:s.secondA,b:s.secondB,h:s.secondH,frustum:false,points:[],segments:[],planes:[],angles:[],labels:{}},m=measures(s);
   if(['height','baseHeight'].includes(s.link)){t.h=m.height;if(t.shape==='cubo')t.a=m.height;if(t.shape==='esfera')t.a=m.height/2;}
   if(s.link==='radius')t.a=s.a;
   if(['base','baseHeight'].includes(s.link)&&t.shape!=='esfera'){
@@ -122,6 +123,13 @@ export function comparison(s){
   // A cube cannot preserve two independent constraints. Use a rectangular prism.
   if(s.link==='baseHeight'&&t.shape==='cubo'&&Math.abs(t.a-m.height)>1e-7){t.shape='prisma';t.b=t.a;t.h=m.height;}
   return t;
+}
+// Report the displayed dimensions and which ones are controlled by the comparison link.
+export function comparisonDimensions(s){
+  const t=comparison(s),simple=['cubo','esfera'].includes(t.shape),fields=[{key:'secondA',value:t.a,label:t.shape==='esfera'||['cilindro','cone'].includes(t.shape)?'Raio (r)':t.shape==='cubo'?'Aresta (a)':'Lado da base (a)',calculated:simple?s.link!=='none':['radius','base','baseHeight'].includes(s.link)}];
+  if(!simple)fields.push({key:'secondH',value:t.h,label:'Altura (h)',calculated:['height','baseHeight','volume'].includes(s.link)});
+  if(t.shape==='prisma')fields.push({key:'secondB',value:t.b,label:'Largura (b)',calculated:['base','baseHeight'].includes(s.link)});
+  return fields;
 }
 export function planeNormal(tilt,azimuth){const t=tilt*Math.PI/180,a=azimuth*Math.PI/180;return[Math.sin(t)*Math.cos(a),Math.cos(t),Math.sin(t)*Math.sin(a)];}
 export function planeBasis(n){const u=unit(cross(n,Math.abs(n[1])<.9?[0,1,0]:[1,0,0]));return[u,unit(cross(n,u))];}
