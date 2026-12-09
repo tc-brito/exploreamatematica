@@ -3016,6 +3016,7 @@
         if (num2) {
           num2.value = dimensionText(value);
           num2.dataset.edited = "false";
+          if (document.activeElement === num2) num2.setSelectionRange(num2.value.length, num2.value.length);
           const calculated = baseKey && !dimensionPair(state3.dimensionDrivers).includes(baseKey);
           num2.classList.toggle("calculated-dimension", !!calculated);
           num2.title = calculated ? "Calculado a partir das duas \xFAltimas medidas editadas. Edite para escolher outra combina\xE7\xE3o." : "Editar medida";
@@ -3068,7 +3069,7 @@
       if (radicalKey(key)) {
         el.min = +el.min / factor(key);
         el.max = +el.max / factor(key);
-        label.insertAdjacentHTML("beforeend", `<span class="radical-options">${[2, 3].map((n) => `<button type="button" role="checkbox" aria-checked="${s[radicalKey(key)] === n}" aria-label="${esc(text)}: multiplicar por raiz de ${n}" data-radical="${n}">\u221A${n}</button>`).join("")}</span>`);
+        num2.insertAdjacentHTML("afterend", `<span class="radical-options">${[2, 3].map((n) => `<button type="button" role="checkbox" aria-checked="${s[radicalKey(key)] === n}" aria-label="${esc(text)}: multiplicar por raiz de ${n}" data-radical="${n}"><math aria-hidden="true"><msqrt><mn>${n}</mn></msqrt></math></button>`).join("")}</span>`);
         label.querySelectorAll("[data-radical]").forEach((btn) => btn.onclick = (e) => {
           e.preventDefault();
           const prop = radicalKey(key), before = s[prop], coefficient = dimensionValue(key), n = +btn.dataset.radical;
@@ -3080,6 +3081,9 @@
           label.querySelectorAll("[data-radical]").forEach((b) => b.setAttribute("aria-checked", String(s[prop] === +b.dataset.radical)));
         });
       }
+      const caretAtEnd = () => num2.setSelectionRange(num2.value.length, num2.value.length);
+      num2.addEventListener("focus", caretAtEnd);
+      num2.addEventListener("click", caretAtEnd);
       num2.dataset.edited = "false";
       num2.addEventListener("input", () => num2.dataset.edited = "true");
       const commit = () => {

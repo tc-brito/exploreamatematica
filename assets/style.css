@@ -3142,3 +3142,8 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.comparison-study .solid-adjustments .field:has(.radical-options){grid-template-rows:32px 16px 30px;min-height:78px}
 .geometry-workbench.comparison-study .solid-adjustments .radical-options{grid-row:3;grid-column:1/-1;justify-content:center}
 .geometry-workbench.comparison-study .solid-adjustments:has(.radical-options){grid-auto-rows:84px;min-height:100px}
+.geometry-workbench .radical-options{order:3;margin-left:3px}
+.geometry-workbench .radical-options math{font-size:14px}
+.geometry-workbench.comparison-study .solid-adjustments .field:has(.radical-options){grid-template-columns:minmax(0,1fr) 36px auto;grid-template-rows:32px 16px;min-height:48px}
+.geometry-workbench.comparison-study .solid-adjustments .radical-options{grid-column:3;grid-row:1;align-self:center}
+.geometry-workbench.comparison-study .solid-adjustments:has(.radical-options){grid-auto-rows:60px;min-height:76px}
