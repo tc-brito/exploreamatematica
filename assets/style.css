@@ -2968,3 +2968,12 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.comparison-study .solid-adjustments .field.slant-control input[type=range]{width:44px;min-width:24px;max-width:100px}
 
 .geometry-workbench.comparison-study .solid-adjustments .dimension-number{padding-inline:4px}
+
+/* Compact, rounded dimensions retain a clear touch target. */
+.geometry-workbench #fullscreen-control-content .field .dimension-number,
+.geometry-workbench.comparison-study .solid-adjustments .field .dimension-number{width:48px!important;max-width:48px;flex:0 0 48px;padding:4px!important;font-size:13px;box-sizing:border-box}
+.geometry-workbench .dimension-number.calculated-dimension{border-style:dashed}
+.geometry-workbench .dimension-rule{max-width:190px;font-size:11px;line-height:1.35;color:var(--muted);align-self:center}
+@media(max-width:600px){.geometry-workbench #fullscreen-control-content .field .dimension-number{min-height:44px}.geometry-workbench .dimension-rule{max-width:none;flex-basis:100%}}
+
+.geometry-workbench.comparison-study .dimension-rule{display:none}

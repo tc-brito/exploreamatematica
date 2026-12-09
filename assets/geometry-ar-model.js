@@ -1,4 +1,4 @@
-import { nestedSolids } from './geometry-nested.js';
+import { nestedSolids, positionNestedFaces } from './geometry-nested.js';
 import { revolutionModel } from './geometry-motion.js';
 import { appearance, faceColor, featureEdges } from './geometry-appearance.js';
 import { model, sanitizeStudio, solidName, SHAPES } from './geometry-workbench-model.js';
@@ -13,7 +13,7 @@ export function arSolid(geometry) {
     if(s.tool==='cavalieri') s={...s,shape:s.cavalieri==='cone'?'cilindro':'prisma',frustum:false};
     if(s.tool==='nested') {
       const {inner:inside,outer:outside,name}=nestedSolids(s);
-      const components=[{faces:model(outside).faces,outer:true,shape:outside.shape,radius:outside.a},{faces:model(inside).faces,outer:false,shape:inside.shape,radius:inside.a}];
+      const components=[{faces:positionNestedFaces(model(outside).faces,outside),outer:true,shape:outside.shape,radius:outside.a,centerY:outside.centerY},{faces:positionNestedFaces(model(inside).faces,inside),outer:false,shape:inside.shape,radius:inside.a,centerY:inside.centerY}];
       return {faces:components.flatMap(c=>c.faces.map(f=>({...f,arOuter:c.outer}))),components,name,appearance:style};
     }
     if(s.tool==='revolution'&&s.motion==='revolve'){const faces=revolutionModel(s).faces;if(!faces.length)throw Error('A figura está plana. Aumente o ângulo de giro para abrir o sólido em AR.');return{appearance:style,faces,name:'Revolução · '+SHAPES[s.shape]+' · '+Math.round(s.revolutionAngle)+'°'};}
@@ -62,7 +62,7 @@ export function solidGLB({faces,name,appearance:style,roundSphere=false,componen
     if(style.edges){
       let edges=components?components.flatMap(c=>featureEdges(c.faces)):featureEdges(faces);
       if(roundSphere){const radius=(Math.max(...all.map(p=>p[0]))-Math.min(...all.map(p=>p[0])))/2;edges=[];for(const axis of ['xy','xz'])for(let i=0;i<96;i++){const at=t=>{const a=t*Math.PI*2/96;return axis==='xy'?[radius*Math.cos(a),radius*Math.sin(a),0]:[radius*Math.cos(a),0,radius*Math.sin(a)];};edges.push([at(i),at(i+1)]);}}
-      if(components)for(const component of components.filter(c=>c.shape==='esfera'))for(const plane of ['xy','xz'])for(let i=0;i<96;i++){const at=t=>{const angle=t*Math.PI*2/96,r=component.radius;return plane==='xy'?[r*Math.cos(angle),r*Math.sin(angle),0]:[r*Math.cos(angle),0,r*Math.sin(angle)];};edges.push([at(i),at(i+1)]);}
+      if(components)for(const component of components.filter(c=>c.shape==='esfera'))for(const plane of ['xy','xz'])for(let i=0;i<96;i++){const at=t=>{const angle=t*Math.PI*2/96,r=component.radius;return plane==='xy'?[r*Math.cos(angle),r*Math.sin(angle)+(component.centerY||0),0]:[r*Math.cos(angle),component.centerY||0,r*Math.sin(angle)];};edges.push([at(i),at(i+1)]);}
       const ep=[],en=[],extent=Math.max(...max.map((v,i)=>v-min[i])),radius=extent*.0045/AR_UNIT_METERS;
       const unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
       const convert=p=>[(p[0]-c[0])*AR_UNIT_METERS,(p[1]-floor)*AR_UNIT_METERS,(p[2]-c[2])*AR_UNIT_METERS];

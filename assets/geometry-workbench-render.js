@@ -26,7 +26,7 @@ export function renderSolid(s,opts={}){
   const net=!!opts.net,m=opts.model||model(s,net,opts.opening??100),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net&&(s.shape!=='esfera'||s.spherePart!=='cap'||s.showLabels||s.mode==='build')?cp:[]);
   if(!all.length)return'<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planificação exata</text>';
   const t=net?(opts.opening??100)/100:0,netCamera=net?{...s,rx:s.rx*(1-t)+Math.PI/2*t,ry:s.ry*(1-t)}:s;
-  const pr=project(netCamera,all,false,opts.span||0,opts.origin,opts.fixedSpan),{at,points,rotate}=pr,ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
+  const shift=p=>[p[0],p[1]+(s.centerY||0),p[2]],pr=project(netCamera,all.map(shift),false,opts.span||0,opts.origin,opts.fixedSpan),rotate=pr.rotate,at=p=>pr.at(shift(p)),points=ps=>ps.map(at).map(p=>p.map(x=>x.toFixed(3)).join(',')).join(' '),ink=s.mode==='figure'?'#17211c':'#244e42',lineWidth=s.lineWidth;
   const center=scale(all.reduce((a,p)=>add(a,p),[0,0,0]),1/all.length);
   const faceData=m.faces.map((f,i)=>{const c=scale(f.points.reduce((a,p)=>add(a,p),[0,0,0]),1/f.points.length);let n=[0,0,0];for(let j=1;j<f.points.length-1&&norm(n)<1e-8;j++)n=cross(sub(f.points[j],f.points[0]),sub(f.points[j+1],f.points[0]));if(dot(n,sub(c,center))<0)n=scale(n,-1);return{...f,i,z:rotate(c)[2],front:net||rotate(n)[2]>=-1e-8};});
   const style=appearance(s);
@@ -58,7 +58,7 @@ export function renderSolid(s,opts={}){
     else if(key==='top'&&base){[p,q]=regularBase(s.top,s.n,H/2);name='b menor';}
     else if(key==='top'){p=curved?[0,H/2,0]:[-s.top/2,H/2,s.top/2];q=[s.top/(curved?1:2),H/2,curved?0:s.top/2];name=curved?'r menor':'b menor';}
     else{p=curved?[0,s.shape==='esfera'?0:-H/2,0]:base?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];q=curved?[a,s.shape==='esfera'?0:-H/2,0]:base?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];name=curved?'r':'a';}
-    return `<g class="dimension-highlight" pointer-events="none">${segment(p,q,((s.shape==='esfera'&&s.spherePart==='cap'||key==='g'&&s.measureG!==false)&&s.showMeasures)?'':name+(s.hideAnswers?'':' = '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(measured)),'#b76330',false,0,-16,'dot')}</g>`;
+    return `<g class="dimension-highlight" pointer-events="none">${segment(p,q,((s.shape==='esfera'&&s.spherePart==='cap'||key==='g'&&s.measureG!==false)&&s.showMeasures)?'':name+(s.hideAnswers?'':' = '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(measured)),'#b76330',false,0,-16,'dot')}</g>`;
   }
   if(!net&&s.shape==='esfera'&&['whole','wedge'].includes(s.spherePart)&&style.edges){
     for(const curve of sphereReferenceCurves(s))for(let i=1;i<curve.points.length;i++){

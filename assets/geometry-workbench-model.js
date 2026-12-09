@@ -17,7 +17,7 @@ export const isPlatonic=s=>Object.hasOwn(PLATONIC_NAMES,s.shape)&&(s.shape!=='cu
 export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
 export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
 export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
-export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,spherePart:'whole',capHeight:2,wedgeAngle:90,shape:'cubo',a:4,b:3,h:6,n:5,frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondN:5,secondRx:.38,secondRy:.56,secondZoom:1,secondTransparency:0,secondOutlineEdges:true,secondA:4,secondH:6,secondB:3,link:'none',nested:'cylinderSphere',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,measureG:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
+export const defaults=()=>({mode:'explore',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,spherePart:'whole',capHeight:2,wedgeAngle:90,shape:'cubo',a:4,b:3,h:6,n:4,dimensionDrivers:['a','h'],frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondN:4,secondDimensionDrivers:['a','h'],secondRx:.38,secondRy:.56,secondZoom:1,secondTransparency:0,secondOutlineEdges:true,secondA:4,secondH:6,secondB:3,link:'none',nested:'cylinderSphere',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,measureG:true,labels:{},points:[],segments:[],planes:[],angles:[],selected:[],construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
 const number=(v,d,lo,hi)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 const choice=(v,list,d)=>list.includes(v)?v:d;
 const short=(v,d='')=>typeof v==='string'?v.slice(0,80):d;
@@ -51,6 +51,7 @@ export function sanitizeStudio(raw={}) {
   s.capHeight=Math.min(s.capHeight,2*s.a);
   const style=appearance(raw);s.palette=style.palette;s.solidColor=style.color;s.transparency=style.transparency;s.outlineEdges=style.edges;
   for(const [second,primary] of [['secondRx','rx'],['secondRy','ry'],['secondZoom','zoom'],['secondTransparency','transparency'],['secondOutlineEdges','outlineEdges'],['secondN','n']])if(raw[second]===undefined)s[second]=s[primary];
+  s.dimensionDrivers=dimensionPair(raw.dimensionDrivers);s.secondDimensionDrivers=dimensionPair(raw.secondDimensionDrivers);
   s.outlineEdges=true;s.secondOutlineEdges=true;
   return s;
 }
@@ -128,8 +129,30 @@ export function heightFromSlant(s,g){
   if(!data||!Number.isFinite(g)||g<data.min-1e-9||g>data.max+1e-9)throw new RangeError('Medida lateral fora dos limites do sólido.');
   return Math.max(.5,Math.min(20,Math.sqrt(Math.max(0,g*g-data.run*data.run))));
 }
+// The last two edited dimensions are independent; the remaining one is derived.
+export function dimensionPair(drivers,edited){
+  const pair=Array.isArray(drivers)&&drivers.length===2&&new Set(drivers).size===2&&drivers.every(k=>['a','h','g'].includes(k))?[...drivers]:['a','h'];
+  return edited?[...pair.filter(k=>k!==edited),edited].slice(-2):pair;
+}
+const slantFactor=s=>s.shape==='cone'?1:s.shape==='regularPyramid'?1/(2*Math.tan(Math.PI/s.n)):.5;
+export function solveDimensions(s,drivers,changes={}){
+  if(!slantData(s))throw new RangeError('Este sólido não tem medida lateral.');
+  const pair=dimensionPair(drivers),v={a:s.a,h:s.h,g:slantData(s).g,...changes},c=slantFactor(s),top=s.frustum?s.top:0;
+  const dependent=['a','h','g'].find(k=>!pair.includes(k));
+  if(dependent==='g')v.g=Math.hypot(v.h,c*(v.a-top));
+  if(dependent==='h')v.h=Math.sqrt(v.g*v.g-(c*(v.a-top))**2);
+  if(dependent==='a')v.a=top+Math.sqrt(v.g*v.g-v.h*v.h)/c;
+  if(!Object.values(v).every(Number.isFinite)||v.a<Math.max(.5,top)-1e-7||v.a>20+1e-7||v.h<.5-1e-7||v.h>20+1e-7||v.g<=0)throw new RangeError('Essas medidas não formam um sólido com lado/raio e altura entre 0,5 e 20.');
+  return{a:Math.max(.5,Math.min(20,v.a)),h:Math.max(.5,Math.min(20,v.h)),g:v.g,drivers:pair};
+}
+export function dimensionBounds(s,key,drivers){
+  const pair=dimensionPair(drivers,key),c=slantFactor(s),top=s.frustum?s.top:0,amin=Math.max(.5,top),g=slantData(s).g;
+  if(!pair.includes('g'))return key==='a'?[amin,20]:[.5,20];
+  if(pair.includes('a'))return key==='g'?[Math.hypot(.5,c*(s.a-top)),Math.hypot(20,c*(s.a-top))]:[Math.max(amin,top+Math.sqrt(Math.max(0,g*g-400))/c),Math.min(20,top+Math.sqrt(Math.max(0,g*g-.25))/c)];
+  return key==='g'?[Math.hypot(s.h,c*(amin-top)),Math.hypot(s.h,c*(20-top))]:[Math.max(.5,Math.sqrt(Math.max(0,g*g-(c*(20-top))**2))),Math.min(20,Math.sqrt(Math.max(0,g*g-(c*(amin-top))**2)))];
+}
 export function comparison(s){
-  const t={...s,shape:s.second,spherePart:'whole',n:s.secondN??s.n,rx:s.secondRx??s.rx,ry:s.secondRy??s.ry,zoom:s.secondZoom??s.zoom,transparency:s.secondTransparency??s.transparency,outlineEdges:s.secondOutlineEdges??s.outlineEdges,a:s.secondA,b:s.secondB,h:s.secondH,frustum:false,points:[],segments:[],planes:[],angles:[],labels:{}},m=measures(s);
+  const t={...s,dimensionDrivers:s.secondDimensionDrivers,shape:s.second,spherePart:'whole',n:s.secondN??s.n,rx:s.secondRx??s.rx,ry:s.secondRy??s.ry,zoom:s.secondZoom??s.zoom,transparency:s.secondTransparency??s.transparency,outlineEdges:s.secondOutlineEdges??s.outlineEdges,a:s.secondA,b:s.secondB,h:s.secondH,frustum:false,points:[],segments:[],planes:[],angles:[],labels:{}},m=measures(s);
   if(['height','baseHeight'].includes(s.link)){t.h=m.height;if(t.shape==='cubo')t.a=m.height;if(t.shape==='esfera')t.a=m.height/2;}
   if(s.link==='radius')t.a=s.a;
   if(['base','baseHeight'].includes(s.link)&&t.shape!=='esfera'){
@@ -170,7 +193,7 @@ export function section(faces,normal,d){
 export function mobileSection(s){const faces=model(s).faces,normal=planeNormal(s.tilt,s.azimuth),extent=Math.max(...faces.flatMap(f=>f.points.map(p=>Math.abs(dot(normal,p))))),d=s.offset*extent;return{...section(faces,normal,d),normal,d,extent};}
 export function exactNumber(x){if(Math.abs(x)<1e-9)return'0';if(Math.abs(x-Math.round(x))<1e-8)return String(Math.round(x));for(let d=2;d<=1000;d++)if(Math.abs(x*d-Math.round(x*d))<1e-8)return`${Math.round(x*d)}/${d}`;return String(+x.toFixed(4)).replace('.',',');}
 export function radical(x){const square=x*x;if(Math.abs(square-Math.round(square))<1e-7){let n=Math.round(square),k=1;for(let i=Math.floor(Math.sqrt(n));i>=2;i--)if(n%(i*i)===0){k=i;n/=i*i;break;}return n===1?String(k):`${k===1?'':k}√${n}`;}for(let d=1;d<=100;d++)if(Math.abs(square*d-Math.round(square*d))<1e-8)return`√(${Math.round(square*d)}${d===1?'':'/'+d})`;return'≈ '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}).format(x);}
-export function formatMeasure(value,s,pi=false){return s.exact?(pi?`${exactNumber(value/Math.PI)}π`:radical(value)):new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}).format(value);}
+export function formatMeasure(value,s,pi=false){return s.exact?(pi?`${exactNumber(value/Math.PI)}π`:radical(value)):new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(value);}
 export function constructionPoints(s){const m=model(s);const vertices=isRound(s)?(s.shape==='esfera'?[[0,0,0],[s.a,0,0],[0,s.a,0]]:[[0,-s.h/2,0],[s.a,-s.h/2,0],[0,s.h/2,0],...(s.shape==='cilindro'?[[s.a,s.h/2,0]]:[])]):m.vertices;return [...vertices,...s.points.map(p=>p.p)];}
 export function angleAt(a,b,c){const u=sub(a,b),v=sub(c,b);if(norm(u)*norm(v)<1e-9)throw Error('O ângulo precisa de três pontos distintos.');return Math.acos(Math.max(-1,Math.min(1,dot(u,v)/(norm(u)*norm(v)))))*180/Math.PI;}
 export function relation(a,b,c,d){const u=sub(b,a),v=sub(d,c),size=norm(u)*norm(v);if(size<1e-9)return'';if(norm(cross(u,v))/size<1e-7)return'∥';if(Math.abs(dot(u,v))/size<1e-7&&Math.abs(dot(sub(c,a),cross(u,v)))<1e-7)return'⊥';return'';}

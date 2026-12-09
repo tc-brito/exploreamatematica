@@ -17,7 +17,7 @@ test('five Platonic solids have regular congruent faces, unit edges, closed topo
 });
 test('cap uses its base radius and complete sphere has spatial reference circles',()=>{
  const s={...defaults(),shape:'esfera',spherePart:'cap',a:2.2,capHeight:.65},svg=renderSolid(s),hover=renderSolid(s,{dimensionOnly:'a'});
- assert.ok(svg.includes('r = 1,561'));assert.ok(!svg.includes('R = 2,2'));assert.ok(!hover.includes('r = 2,2'));
+ assert.ok(svg.includes('r = 1,6'));assert.ok(!svg.includes('R = 2,2'));assert.ok(!hover.includes('r = 2,2'));
  const full=renderSolid({...s,spherePart:'whole'});assert.ok(full.includes('class="sphere-reference '));assert.ok(renderSolid({...s,spherePart:'whole',outlineEdges:false}).includes('class="sphere-reference '));
 });
 test('Platonic study uses a fixed edge in shared state and AR',()=>{

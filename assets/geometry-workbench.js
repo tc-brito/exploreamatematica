@@ -1,8 +1,8 @@
 import { PLATONIC_NAMES, platonicModel } from './geometry-platonic.js';
-import { NESTED_TYPES, nestedSolids } from './geometry-nested.js';
+import { NESTED_TYPES, NESTED_HOSTS, nestedSolids } from './geometry-nested.js';
 import { renderRevolution, revolutionSpan } from './geometry-motion.js';
 import { SOLID_PALETTES } from './geometry-appearance.js';
-import {SPHERE_PARTS,solidName,SHAPES,VISIBLE_SHAPES,REVOLUTION_SHAPES,EXPERIENCES,slantData,heightFromSlant,isPlatonic,reorderScenes,metricText,defaults,sanitizeStudio,model,measures,comparison,comparisonDimensions,height,isRound,isPyramid,constructionPoints,planeThrough,section,mobileSection,formatMeasure,exactNumber,angleAt,relation,readLesson,add,sub,scale,norm} from './geometry-workbench-model.js';
+import {SPHERE_PARTS,solidName,SHAPES,VISIBLE_SHAPES,REVOLUTION_SHAPES,EXPERIENCES,slantData,dimensionPair,solveDimensions,dimensionBounds,isPlatonic,reorderScenes,metricText,defaults,sanitizeStudio,model,measures,comparison,comparisonDimensions,height,isRound,isPyramid,constructionPoints,planeThrough,section,mobileSection,formatMeasure,exactNumber,angleAt,relation,readLesson,add,sub,scale,norm} from './geometry-workbench-model.js';
 import {renderSolid,renderSection,esc,pointName,faceName} from './geometry-workbench-render.js';
 import {cmToPixels,pngWithDpi} from './plot-utils.js';
 import {expandButton,bindExpandedView} from './view-tools.js';
@@ -33,13 +33,14 @@ export function mountWorkbench(ctx){
   let scenes=getScenes(),sceneCursor=-1;
   const sel=(id,label,opts,value)=>select(id,label,Object.entries(opts).map(([k,v])=>[esc(k),esc(v)]),String(value));
   const opt=(id,key,options)=>sel(id,options.label,options.items,s[key]);
-  const slantRange=(state,id)=>{const data=slantData(state);return data?range(id,data.label,data.g,data.min,data.max,'any'):'';};
+  const slantRange=(state,id)=>{const data=slantData(state);return data?range(id,s.tool==='compare'?data.label.replace(' lateral',''):data.label,data.g,data.min,data.max,'any'):'';};
   const nestedTool=s.mode==='explore'&&s.tool==='nested',comparing=s.mode==='explore'&&s.tool==='compare';
   const cp=constructionPoints(s),names=Object.fromEntries(cp.map((p,i)=>[i,pointName(s,i)]));
   let controls=s.mode==='explore'?sel('studio-tool','Experiência',TOOLS,s.tool):'';
   if(!nestedTool&&!['cavalieri','revolution'].includes(s.tool)&&s.shape==='esfera')controls+=sel('studio-spherePart','Parte da esfera',SPHERE_PARTS,s.spherePart);
+  const polygonNested=nestedTool&&Object.hasOwn(NESTED_HOSTS,s.nested);
   const fixedSize=!nestedTool&&['cubo','esfera'].includes(s.shape)&&s.tool!=='cavalieri';
-  if(s.tool!=='platonic')controls+=`<div class="control-section dimension-controls"><h2>Dimensões</h2>${fixedSize?'':range('studio-a',nestedTool?'Raio de referência (R)':s.shape==='esfera'&&s.spherePart!=='whole'?'Raio da esfera (R)':isRound(s)?'Raio (r)':s.shape==='cubo'||isPlatonic(s)?'Aresta (a)':'Lado da base (a)',s.a,.5,20,.1)}${!nestedTool&&s.shape==='esfera'&&s.spherePart==='cap'?range('studio-capHeight','Altura da calota (h)',s.capHeight,.05,2*s.a,.05):''}${!nestedTool&&s.shape==='esfera'&&s.spherePart==='wedge'?range('studio-wedgeAngle','Ângulo da cunha',s.wedgeAngle,1,360,1,'°'):''}${(nestedTool?s.nested==='coneCylinder':!isPlatonic(s)&&!['cubo','esfera'].includes(s.shape))?range('studio-h','Altura (h)',s.h,.5,20,.1):''}${!nestedTool&&s.tool!=='platonic'?slantRange(s,'studio-g'):''}${!nestedTool&&s.shape==='prisma'?range('studio-b','Largura (b)',s.b,.5,20,.1):''}${!nestedTool&&s.shape.startsWith('regular')?sel('studio-n','Base regular',{3:'Triangular',4:'Quadrada',5:'Pentagonal',6:'Hexagonal'},s.n):''}${!nestedTool&&isPyramid(s)?check('studio-frustum','Estudar tronco',s.frustum):''}${!nestedTool&&s.frustum&&isPyramid(s)?range('studio-top',s.shape==='cone'?'Raio menor (r)':'Lado menor (b)',s.top,.1,s.a,.1):''}</div>`;
+  if(s.tool!=='platonic')controls+=`<div class="control-section dimension-controls"><h2>Dimensões</h2>${fixedSize?'':range('studio-a',nestedTool?(polygonNested?'Lado da base (a)':'Raio de referência (R)'):s.shape==='esfera'&&s.spherePart!=='whole'?'Raio da esfera (R)':isRound(s)?'Raio (r)':s.shape==='cubo'||isPlatonic(s)?'Aresta (a)':'Lado da base (a)',s.a,.5,20,.1)}${!nestedTool&&s.shape==='esfera'&&s.spherePart==='cap'?range('studio-capHeight','Altura da calota (h)',s.capHeight,.05,2*s.a,.05):''}${!nestedTool&&s.shape==='esfera'&&s.spherePart==='wedge'?range('studio-wedgeAngle','Ângulo da cunha',s.wedgeAngle,1,360,1,'°'):''}${(nestedTool?(s.nested==='coneCylinder'||polygonNested&&s.nested!=='spherePrism'):!isPlatonic(s)&&!['cubo','esfera'].includes(s.shape))?range('studio-h','Altura (h)',s.h,.5,20,.1):''}${!nestedTool&&s.tool!=='platonic'?slantRange(s,'studio-g'):''}${!nestedTool&&s.shape==='prisma'?range('studio-b','Largura (b)',s.b,.5,20,.1):''}${(polygonNested||!nestedTool&&s.shape.startsWith('regular'))?sel('studio-n','Base regular',{3:'Triangular',4:'Quadrada',5:'Pentagonal',6:'Hexagonal'},s.n):''}${!nestedTool&&isPyramid(s)?check('studio-frustum','Estudar tronco',s.frustum):''}${!nestedTool&&s.frustum&&isPyramid(s)?range('studio-top',s.shape==='cone'?'Raio menor (r)':'Lado menor (b)',s.top,.1,s.a,.1):''}${!nestedTool&&isPyramid(s)?'<small class="dimension-rule">As duas últimas medidas editadas definem a terceira.</small>':''}</div>`;
   if(s.tool==='platonic'){const m=platonicModel(s.shape,s.a);controls+=`<div class="control-section platonic-info"><h2>Estrutura do sólido</h2><dl><div><dt>Faces</dt><dd>${m.faces.length}</dd></div><div><dt>Vértices</dt><dd>${m.vertices.length}</dd></div><div><dt>Arestas</dt><dd>${m.edges.length}</dd></div></dl><div class="platonic-euler"><strong>V + F = A + 2</strong><span>${m.vertices.length} + ${m.faces.length} = ${m.edges.length} + 2</span></div><p class="small">${m.faces[0].points.length===3?'Triângulos equiláteros':m.faces[0].points.length===4?'Quadrados':'Pentágonos regulares'} · ${m.faces.length} faces congruentes.</p><p class="small">Selecione uma face na figura para destacá-la.</p></div>`;}
   if(s.mode==='explore'&&s.tool==='revolution')controls+=`<div class="control-section motion-controls"><h2>Revolução</h2>${sel('studio-revolutionAxis','Eixo',{y:'Vertical · y',x:'Horizontal · x'},s.revolutionAxis)}${range('studio-revolutionAngle','Ângulo de giro',s.revolutionAngle,0,360,1,'°')}<div class="inline-actions">${button('motion-play','Animar','aria-pressed="false"')}${button('motion-zero','0°')}${button('motion-full','360°')}</div></div>`;
   if(s.mode==='explore'){
@@ -83,9 +84,12 @@ export function mountWorkbench(ctx){
   document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{s.mode=el.dataset.mode;if(s.mode==='figure'){s.fill=false;s.showLabels=true;}s.selected=[];remount();});
   for(const key of ['tool','shape','n','secondN','frustum','second','nested','cavalieri','construction','highlight','palette','revolutionAxis','spherePart'])on('studio-'+key,key==='frustum'?'change':'change',e=>{
     if(['shape','tool','motion'].includes(key))s.revolutionSpan=0;
+    const previous={...s},lateral=!nestedTool&&slantData(key==='secondN'?comparison(s):s);
     s[key]=key==='frustum'?e.target.checked:['n','secondN'].includes(key)?+e.target.value:e.target.value;
+    if(lateral&&['n','secondN','frustum'].includes(key)){try{const state=key==='secondN'?comparison(s):s,result=solveDimensions(state,state.dimensionDrivers,{g:lateral.g});if(key==='secondN')Object.assign(s,{secondA:result.a,secondH:result.h});else Object.assign(s,{a:result.a,h:result.h});}catch(error){Object.assign(s,previous);e.target[key==='frustum'?'checked':'value']=previous[key];toast(error.message);return;}}
     if(['shape','n','frustum'].includes(key)){resetConstruction();state.geometry.type=s.shape==='regularPrism'?'prisma':s.shape==='regularPyramid'?'piramide':Object.hasOwn(PLATONIC_NAMES,s.shape)?'cubo':s.shape;}
     if(key==='tool'&&s.tool==='nested')s.nested='cylinderSphere';
+    if(key==='nested'&&NESTED_HOSTS[s.nested]==='pyramid'&&NESTED_HOSTS[previous.nested]!=='pyramid')s.n=4;
     if(key==='tool'&&s.tool!=='platonic'&&['tetraedro','octaedro','dodecaedro','icosaedro'].includes(s.shape)){s.shape='cubo';resetConstruction();}
     if(key==='tool'&&s.tool==='legacy'){state.geometry.type=['regularPrism','regularPyramid'].includes(s.shape)?(s.shape==='regularPrism'?'prisma':'piramide'):s.shape;Object.assign(state.geometry,{a:s.a,b:s.b,h:s.h,top:s.top,frustum:s.frustum});}
     if(s.shape==='esfera'&&s.link==='baseHeight')s.link='volume';remount();
@@ -93,42 +97,61 @@ export function mountWorkbench(ctx){
   document.querySelectorAll('[data-solid]').forEach(el=>el.onclick=()=>{
     window.getSelection()?.removeAllRanges();
     const shape=el.dataset.solid;
-    if(el.dataset.solidTarget==='secondary')s.second=shape;
+    if(el.dataset.solidTarget==='secondary'){if(s.second!==shape){s.secondDimensionDrivers=['a','h'];if(shape==='regularPyramid')s.secondN=4;}s.second=shape;}
     else{
-      s.shape=shape;s.revolutionSpan=0;resetConstruction();
+      if(s.shape!==shape){s.dimensionDrivers=['a','h'];if(shape==='regularPyramid')s.n=4;}s.shape=shape;s.revolutionSpan=0;resetConstruction();
     }
     if((s.shape==='esfera'||s.second==='esfera')&&['base','baseHeight'].includes(s.link))s.link='volume';
     remount();
   });
   const dimensionKeys=['a','h','b','top','capHeight','g','secondG','secondA','secondH','secondB','tilt','azimuth','offset','revolutionAngle','wedgeAngle'];
   const geometricKeys=['a','h','b','top','capHeight','g'];
-  const slantState=key=>key==='secondG'?comparison(s):s;
+  const slantState=key=>key.startsWith('second')?comparison(s):s;
   const dimensionValue=key=>['g','secondG'].includes(key)?slantData(slantState(key)).g:s[key];
-  const syncDimensions=()=>{for(const key of dimensionKeys){const el=$('#studio-'+key),num=$('#studio-'+key+'-number');if(!el)continue;const value=dimensionValue(key);if(['g','secondG'].includes(key)){const data=slantData(slantState(key));el.min=data.min;el.max=data.max;}el.value=value;$('#studio-'+key+'-out').textContent=fmt(value);if(num)num.value=String(+value.toFixed(6)).replace('.',',');}const top=$('#studio-top');if(top)top.max=s.a;};
+  const dimensionText=value=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1,useGrouping:false}).format(value);
+  const coupledKey=key=>key.startsWith('second')?({secondA:'a',secondH:'h',secondG:'g'}[key]):(['a','h','g'].includes(key)?key:null);
+  const coupledState=key=>!nestedTool&&slantData(slantState(key))&&coupledKey(key);
+  const assignSolved=(key,result)=>{if(key.startsWith('second'))Object.assign(s,{secondA:result.a,secondH:result.h,secondDimensionDrivers:result.drivers});else Object.assign(s,{a:result.a,h:result.h,dimensionDrivers:result.drivers});};
+  const syncDimensions=()=>{for(const key of dimensionKeys){
+    const el=$('#studio-'+key),num=$('#studio-'+key+'-number');if(!el)continue;
+    const value=dimensionValue(key),baseKey=coupledState(key),state=slantState(key);
+    if(baseKey){const [min,max]=dimensionBounds(state,baseKey,state.dimensionDrivers);el.min=min;el.max=max;}
+    el.value=value;$('#studio-'+key+'-out').textContent=dimensionText(value);
+    if(num){num.value=dimensionText(value);num.dataset.edited='false';const calculated=baseKey&&!dimensionPair(state.dimensionDrivers).includes(baseKey);num.classList.toggle('calculated-dimension',!!calculated);num.title=calculated?'Calculado a partir das duas últimas medidas editadas. Edite para escolher outra combinação.':'Editar medida';num.setAttribute('aria-description',num.title);}
+  }const top=$('#studio-top');if(top)top.max=s.a;};
   function setDimension(key,value){
     if(key==='revolutionAngle')stopMotion();
     if(['revolutionAngle','wedgeAngle'].includes(key))value=Math.round(value);
     const el=$('#studio-'+key),lo=+el.min,hi=key==='top'?s.a:key==='capHeight'?2*s.a:+el.max;
-    const slant=['g','secondG'].includes(key),tolerance=slant?1e-6:0;
-    if(!Number.isFinite(value)||value<lo-tolerance||value>hi+tolerance){toast(slant?'Use uma medida lateral que mantenha a altura entre 0,5 e 20.':`Use um valor entre ${fmt(lo)} e ${fmt(hi)}.`);syncDimensions();return;}
-    if(slant)value=Math.max(lo,Math.min(hi,value));
-    if(['g','secondG'].includes(key))s[key==='g'?'h':'secondH']=heightFromSlant(slantState(key),value);else s[key]=value;
-    s.top=Math.min(s.top,s.a);s.capHeight=Math.min(s.capHeight,2*s.a);if($('#studio-capHeight'))$('#studio-capHeight').max=2*s.a;syncDimensions();draw();
+    try{
+      const baseKey=coupledState(key);
+      if(baseKey){const state=slantState(key),drivers=dimensionPair(state.dimensionDrivers,baseKey);assignSolved(key,solveDimensions(state,drivers,{[baseKey]:value}));}
+      else{
+        if(!Number.isFinite(value)||value<lo||value>hi)throw new RangeError(`Use um valor entre ${dimensionText(lo)} e ${dimensionText(hi)}.`);
+        if(key==='top'&&!nestedTool&&slantData(s)){const g=slantData(s).g,result=solveDimensions({...s,top:value},s.dimensionDrivers,{g});s.top=value;assignSolved(key,result);}
+        else s[key]=value;
+      }
+      s.top=Math.min(s.top,s.a);s.capHeight=Math.min(s.capHeight,2*s.a);if($('#studio-capHeight'))$('#studio-capHeight').max=2*s.a;
+    }catch(error){toast(error.message);}
+    syncDimensions();draw();
   }
+
   for(const key of dimensionKeys){const el=$('#studio-'+key);if(!el)continue;
     const label=el.closest('label'),text=label.querySelector('span').childNodes[0].textContent;
     label.classList.add('dimension-field');label.dataset.dimension=key;if(['g','secondG'].includes(key))label.classList.add('slant-control');
     label.querySelector('output').hidden=true;
-    label.querySelector('span').insertAdjacentHTML('beforeend',`<input id="studio-${key}-number" class="dimension-number" type="text" inputmode="decimal" aria-label="${esc(text)}: valor" value="${fmt(dimensionValue(key),6)}">`);
+    label.querySelector('span').insertAdjacentHTML('beforeend',`<input id="studio-${key}-number" class="dimension-number" type="text" inputmode="decimal" aria-label="${esc(text)}: valor" value="${dimensionText(dimensionValue(key))}">`);
     const num=$('#studio-'+key+'-number');
-    const commit=()=>{const raw=num.value.trim().replace(',','.');setDimension(key,raw===''?NaN:Number(raw));};
+    num.dataset.edited='false';num.addEventListener('input',()=>num.dataset.edited='true');
+    const commit=()=>{if(num.dataset.edited!=='true')return;const raw=num.value.trim().replace(',','.');setDimension(key,raw===''?NaN:Number(raw));};
     if(key==='revolutionAngle')num.addEventListener('input',stopMotion);
     num.addEventListener('change',commit);num.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit();}if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();setDimension(key,Math.max(+el.min,Math.min(+el.max,+(dimensionValue(key)+(e.key==='ArrowUp'?1:-1)*(+el.step||.1)).toFixed(6))));}});
     label.addEventListener('focusin',()=>{activeDimension=geometricKeys.includes(key)?key:'';draw();});label.addEventListener('focusout',e=>{if(!label.contains(e.relatedTarget)){activeDimension='';draw();}});
     label.addEventListener('pointerenter',()=>{activeDimension=geometricKeys.includes(key)?key:'';draw();});label.addEventListener('pointerleave',()=>{if(!label.contains(document.activeElement)){activeDimension='';draw();}});
     el.addEventListener('input',e=>setDimension(key,+e.target.value));
   }
-  for(const key of ['transparency','secondTransparency','netOpening','k','nestedRatio','level','shear'])on('studio-'+key,'input',e=>{s[key]=['wedgeAngle','revolutionAngle'].includes(key)?Math.round(+e.target.value):+e.target.value;$('#studio-'+key+'-out').textContent=fmt(s[key])+(['tilt','azimuth','revolutionAngle','wedgeAngle'].includes(key)?'°':['netOpening','transparency','secondTransparency'].includes(key)?'%':'');draw();});
+  syncDimensions();
+  for(const key of ['transparency','secondTransparency','netOpening','k','nestedRatio','level','shear'])on('studio-'+key,'input',e=>{s[key]=['wedgeAngle','revolutionAngle'].includes(key)?Math.round(+e.target.value):+e.target.value;$('#studio-'+key+'-out').textContent=fmt(s[key],1)+(['tilt','azimuth','revolutionAngle','wedgeAngle'].includes(key)?'°':['netOpening','transparency','secondTransparency'].includes(key)?'%':'');draw();});
   document.querySelectorAll('[data-camera]').forEach(el=>el.onclick=()=>{window.getSelection()?.removeAllRanges();const [rx,ry]=el.dataset.camera==='front'?[0,0]:el.dataset.camera==='top'?[Math.PI/2,0]:[.38,.56];if(comparing&&el.dataset.viewTarget==='secondary')Object.assign(s,{secondRx:rx,secondRy:ry});else Object.assign(s,{rx,ry});draw();});
   on('panel-layout','change',e=>{layout=e.target.value;draw();});
   for(const key of ['showLabels','showMeasures','exact','hideAnswers','fill','hiddenEdges','measureA','measureH','measureB','measureG'])on('studio-'+key,'change',e=>{s[key]=e.target.checked;draw();});
@@ -229,7 +252,7 @@ export function mountWorkbench(ctx){
     if(s.mode==='figure')explanation=`<p>A figura exportada tem ${fmt(s.widthCm)} × ${fmt(s.heightCm)} cm. O fundo é transparente; traços e textos são escuros para impressão.</p>`;
     if(s.mode==='build'){const pts=constructionPoints(s);explanation='<p>Selecione dois pontos para criar um segmento ou três para definir um plano ou medir um ângulo.</p>';if(s.segments.length>=2){const [a,b]=s.segments.slice(-2),ps=[...a.ids,...b.ids].map(i=>pts[i]);if(ps.every(Boolean)){const r=relation(...ps);explanation+=`<p>${esc(a.name)} ${r||'e'} ${esc(b.name)}: ${r==='∥'?'segmentos paralelos':r==='⊥'?'segmentos perpendiculares':'sem relação de paralelismo ou perpendicularidade'}.</p>`;}}$('#selection-hint').textContent=s.selected.length?'Selecionados: '+s.selected.map(i=>pointName(s,i)).join(', '):'Selecione os pontos na figura ou pelos campos. No ângulo, o segundo ponto é o vértice.';}
     $('.geometry-workbench').classList.toggle('comparison-study',tool==='compare');$('.geometry-workbench').classList.toggle('face-study',tool==='pair');$('#studio-title').textContent=s.mode==='explore'?TOOLS[tool]||title:MODES[s.mode]+' · '+title;$('#caption-a').textContent=captionA;$('#caption-b').textContent=captionB;$('#studio-solid').innerHTML=first;$('#studio-secondary').innerHTML=second;$('#second-figure').hidden=!second;$('#studio-canvases').classList.toggle('single',!second);$('#studio-canvases').classList.toggle('print-preview',s.mode==='figure');$('#studio-results').innerHTML=results;$('#studio-explanation').innerHTML=s.hideAnswers&&s.mode==='explore'?'<p>Valores ocultos. Desative “Ocultar valores; manter letras” em Aparência e medidas para conferir os resultados.</p>':explanation;
-    $('#studio-solid').insertAdjacentHTML('beforeend',activeDimension&&tool!=='revolution'?renderSolid(s.tool==='nested'&&s.mode==='explore'?{...s,shape:s.nested==='coneCylinder'?'cilindro':'esfera'}:s.tool==='cavalieri'&&s.mode==='explore'?{...s,shape:s.cavalieri==='cone'?'cilindro':'prisma'}:s,{dimensionOnly:activeDimension,...(tool==='compare'?{span:spanFor(s,comparison(s))}:{})}):'');
+    $('#studio-solid').insertAdjacentHTML('beforeend',activeDimension&&!['revolution','nested'].includes(tool)?renderSolid(s.tool==='nested'&&s.mode==='explore'?{...s,shape:s.nested==='coneCylinder'?'cilindro':'esfera'}:s.tool==='cavalieri'&&s.mode==='explore'?{...s,shape:s.cavalieri==='cone'?'cilindro':'prisma'}:s,{dimensionOnly:activeDimension,...(tool==='compare'?{span:spanFor(s,comparison(s))}:{})}):'');
 
     if(comparing)for(const field of comparisonDimensions(s)){const out=document.querySelector(`[data-comparison-dimension="${field.key}"]`);if(out)out.textContent=fmt(field.value);}
     const canvases=$('#studio-canvases');canvases.dataset.layout=second?layout:'equal';$('#panel-layout-label').hidden=!second;
