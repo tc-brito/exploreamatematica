@@ -2794,7 +2794,23 @@
     $2("#lab-controls").classList.add("extended-controls");
     $2("#studio-tool")?.closest("label") && $2("#experience-control").append($2("#studio-tool").closest("label"));
     if ($2("#studio-appearance")) $2("#appearance-control").append($2("#studio-appearance"));
-    if (s.mode === "build") $2("#task-settings").prepend($2(".build-export"));
+    if (s.mode === "build") {
+      const body = document.createElement("div");
+      body.className = "build-body";
+      const tools = document.createElement("aside");
+      tools.className = "build-tools";
+      tools.setAttribute("aria-label", "Ferramentas de constru\xE7\xE3o");
+      const view = document.createElement("div");
+      view.className = "build-view";
+      const settings = $2("#task-settings"), exports = $2(".build-export");
+      settings.before(body);
+      body.append(tools, view);
+      tools.append(settings, exports);
+      for (const selector of [".viewport-controls", ".fullscreen-controls", ".studio-canvases", ".studio-toolbar", "#face-picker", "#studio-results", "#studio-explanation", ".lesson-sequence"]) {
+        const element = $2(selector);
+        if (element) view.append(element);
+      }
+    }
     function closeAppearance() {
       const appearance2 = $2("#studio-appearance");
       if (!appearance2?.open) return false;
