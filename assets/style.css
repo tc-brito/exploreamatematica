@@ -2891,3 +2891,42 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench .viewport-controls>.comparison-link-controls{display:contents}
 .geometry-workbench .viewport-controls .comparison-link-controls .field{margin:0;white-space:nowrap}
 .geometry-workbench .fullscreen-controls:has(#fullscreen-control-content:empty){display:none}
+
+/* All geometry settings belong to the scene; no separate left column. */
+.workspace.geometry-workbench{display:block;grid-template-columns:minmax(0,1fr)}
+.geometry-workbench>#lab-controls,.geometry-workbench>#toggle-controls{display:none!important}
+.geometry-workbench .workbench-header{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:10px 14px;background:var(--surface,#fff);flex-shrink:0;z-index:4}
+.geometry-workbench .workbench-header .field{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;white-space:nowrap}
+.geometry-workbench .workbench-header select{width:auto;min-width:200px;min-height:36px;padding:6px 10px;font-size:13px}
+.geometry-workbench #restore-view{margin-left:auto;min-height:36px;padding:6px 10px;font-size:13px}
+.geometry-workbench .appearance-controls>summary{cursor:pointer;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:36px;box-sizing:border-box;white-space:nowrap}
+.geometry-workbench .appearance-controls[open]>summary{background:var(--lime);color:var(--ink);border-color:var(--forest)}
+.geometry-workbench .appearance-options{position:absolute;inset-inline:14px;top:calc(100% - 1px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#fff);max-height:38dvh;overflow:auto}
+.geometry-workbench .appearance-options .check{margin:0;min-height:36px;display:flex;align-items:center;font-size:13px}
+.geometry-workbench .appearance-options>details{flex-basis:100%;font-size:13px}
+.geometry-workbench .appearance-options>details>summary{cursor:pointer;font-weight:600;padding-block:6px}
+.geometry-workbench .appearance-options>details[open]{display:flex;flex-wrap:wrap;gap:4px 24px}
+.geometry-workbench .appearance-options>details>summary{width:100%}
+.geometry-workbench .fullscreen-controls{display:block;border-top:1px solid var(--line);padding:2px 14px;flex-shrink:0}
+.geometry-workbench #fullscreen-control-content{display:flex;align-items:center;flex-wrap:nowrap;gap:16px;max-height:none;overflow-x:auto;overflow-y:hidden;padding-block:4px;min-height:48px;scrollbar-width:thin}
+.geometry-workbench #fullscreen-control-content>.control-section{display:contents}
+.geometry-workbench #fullscreen-control-content>.control-section>h2,.geometry-workbench #fullscreen-control-content>.control-section>p{display:none}
+.geometry-workbench .task-settings{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px 24px;padding:8px 14px;max-height:28dvh;overflow:auto;flex-shrink:0}
+.geometry-workbench .task-settings:empty{display:none}
+.geometry-workbench .task-settings>.control-section{margin:0;padding:0;border:0;flex:0 1 280px;min-width:0}
+.geometry-workbench .task-settings .control-section h2{font-size:14px;margin:0 0 8px}
+.geometry-workbench .task-settings .field,.geometry-workbench .task-settings .studio-field{font-size:13px;margin-block:6px}
+.geometry-workbench .task-settings>details>summary{font-size:13px;font-weight:600;cursor:pointer}
+.geometry-workbench .task-settings>.platonic-info{display:flex;flex:1;align-items:center;gap:16px 28px;flex-wrap:wrap}
+.geometry-workbench .task-settings .platonic-info h2,.geometry-workbench .task-settings .platonic-info p{display:none}
+.geometry-workbench .task-settings .platonic-info dl{margin:0;min-width:230px}
+.geometry-workbench .task-settings .platonic-euler{margin:0}
+.geometry-workbench .expanded-visual .workbench-header{padding-inline-start:max(88px,calc(env(safe-area-inset-left,0px) + 76px));min-height:56px;box-sizing:border-box}
+.geometry-workbench .expanded-visual .viewport-controls{padding-inline-start:14px;min-height:0}
+.high-contrast .geometry-workbench .workbench-header,.high-contrast .geometry-workbench .appearance-options{background:#191b1f}
+.high-contrast .geometry-workbench .appearance-controls[open]>summary{background:#392b16;color:#ffd08a;border-color:#ffad33}
+@media(any-pointer:coarse){.geometry-workbench .workbench-header select,.geometry-workbench .appearance-controls>summary,.geometry-workbench #restore-view,.geometry-workbench .appearance-options .check{min-height:44px}}
+@media(max-width:600px){.geometry-workbench .workbench-header{padding:8px;gap:8px}.geometry-workbench .workbench-header #experience-control{width:100%}.geometry-workbench .workbench-header #experience-control .field{justify-content:space-between}.geometry-workbench .workbench-header select{flex:1;min-width:0;max-width:100%;min-height:44px}.geometry-workbench #restore-view,.geometry-workbench .appearance-controls>summary{min-height:44px}.geometry-workbench .appearance-options{inset-inline:8px;padding:10px}.geometry-workbench .appearance-options .check{min-height:44px}.geometry-workbench .fullscreen-controls{padding-inline:8px}.geometry-workbench .task-settings{max-height:35dvh}}
+
+.geometry-workbench .workbench-header>#studio-title{display:none}
+.geometry-workbench .visible-measures{display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px}

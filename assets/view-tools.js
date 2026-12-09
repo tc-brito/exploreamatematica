@@ -52,6 +52,7 @@ export function bindExpandedView(target, button, options = {}) {
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopImmediatePropagation();
+      if(options.onEscape?.())return;
       close();
     }
     if (e.key === "Tab") {

@@ -25,3 +25,7 @@ test('comparison fields show actual linked dimensions and distinguish editable v
  const s={...defaults(),shape:'cubo',a:10,second:'cilindro',link:'baseHeight'},fields=comparisonDimensions(s);assert.ok(Math.abs(fields[0].value-10/Math.sqrt(Math.PI))<1e-7);assert.equal(fields[1].value,10);
  const independent={...s,link:'none',secondA:7,secondH:9};assert.equal(comparison(independent).a,7);assert.equal(comparison(independent).h,9);
 });
+
+test('shared scenes always use a 1.5 stroke after removing the thickness control',()=>{
+ for(const lineWidth of [.5,1.5,3,5,99])assert.equal(sanitizeStudio({...defaults(),lineWidth}).lineWidth,1.5);
+});

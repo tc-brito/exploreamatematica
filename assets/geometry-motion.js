@@ -15,7 +15,7 @@ export function revolutionModel(s){
 export const revolutionSpan=s=>Math.max(2*s.a,s.shape==='esfera'?2*s.a:s.h)*1.3;
 export function renderRevolution(s,flat=false,span=revolutionSpan(s)){
  const shape=revolutionShape(s),profile=revolutionProfile(shape,s.a,s.h,s.frustum&&shape==='cone'?s.top:0),extent=span;
- const state={...s,shape,lineWidth:s.revolutionAngle===360?Math.max(2,s.lineWidth):s.lineWidth,showMeasures:false,showLabels:false,points:[],planes:[],angles:[],segments:[]},m=revolutionModel(state);
+ const state={...s,shape,lineWidth:1.5,showMeasures:false,showLabels:false,points:[],planes:[],angles:[],segments:[]},m=revolutionModel(state);
  const camera=flat?{...s,rx:0,ry:0,zoom:1}:s;
  const pr=project(camera,profile,false,extent,true,true),at=pr.at;
  const mapped=flat?profile:profile.map(p=>revolvePoint(p,0,s.revolutionAxis));

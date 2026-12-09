@@ -23,7 +23,7 @@ export function sanitizeStudio(raw={}) {
   const d=defaults(),s={...d};
   for(const k of Object.keys(d))if(typeof d[k]==='boolean'&&typeof raw[k]==='boolean')s[k]=raw[k];
   for(const [k,lo,hi] of [['secondN',3,6],['secondRx',-Math.PI,Math.PI],['secondRy',-100,100],['secondZoom',.4,2.5],['secondTransparency',0,85],['capHeight',.05,40],['wedgeAngle',1,360],['revolutionSpan',0,160],['revolutionAngle',0,360],['netOpening',0,100],['a',.5,20],['h',.5,20],['b',.5,20],['top',.1,20],['n',3,6],['rx',-Math.PI,Math.PI],['ry',-100,100],['zoom',.4,2.5],['k',.25,3],['tilt',-90,90],['azimuth',-180,180],['offset',-1,1],['secondA',.5,20],['secondH',.5,20],['secondB',.5,20],['nestedRatio',.1,.95],['level',0,1],['shear',-8,8],['lineWidth',.5,5],['widthCm',3,30],['heightCm',3,25],['vertexIndex',0,100],['segmentIndex',0,40]])s[k]=number(raw[k],d[k],lo,hi);
-  s.lockProportions=false;
+  s.lockProportions=false;s.lineWidth=1.5;
   s.spherePart=choice(raw.spherePart,Object.keys(SPHERE_PARTS),'whole');s.wedgeAngle=Math.round(s.wedgeAngle);
   s.revolutionAngle=Math.round(s.revolutionAngle);s.n=Math.round(s.n);s.secondN=Math.round(s.secondN);s.top=Math.min(s.a,s.top);
   s.shape=choice(raw.shape,Object.keys(SHAPES),'cubo');s.second=choice(raw.second,Object.keys(SHAPES),'cilindro');
