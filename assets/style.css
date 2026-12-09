@@ -2977,3 +2977,5 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(max-width:600px){.geometry-workbench #fullscreen-control-content .field .dimension-number{min-height:44px}.geometry-workbench .dimension-rule{max-width:none;flex-basis:100%}}
 
 .geometry-workbench.comparison-study .dimension-rule{display:none}
+
+.geometry-workbench input.dimension-number{text-align:center}
