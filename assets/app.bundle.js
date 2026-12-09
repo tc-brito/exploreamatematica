@@ -2734,6 +2734,7 @@
     s.palette = "didactic";
     state2.geometry.type = s.shape === "regularPrism" ? "prisma" : s.shape === "regularPyramid" ? "piramide" : Object.hasOwn(PLATONIC_NAMES, s.shape) ? "cubo" : s.shape;
     if ((s.shape === "esfera" || s.second === "esfera") && ["base", "baseHeight"].includes(s.link)) s.link = "volume";
+    s.fill = true;
     let activeDimension = "", layout = "equal", motionSpan = s.revolutionSpan || revolutionSpan(s);
     s.revolutionSpan = motionSpan;
     let scenes = getScenes(), sceneCursor = -1;
@@ -2741,7 +2742,7 @@
     const opt = (id, key, options) => sel(id, options.label, options.items, s[key]);
     const slantRange = (state3, id) => {
       const data = slantData(state3);
-      return data ? range2(id, s.tool === "compare" ? data.label.replace(" lateral", "") : data.label, data.g, data.min, data.max, "any") : "";
+      return data ? range2(id, s.tool === "compare" ? data.label.replace(" lateral", "") : data.label.replace(" lateral", ""), data.g, data.min, data.max, "any") : "";
     };
     const nestedTool = s.mode === "explore" && s.tool === "nested", comparing = s.mode === "explore" && s.tool === "compare";
     const cp = constructionPoints(s), names2 = Object.fromEntries(cp.map((p, i) => [i, pointName(s, i)]));
@@ -2749,7 +2750,7 @@
     if (!nestedTool && !["cavalieri", "revolution"].includes(s.tool) && s.shape === "esfera") controls += sel("studio-spherePart", "Parte da esfera", SPHERE_PARTS, s.spherePart);
     const polygonNested = nestedTool && Object.hasOwn(NESTED_HOSTS, s.nested);
     const fixedSize = !nestedTool && ["cubo", "esfera"].includes(s.shape) && s.tool !== "cavalieri";
-    if (s.tool !== "platonic") controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${fixedSize ? "" : range2("studio-a", nestedTool ? polygonNested ? "Lado da base (a)" : "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && s.spherePart === "wedge" ? range2("studio-wedgeAngle", "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? s.nested === "coneCylinder" || polygonNested && s.nested !== "spherePrism" : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.tool !== "platonic" ? slantRange(s, "studio-g") : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${polygonNested || !nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base regular", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Estudar tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
+    if (s.tool !== "platonic") controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${fixedSize ? "" : range2("studio-a", nestedTool ? polygonNested ? "Lado da base (a)" : "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && s.spherePart === "wedge" ? range2("studio-wedgeAngle", "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? s.nested === "coneCylinder" || polygonNested && s.nested !== "spherePrism" : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.tool !== "platonic" ? slantRange(s, "studio-g") : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${polygonNested || !nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
     if (s.tool === "platonic") {
       const m = platonicModel(s.shape, s.a);
       controls += `<div class="control-section platonic-info"><h2>Estrutura do s\xF3lido</h2><dl><div><dt>Faces</dt><dd>${m.faces.length}</dd></div><div><dt>V\xE9rtices</dt><dd>${m.vertices.length}</dd></div><div><dt>Arestas</dt><dd>${m.edges.length}</dd></div></dl><div class="platonic-euler"><strong>V + F = A + 2</strong><span>${m.vertices.length} + ${m.faces.length} = ${m.edges.length} + 2</span></div><p class="small">${m.faces[0].points.length === 3 ? "Tri\xE2ngulos equil\xE1teros" : m.faces[0].points.length === 4 ? "Quadrados" : "Pent\xE1gonos regulares"} \xB7 ${m.faces.length} faces congruentes.</p><p class="small">Selecione uma face na figura para destac\xE1-la.</p></div>`;
@@ -2839,7 +2840,7 @@
     document.querySelectorAll("[data-mode]").forEach((el) => el.onclick = () => {
       s.mode = el.dataset.mode;
       if (s.mode === "figure") {
-        s.fill = false;
+        s.fill = true;
         s.showLabels = true;
       }
       s.selected = [];
@@ -2848,6 +2849,7 @@
     for (const key of ["tool", "shape", "n", "secondN", "frustum", "second", "nested", "cavalieri", "construction", "highlight", "palette", "revolutionAxis", "spherePart"]) on("studio-" + key, key === "frustum" ? "change" : "change", (e) => {
       if (["shape", "tool", "motion"].includes(key)) s.revolutionSpan = 0;
       const previous = { ...s }, lateral2 = !nestedTool && slantData(key === "secondN" ? comparison(s) : s);
+      if (key === "tool") s.fill = true;
       s[key] = key === "frustum" ? e.target.checked : ["n", "secondN"].includes(key) ? +e.target.value : e.target.value;
       if (lateral2 && ["n", "secondN", "frustum"].includes(key)) {
         try {

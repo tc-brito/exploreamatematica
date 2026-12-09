@@ -2994,3 +2994,16 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.comparison-study .solid-adjustments .field:has(input[type=range]){grid-template-rows:32px 16px;padding-bottom:0;min-height:48px}
 .geometry-workbench.comparison-study .solid-adjustments .field input[type=range],.geometry-workbench.comparison-study .solid-adjustments .field.slant-control input[type=range]{position:static;grid-column:1/-1;grid-row:2;order:3;height:16px;align-self:center;transform:none}
 .geometry-workbench.comparison-study .solid-adjustments{grid-auto-rows:52px;min-height:calc(var(--comparison-rows,2)*52px + (var(--comparison-rows,2) - 1)*6px + 16px)}
+
+/* Keep the common adjustment strip compact without shrinking touch targets. */
+.geometry-workbench #fullscreen-control-content,.geometry-workbench .expanded-visual #fullscreen-control-content{gap:4px 10px}
+.geometry-workbench #fullscreen-control-content .field{gap:5px;font-size:12px}
+.geometry-workbench #fullscreen-control-content .field>span{font-size:12px;white-space:nowrap}
+.geometry-workbench #fullscreen-control-content .field input[type=range]{width:54px;min-width:44px}
+.geometry-workbench #fullscreen-control-content .field .dimension-number{width:42px!important;max-width:42px;flex-basis:42px;font-size:12px}
+.geometry-workbench #fullscreen-control-content .field select{font-size:12px;padding:5px 20px 5px 7px}
+.geometry-workbench #fullscreen-control-content .check{font-size:12px;gap:5px}
+.geometry-workbench #fullscreen-control-content .field output{font-size:12px;padding:3px 4px}
+@media(min-width:1100px){.geometry-workbench #fullscreen-control-content{column-gap:8px}.geometry-workbench #fullscreen-control-content .field input[type=range]{width:48px;min-width:44px}}
+.geometry-workbench #fullscreen-control-content #studio-n{width:88px}
+@media(min-width:1100px){.geometry-workbench #fullscreen-control-content .field,.geometry-workbench #fullscreen-control-content .field>span,.geometry-workbench #fullscreen-control-content .check{font-size:11px}.geometry-workbench #fullscreen-control-content,.geometry-workbench .expanded-visual #fullscreen-control-content{column-gap:7px}}
