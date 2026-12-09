@@ -5,7 +5,7 @@ import {referenceGeometry} from '../assets/geometry-reference.js';
 import {renderSolid} from '../assets/geometry-workbench-render.js';
 test('axes and grid preserve units, names, spacing and finite geometry through shared state',()=>{
  const s=sanitizeStudio({...defaults(),mode:'build',showAxes:true,showGrid:true,axisExtent:10,axisStep:2.5,axisX:'tempo',axisY:'altura',axisZ:'profundidade'}),r=referenceGeometry(s);
- assert.equal(r.axes.length,3);assert.equal(r.grid.length,18);assert.equal(r.axes[0].name,'tempo');assert.deepEqual(r.axes[1].q,[0,10,0]);
+ assert.equal(r.axes.length,3);assert.equal(r.grid.length,18);assert.equal(r.axes[0].name,'tempo');assert.deepEqual(r.axes[0].q,[0,0,10]);assert.deepEqual(r.axes[1].q,[10,0,0]);assert.deepEqual(r.axes[2].q,[0,10,0]);
  for(const axis of r.axes)for(const tick of axis.ticks){assert.ok(tick.value%2.5===0);assert.ok(tick.p.every(Number.isFinite));}
  for(const line of r.grid)for(const p of line){assert.equal(p[1],0);assert.ok(p.every(v=>Math.abs(v)<=10));}
  const svg=renderSolid(s);assert.ok(svg.includes('reference-grid'));assert.ok(svg.includes('reference-axis'));assert.ok(svg.includes('tempo'));
