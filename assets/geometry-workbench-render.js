@@ -93,7 +93,7 @@ export function renderSolid(s,opts={}){
       html+=text(add(b,add(u,v)),`${angle.name}${s.hideAnswers?'':' = '+theta.toFixed(1).replace('.',',')+'°'}`,'#65428d',angle.dx,angle.dy);
     }
     if(s.segments.length>=2){const [a,b]=s.segments.slice(-2),ps=[...a.ids,...b.ids].map(i=>cp[i]);if(ps.every(Boolean)){const rel=relation(...ps);if(rel)html+=`<text x="300" y="365" text-anchor="middle" font-size="18" fill="${ink}">${esc(a.name)} ${rel} ${esc(b.name)}</text>`;}}
-    if(s.showLabels||s.mode==='build')cp.forEach((p,i)=>{const [x,y]=at(p),label=s.labels[i]||{};if(s.showVertices!==false)html+=`<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode==='build'?7:3}" fill="${s.selected.includes(i)?'#e8a33c':ink}" stroke="white" stroke-width="1.2"/>`;if(s.showLabels)html+=text(p,pointName(s,i),ink,label.dx??10,label.dy??-12,`data-label="${i}" style="cursor:move"`);});
+    if(s.showLabels||s.showVertices!==false)cp.forEach((p,i)=>{const [x,y]=at(p),label=s.labels[i]||{};if(s.showVertices!==false)html+=`<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode==='build'?7:3}" fill="${s.selected.includes(i)?'#e8a33c':ink}" stroke="white" stroke-width="1.2"/>`;if(s.showLabels)html+=text(p,pointName(s,i),ink,label.dx??10,label.dy??-12,`data-label="${i}" style="cursor:move"`);});
   }
   for(const axis of refs.axes){
     html+=`<g class="reference-axis" pointer-events="none"><path d="M${at(axis.p)}L${at(axis.q)}" stroke="${axis.color}" stroke-width="1.3" fill="none" marker-end="url(#segment-arrow)"/>`+text(axis.q,axis.name,axis.color,8,-10);
