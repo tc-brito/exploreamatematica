@@ -18,9 +18,18 @@ const cube=[];for(const a of [-1,1])for(const b of [-1,1])for(const c of [-1,1])
 const vertices={tetraedro:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],cubo:cube,octaedro:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],icosaedro:ico};
 vertices.dodecaedro=hull(ico).map(ids=>[0,1,2].map(a=>ids.reduce((v,i)=>v+ico[i][a],0)/ids.length));
 const templates=Object.fromEntries(Object.entries(vertices).map(([key,vertices])=>[key,{vertices,polygons:hull(vertices)}]));
-export function platonicModel(shape,a=4){
- const t=templates[shape]||templates.tetraedro,edge=norm(sub(t.vertices[t.polygons[0][0]],t.vertices[t.polygons[0][1]])),vertices=t.vertices.map(p=>p.map(x=>x*a/edge)),edges=new Map();
+const truncatedTemplates=new Map();
+function truncatedTemplate(shape){
+ if(truncatedTemplates.has(shape))return truncatedTemplates.get(shape);
+ const original=templates[shape]||templates.tetraedro,p=original.polygons[0].length,t=1/(2+2*Math.cos(Math.PI/p)),vertices=[],directed=new Map(),neighbors=original.vertices.map(()=>new Set());
+ const cut=(a,b)=>{const key=a+','+b;if(!directed.has(key)){directed.set(key,vertices.length);vertices.push(original.vertices[a].map((v,i)=>v*(1-t)+original.vertices[b][i]*t));}neighbors[a].add(b);return directed.get(key);};
+ const polygons=original.polygons.map(face=>face.flatMap((v,i)=>{const next=face[(i+1)%face.length];return[cut(v,next),cut(next,v)];}));
+ original.vertices.forEach((center,i)=>{const ids=[...neighbors[i]].map(j=>cut(i,j)),normal=unit(center),u=unit(sub(vertices[ids[0]],center)),v=unit(cross(normal,u));ids.sort((a,b)=>Math.atan2(dot(sub(vertices[a],center),v),dot(sub(vertices[a],center),u))-Math.atan2(dot(sub(vertices[b],center),v),dot(sub(vertices[b],center),u)));polygons.push(ids);});
+ const result={vertices,polygons};truncatedTemplates.set(shape,result);return result;
+}
+export function platonicModel(shape,a=4,truncated=false){
+ const t=truncated?truncatedTemplate(shape):templates[shape]||templates.tetraedro,edge=norm(sub((templates[shape]||templates.tetraedro).vertices[(templates[shape]||templates.tetraedro).polygons[0][0]],(templates[shape]||templates.tetraedro).vertices[(templates[shape]||templates.tetraedro).polygons[0][1]])),vertices=t.vertices.map(p=>p.map(x=>x*a/edge)),edges=new Map();
  const faces=t.polygons.map((indices,i)=>{indices.forEach((v,j)=>{const b=indices[(j+1)%indices.length],key=[v,b].sort((a,b)=>a-b).join(',');if(!edges.has(key))edges.set(key,{a:v,b,faces:[]});edges.get(key).faces.push('poly'+i);});return{indices:[...indices],points:indices.map(i=>vertices[i]),id:'poly'+i,group:'lateral',smooth:false};});
  return{vertices,faces,edges:[...edges.values()]};
 }
-export function platonicMeasures(shape,a){const m=platonicModel(shape,a);let area=0,volume=0;for(const f of m.faces)for(let i=1;i<f.points.length-1;i++){const [p,q,r]=[f.points[0],f.points[i],f.points[i+1]];area+=norm(cross(sub(q,p),sub(r,p)))/2;volume+=dot(p,cross(q,r))/6;}return{base:0,topBase:0,perimeter:0,apothem:0,g:0,lateral:area,area,volume:Math.abs(volume),height:Math.max(...m.vertices.map(p=>p[1]))-Math.min(...m.vertices.map(p=>p[1]))};}
+export function platonicMeasures(shape,a,truncated=false){const m=platonicModel(shape,a,truncated);let area=0,volume=0;for(const f of m.faces)for(let i=1;i<f.points.length-1;i++){const [p,q,r]=[f.points[0],f.points[i],f.points[i+1]];area+=norm(cross(sub(q,p),sub(r,p)))/2;volume+=dot(p,cross(q,r))/6;}return{base:0,topBase:0,perimeter:0,apothem:0,g:0,lateral:area,area,volume:Math.abs(volume),height:Math.max(...m.vertices.map(p=>p[1]))-Math.min(...m.vertices.map(p=>p[1]))};}

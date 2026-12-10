@@ -8,7 +8,7 @@ export const sub=(a,b)=>a.map((x,i)=>x-b[i]);
 export const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
 export const unit=v=>scale(v,1/(norm(v)||1));
 export const SPHERE_PARTS={whole:'Esfera completa',cap:'Calota esférica',wedge:'Cunha esférica',lune:'Fuso esférico'};
-export const solidName=s=>s.shape==='esfera'?SPHERE_PARTS[s.spherePart||'whole']:SHAPES[s.shape];
+export const solidName=s=>s.shape==='esfera'?SPHERE_PARTS[s.spherePart||'whole']:SHAPES[s.shape]+(s.tool==='platonic'&&s.truncate?' truncado':'');
 export const SHAPES={tetraedro:'Tetraedro',octaedro:'Octaedro',dodecaedro:'Dodecaedro',icosaedro:'Icosaedro',cubo:'Cubo',prisma:'Prisma retangular',regularPrism:'Prisma regular',piramide:'Pirâmide quadrangular',regularPyramid:'Pirâmide regular',cilindro:'Cilindro',cone:'Cone',esfera:'Esfera'};
 export const VISIBLE_SHAPES=Object.fromEntries(['cubo','regularPrism','cilindro','regularPyramid','cone','esfera'].map(key=>[key,SHAPES[key]]));
 export const EXPERIENCES={platonic:'Sólidos de Platão',pair:'Sólido e Planificação',compare:'Comparar sólidos',slice:'Plano móvel e seção',revolution:'Revolução',nested:'Inscritos e circunscritos',cavalieri:'Princípio de Cavalieri'};
@@ -17,7 +17,7 @@ export const isPlatonic=s=>Object.hasOwn(PLATONIC_NAMES,s.shape)&&(s.shape!=='cu
 export const isPyramid=s=>['piramide','regularPyramid','cone'].includes(s.shape);
 export const isRound=s=>['cilindro','cone','esfera'].includes(s.shape);
 export const height=s=>s.shape==='cubo'?s.a:s.shape==='esfera'?2*s.a:s.h;
-export const defaults=()=>({mode:'explore',triangleApothem:false,triangleVertex:false,triangleFace:false,radicalA:1,radicalH:1,radicalG:1,secondRadicalA:1,secondRadicalH:1,secondRadicalG:1,axisOrigin:'auto',showVertexCoordinates:false,showAxes:false,showGrid:false,axisExtent:12,axisStep:2,axisX:'x',axisY:'y',axisZ:'z',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,spherePart:'whole',capHeight:2,wedgeAngle:90,shape:'cubo',a:4,b:3,h:6,n:4,dimensionDrivers:['a','h'],frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondN:4,secondDimensionDrivers:['a','h'],secondRx:.38,secondRy:.56,secondZoom:1,secondTransparency:0,secondOutlineEdges:true,secondA:4,secondH:6,secondB:3,link:'none',nested:'cylinderSphere',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showVertices:true,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,measureG:true,triangleLabels:{},labels:{},points:[],segments:[],planes:[],angles:[],selected:[],coordinateMode:false,construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
+export const defaults=()=>({mode:'explore',truncate:false,triangleApothem:false,triangleVertex:false,triangleFace:false,radicalA:1,radicalH:1,radicalG:1,secondRadicalA:1,secondRadicalH:1,secondRadicalG:1,axisOrigin:'auto',showVertexCoordinates:false,showAxes:false,showGrid:false,axisExtent:12,axisStep:2,axisX:'x',axisY:'y',axisZ:'z',tool:'pair',lockProportions:false,motion:'revolve',revolutionAngle:180,revolutionSpan:0,revolutionAxis:'y',netOpening:100,palette:'didactic',solidColor:'#70a58a',transparency:0,outlineEdges:true,spherePart:'whole',capHeight:2,wedgeAngle:90,shape:'cubo',a:4,b:3,h:6,n:4,dimensionDrivers:['a','h'],frustum:false,top:2,rx:.38,ry:.56,zoom:1,face:'',highlight:'all',k:2,tilt:0,azimuth:0,offset:0,second:'cilindro',secondN:4,secondDimensionDrivers:['a','h'],secondRx:.38,secondRy:.56,secondZoom:1,secondTransparency:0,secondOutlineEdges:true,secondA:4,secondH:6,secondB:3,link:'none',nested:'cylinderSphere',nestedRatio:.7,cavalieri:'shear',level:.5,shear:2,showLabels:false,showVertices:true,showMeasures:true,hiddenEdges:true,fill:true,lineWidth:1.5,widthCm:15,heightCm:10,exact:false,hideAnswers:false,measureA:true,measureH:true,measureB:true,measureG:true,triangleLabels:{},labels:{},points:[],segments:[],planes:[],angles:[],selected:[],coordinateMode:false,construction:'segment',vertexIndex:0,segmentIndex:0,sceneTitle:'Hipótese',scenePhase:'Hipótese'});
 const number=(v,d,lo,hi)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 const choice=(v,list,d)=>list.includes(v)?v:d;
 const short=(v,d='')=>typeof v==='string'?v.slice(0,80):d;
@@ -66,7 +66,7 @@ export function regularBase(a,n,y=0) {
 }
 const face=(points,id,group='lateral',smooth=false)=>({points,id,group,smooth});
 export function model(s, net=false, opening=100) {
-  if(isPlatonic(s))return net?{vertices:[],faces:[],edges:[]}:platonicModel(s.shape,s.a);
+  if(isPlatonic(s))return net?{vertices:[],faces:[],edges:[]}:platonicModel(s.shape,s.a,s.truncate);
   const t=Math.max(0,Math.min(100,opening))/100;
   const H=height(s),tr=s.frustum&&isPyramid(s),regular=s.shape.startsWith('regular');
   let faces=[];
@@ -107,7 +107,7 @@ export function model(s, net=false, opening=100) {
   return {faces,vertices,edges:[...edges.values()]};
 }
 export function measures(s){
-  if(isPlatonic(s))return platonicMeasures(s.shape,s.a);
+  if(isPlatonic(s))return platonicMeasures(s.shape,s.a,s.truncate);
   if(s.shape==='esfera'&&s.spherePart==='lune'){const area=4*Math.PI*s.a*s.a*s.wedgeAngle/360;return{base:0,topBase:0,perimeter:2*Math.PI*s.a,apothem:0,g:0,lateral:area,area,volume:0,height:2*s.a};}
   if(s.shape==='esfera'&&s.spherePart==='cap'){const m=capMetrics(s.a,s.capHeight);return{base:m.base,topBase:0,perimeter:2*Math.PI*m.baseRadius,apothem:0,g:0,lateral:m.curved,area:m.total,volume:m.volume,height:s.capHeight};}
   if(s.shape==='esfera'&&s.spherePart==='wedge'){const m=wedgeMetrics(s.a,s.wedgeAngle);return{base:m.cut,topBase:0,perimeter:0,apothem:0,g:0,lateral:m.curved,area:m.total,volume:m.volume,height:2*s.a};}

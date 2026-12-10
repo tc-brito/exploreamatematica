@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PLATONIC_NAMES,platonicModel,platonicMeasures} from '../assets/geometry-platonic.js';
-import {defaults,sanitizeStudio,VISIBLE_SHAPES} from '../assets/geometry-workbench-model.js';
+import {defaults,sanitizeStudio,VISIBLE_SHAPES,model} from '../assets/geometry-workbench-model.js';
 import {renderSolid} from '../assets/geometry-workbench-render.js';
 import {arSolid,solidGLB} from '../assets/geometry-ar-model.js';
 test('five Platonic solids have regular congruent faces, unit edges, closed topology and Euler relation',()=>{
@@ -26,4 +26,14 @@ test('Platonic study uses a fixed edge in shared state and AR',()=>{
   const ar=arSolid({studio:{...s,a:19}});const p=ar.faces[0].points;assert.ok(Math.abs(Math.hypot(...p[0].map((v,i)=>v-p[1][i]))-10)<1e-7);
  }
  assert.equal(PLATONIC_NAMES.cubo,'Cubo · Hexaedro');
+});
+
+test('truncated Platonic solids have regular edges, closed topology and reduced volume',()=>{
+ const expected={tetraedro:[12,18,8],cubo:[24,36,14],octaedro:[24,36,14],dodecaedro:[60,90,32],icosaedro:[60,90,32]};
+ for(const [shape,[V,E,F]]of Object.entries(expected)){
+ const m=platonicModel(shape,10,true);assert.equal(m.vertices.length,V);assert.equal(m.edges.length,E);assert.equal(m.faces.length,F);assert.equal(V-E+F,2);
+ const lengths=m.edges.map(e=>Math.hypot(...m.vertices[e.a].map((v,i)=>v-m.vertices[e.b][i])));assert.ok(Math.max(...lengths)-Math.min(...lengths)<1e-7);assert.ok(m.edges.every(e=>e.faces.length===2));
+ const original=platonicMeasures(shape,10),cut=platonicMeasures(shape,10,true);assert.ok(cut.volume>0&&cut.volume<original.volume);
+ const saved=sanitizeStudio({...defaults(),tool:'platonic',shape,truncate:true});assert.equal(saved.truncate,true);assert.equal(model(saved).faces.length,F);
+ }
 });
