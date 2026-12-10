@@ -3228,3 +3228,17 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.build-workbench .build-tools>.build-export #export-svg{grid-column:4;grid-row:2}
 .geometry-workbench.build-workbench .build-tools>.build-export button{width:100%;min-width:0;padding:5px 3px;font-size:11px;box-sizing:border-box}
 .geometry-workbench.build-workbench .build-tools>.build-export .small{grid-column:1/-1;grid-row:3;margin:0}
+/* Five compact axis settings share one row with centered editable values. */
+.geometry-workbench.build-workbench .axis-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:end}
+.geometry-workbench.build-workbench .axis-values .axis-names,.geometry-workbench.build-workbench .axis-values .axis-sizes{display:contents}
+.geometry-workbench.build-workbench .axis-values .studio-field{width:100%;min-width:0;margin:3px 0;font-size:9px;line-height:1.25;text-align:center}
+.geometry-workbench.build-workbench .axis-values input{width:100%;min-width:0;min-height:30px;padding:4px 2px;font-size:11px;text-align:center;text-align-last:center;box-sizing:border-box;appearance:textfield;-moz-appearance:textfield}
+.geometry-workbench.build-workbench .axis-values input::-webkit-inner-spin-button,.geometry-workbench.build-workbench .axis-values input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.geometry-workbench.build-workbench .label-controls{gap:4px 8px}
+.geometry-workbench.build-workbench .label-controls>.studio-field,.geometry-workbench.build-workbench .label-controls>.field{font-size:10px;line-height:1.2;margin:0}
+.geometry-workbench.build-workbench .label-controls>.studio-field,.geometry-workbench.build-workbench .label-controls>.field:has(select){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px}
+.geometry-workbench.build-workbench .label-controls>.field>span{font-size:10px;gap:4px}
+.geometry-workbench.build-workbench .label-controls input:not([type=range]),.geometry-workbench.build-workbench .label-controls select{min-height:28px;padding:4px;font-size:11px}
+.geometry-workbench.build-workbench .label-controls input[type=range]{height:14px;margin:2px 0}
+.geometry-workbench.build-workbench .label-controls output{padding:2px 4px;font-size:10px}
+@media(pointer:coarse){.geometry-workbench.build-workbench .axis-values input,.geometry-workbench.build-workbench .label-controls input:not([type=range]),.geometry-workbench.build-workbench .label-controls select{min-height:44px}}
