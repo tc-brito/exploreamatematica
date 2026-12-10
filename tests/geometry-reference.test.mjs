@@ -64,3 +64,11 @@ test('vertex coordinates follow the selected origin and can be hidden independen
  assert.ok(!renderSolid({...s,showVertexCoordinates:false}).includes('A ('));
  assert.equal(sanitizeStudio(s).showVertexCoordinates,true);
 });
+
+test('dragged vertex coordinate offsets survive dimension and origin changes',()=>{
+ const s={...defaults(),mode:'build',shape:'regularPyramid',showVertexCoordinates:true,triangleLabels:{coord0:{dx:74,dy:-42}}};
+ for(const changes of [{a:12,h:9},{axisOrigin:'2'},{axisOrigin:'base'},{showVertexCoordinates:false}]){
+ const saved=sanitizeStudio({...s,...changes});assert.deepEqual(saved.triangleLabels.coord0,{dx:74,dy:-42});
+ if(saved.showVertexCoordinates){const svg=renderSolid(saved);assert.ok(svg.includes('data-triangle-label="coord0" data-triangle-dx="74" data-triangle-dy="-42"'));}
+ }
+});

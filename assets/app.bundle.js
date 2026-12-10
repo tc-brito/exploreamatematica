@@ -2271,7 +2271,8 @@
         if (s.showVertices !== false) html += `<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode === "build" ? 7 : 3}" fill="${s.selected.includes(i) ? "#e8a33c" : ink}" stroke="white" stroke-width="1.2"/>`;
         if (s.showLabels || s.mode === "build" && s.showVertexCoordinates) {
           const relative = sub3(p, referenceOrigin(s)), coords = s.mode === "build" && s.showVertexCoordinates ? "(" + [relative[2], relative[0], relative[1]].map((v2) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(Math.abs(v2) < 1e-8 ? 0 : v2)).join("; ") + ")" : "";
-          html += text(p, (s.showLabels ? pointName(s, i) + (coords ? " " : "") : "") + coords, ink, label.dx ?? 10, label.dy ?? -12, `data-label="${i}" style="cursor:move"`);
+          const key = "coord" + i, position = coords ? s.triangleLabels?.[key] : label, dx = position?.dx ?? label.dx ?? 10, dy = position?.dy ?? label.dy ?? -12;
+          html += text(p, (s.showLabels ? pointName(s, i) + (coords ? " " : "") : "") + coords, ink, dx, dy, coords ? `data-triangle-label="${key}" data-triangle-dx="${dx}" data-triangle-dy="${dy}" style="cursor:move;pointer-events:all;touch-action:none"` : `data-label="${i}" style="cursor:move"`);
         }
       });
     }
