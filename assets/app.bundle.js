@@ -2068,7 +2068,7 @@
     const refs = referenceGeometry(s.mode === "build" && !net ? s : {});
     if (refs.axes.length || refs.grid.length) all.push(...refs.axes.flatMap((axis) => [axis.p, axis.q]), ...refs.grid.flat());
     const t = net ? (opts.opening ?? 100) / 100 : 0, netCamera = net ? { ...s, rx: s.rx * (1 - t) + Math.PI / 2 * t, ry: s.ry * (1 - t) } : s;
-    const shift = (p) => [p[0], p[1] + (s.centerY || 0), p[2]], pr = project(netCamera, all.map(shift), false, opts.span || 0, opts.origin, opts.fixedSpan), rotate = pr.rotate, at = (p) => pr.at(shift(p)), points = (ps) => ps.map(at).map((p) => p.map((x) => x.toFixed(3)).join(",")).join(" "), ink = s.mode === "figure" ? "#17211c" : "#244e42", lineWidth = s.lineWidth;
+    const shift = (p) => [p[0], p[1] + (s.centerY || 0), p[2]], pr = project(s.mode === "build" && s.showVertexCoordinates ? { ...netCamera, zoom: netCamera.zoom * 0.72 } : netCamera, all.map(shift), false, opts.span || 0, opts.origin, opts.fixedSpan), rotate = pr.rotate, at = (p) => pr.at(shift(p)), points = (ps) => ps.map(at).map((p) => p.map((x) => x.toFixed(3)).join(",")).join(" "), ink = s.mode === "figure" ? "#17211c" : "#244e42", lineWidth = s.lineWidth;
     const center2 = scale(all.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / all.length);
     const faceData = m.faces.map((f, i) => {
       const c = scale(f.points.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / f.points.length);
@@ -2100,8 +2100,23 @@
         html += `<path d="M${p}L${q}" fill="none" stroke="${ink}" stroke-width="${lineWidth}" ${visible ? "" : 'stroke-dasharray="5 5" opacity=".65"'}/>`;
       }
     }
+    const occupiedLabels = [], solidScreen = m.vertices.map(at), solidBounds = { left: Math.min(...solidScreen.map((p) => p[0])), right: Math.max(...solidScreen.map((p) => p[0])), top: Math.min(...solidScreen.map((p) => p[1])), bottom: Math.max(...solidScreen.map((p) => p[1])) };
+    const coordinateOffset = (p, label) => {
+      const [x, y] = at(p), w = label.length * 8.6 + 14, h = 23, left = x < (solidBounds.left + solidBounds.right) / 2;
+      const candidates = [];
+      for (const side of [left, !left]) for (const shiftY of [0, -28, 28, -56, 56, -84, 84, -112, 112, -140, 140, -168, 168]) {
+        const cx = side ? solidBounds.left - w / 2 - 14 : solidBounds.right + w / 2 + 14, cy = Math.max(26, Math.min(370, y + shiftY));
+        const box = { x: cx - w / 2, y: cy - h, w, h };
+        if (box.x < 4 || box.x + w > 596) continue;
+        const clashes = occupiedLabels.filter((b) => box.x < b.x + b.w + 6 && box.x + w + 6 > b.x && box.y < b.y + b.h + 5 && box.y + h + 5 > b.y).length;
+        candidates.push({ dx: cx - x, dy: cy - y, score: clashes * 1e4 + Math.abs(cx - x) + Math.abs(cy - y) });
+      }
+      candidates.sort((a, b) => a.score - b.score);
+      return candidates[0] || { dx: 10, dy: -24 };
+    };
     const text = (p, label, color = ink, dx = 0, dy = 0, extra = "") => {
       const [x, y] = at(p);
+      occupiedLabels.push({ x: x + dx - label.length * 4.3 - 7, y: y + dy - 23, w: label.length * 8.6 + 14, h: 23 });
       return `<text x="${x + dx}" y="${y + dy}" fill="${color}" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" ${extra}>${radicalSVG(label)}</text>`;
     };
     const segment = (p, q, label = "", color = "#365c96", dash = false, dx = 0, dy = -12, ends = "none") => {
@@ -2271,7 +2286,7 @@
         if (s.showVertices !== false) html += `<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode === "build" ? 7 : 3}" fill="${s.selected.includes(i) ? "#e8a33c" : ink}" stroke="white" stroke-width="1.2"/>`;
         if (s.showLabels || s.mode === "build" && s.showVertexCoordinates) {
           const relative = sub3(p, referenceOrigin(s)), coords = s.mode === "build" && s.showVertexCoordinates ? "(" + [relative[2], relative[0], relative[1]].map((v2) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(Math.abs(v2) < 1e-8 ? 0 : v2)).join("; ") + ")" : "";
-          const key = "coord" + i, position = coords ? s.triangleLabels?.[key] : label, dx = position?.dx ?? label.dx ?? 10, dy = position?.dy ?? label.dy ?? -12;
+          const key = "coord" + i, position = coords ? s.triangleLabels?.[key] : label, initial = coords ? coordinateOffset(p, (s.showLabels ? pointName(s, i) + " " : "") + coords) : { dx: label.dx ?? 10, dy: label.dy ?? -12 }, dx = position?.dx ?? initial.dx, dy = position?.dy ?? initial.dy;
           html += text(p, (s.showLabels ? pointName(s, i) + (coords ? " " : "") : "") + coords, ink, dx, dy, coords ? `data-triangle-label="${key}" data-triangle-dx="${dx}" data-triangle-dy="${dy}" style="cursor:move;pointer-events:all;touch-action:none"` : `data-label="${i}" style="cursor:move"`);
         }
       });
