@@ -87,7 +87,7 @@ export function renderSolid(s,opts={}){
       if(s.measureA&&s.shape!=='cubo'){const p=curved?[0,s.shape==='esfera'?0:-H/2,0]:regular?base[0]:[-a/2,-H/2,(s.shape==='prisma'?s.b:a)/2],q=curved?[a,s.shape==='esfera'?0:-H/2,0]:regular?base[1]:[a/2,-H/2,(s.shape==='prisma'?s.b:a)/2];html+=segment(p,q,`${curved?'r':'a'}${s.hideAnswers?'':' = '+formatMeasure(a,s)}`,'#754813',false,0,24,'tick');}
       if(s.measureH&&!['cubo','esfera'].includes(s.shape))html+=segment([0,-H/2,0],[0,H/2,0],`h${s.hideAnswers?'':' = '+formatMeasure(H,s)}`,'#65428d',true,-24,0,'tick');
       if(s.measureB&&s.shape==='prisma')html+=segment([a/2,-H/2,-s.b/2],[a/2,-H/2,s.b/2],`b${s.hideAnswers?'':' = '+formatMeasure(s.b,s)}`,'#365c96',false,20,12,'tick');
-      if(regular&&s.measureG!==false){const mid=scale(add(base[0],base[1]),.5);html+=segment([0,-H/2,0],mid,`ap${s.hideAnswers?'':' = '+formatMeasure(norm(sub(mid,[0,-H/2,0])),s)}`,'#754813',true,0,-12);}
+      if(regular&&s.measureG!==false){const mid=scale(add(base[s.n===4?2:0],base[s.n===4?3:1]),.5);html+=segment([0,-H/2,0],mid,`ap${s.hideAnswers?'':' = '+formatMeasure(norm(sub(mid,[0,-H/2,0])),s)}`,'#754813',true,0,-12);}
     }
     for(const plane of s.planes){const ps=plane.ids.map(i=>cp[i]);if(ps.some(p=>!p))continue;try{const p=planeThrough(ps),cut=section(m.faces,p.normal,p.d);if(cut.points.length>=3)html+=`<polygon points="${points(cut.points)}" fill="#8e79b0" fill-opacity=".3" stroke="#65428d" stroke-width="2"/>`;}catch{}}
     for(let i=0;i<s.segments.length;i++){const seg=s.segments[i],[p,q]=seg.ids.map(j=>cp[j]);if(!p||!q)continue;const label=seg.name+(s.hideAnswers?'':' = '+(seg.value||formatMeasure(norm(sub(p,q)),s)));html+=segment(p,q,label,'#365c96',false,seg.dx,seg.dy,seg.ends);}
@@ -99,16 +99,23 @@ export function renderSolid(s,opts={}){
     if(s.showLabels||s.showVertices!==false)cp.forEach((p,i)=>{const [x,y]=at(p),label=s.labels[i]||{};if(s.showVertices!==false)html+=`<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode==='build'?7:3}" fill="${s.selected.includes(i)?'#e8a33c':ink}" stroke="white" stroke-width="1.2"/>`;if(s.showLabels)html+=text(p,pointName(s,i),ink,label.dx??10,label.dy??-12,`data-label="${i}" style="cursor:move"`);});
   }
   if(triangles.length){
-    const labels=new Map(),edges=new Set();
+    const labels=new Map(),edges=new Set(),occupied=[];
+    const clearText=(p,label,color,dx=0,dy=-12)=>{
+      const [x,y]=at(p),w=label.length*7.4+12,h=22;
+      const candidates=[[dx,dy],[dx,-32],[dx,30],[-48,-12],[48,12],[-65,32],[65,-32],[0,55],[0,-58]];
+      let chosen=candidates[0];
+      for(const offset of candidates){const box={x:x+offset[0]-w/2,y:y+offset[1]-h,w,h};if(!occupied.some(b=>box.x<b.x+b.w+6&&box.x+box.w+6>b.x&&box.y<b.y+b.h+5&&box.y+box.h+5>b.y)){chosen=offset;occupied.push(box);break;}}
+      return text(p,label,color,...chosen);
+    };
     for(const t of triangles){
       html+=`<g class="notable-triangle" data-triangle="${t.key}" pointer-events="none"><title>${esc(t.name)}</title><polygon points="${points(t.points)}" fill="${t.color}" fill-opacity=".3" stroke="${t.color}" stroke-width="3" stroke-linejoin="round"/>`;
       const b=t.points[t.right],a=t.points[(t.right+2)%3],c=t.points[(t.right+1)%3],r=Math.min(norm(sub(a,b)),norm(sub(c,b)))*.13,u=scale(unit(sub(a,b)),r),v=scale(unit(sub(c,b)),r);
       html+=`<polyline points="${points([add(b,u),add(add(b,u),v),add(b,v)])}" stroke="${t.color}" stroke-width="2" fill="none"/>`;
       t.points.forEach((p,i)=>{labels.set(t.names[i],p);const q=t.points[(i+1)%3],name=t.sides[i],edge=[p.join(','),q.join(',')].sort().join('|');
-        if(!edges.has(edge)&&triangleStyle.showMeasures&&(name==='h'?triangleStyle.measureH:['g','ap'].includes(name)?triangleStyle.measureG!==false:triangleStyle.measureA)){html+=text(scale(add(p,q),.5),name+' = '+formatMeasure(norm(sub(p,q)),triangleStyle),t.color,18,-8);edges.add(edge);}
+        if(!edges.has(edge)&&triangleStyle.showMeasures&&(name==='h'?triangleStyle.measureH:['g','ap'].includes(name)?triangleStyle.measureG!==false:triangleStyle.measureA)){html+=clearText(scale(add(p,q),.5),name+' = '+formatMeasure(norm(sub(p,q)),triangleStyle),t.color);edges.add(edge);}
       });html+='</g>';
     }
-    for(const [name,p]of labels){if(triangleStyle.showVertices!==false){const [x,y]=at(p);html+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${ink}" stroke="white"/>`;}if(triangleStyle.showLabels)html+=text(p,name,ink,10,-14);}
+    for(const [name,p]of labels){if(triangleStyle.showVertices!==false){const [x,y]=at(p);html+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${ink}" stroke="white"/>`;}if(triangleStyle.showLabels)html+=clearText(p,name,ink,10,-14);}
   }
   for(const axis of refs.axes){
     if(Math.hypot(...at(axis.q).map((v,i)=>v-at(axis.p)[i]))<1)continue;

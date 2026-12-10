@@ -125,7 +125,7 @@ export function slantData(s){
   const cone=s.shape==='cone',H=height(s),tr=!!s.frustum,baseApothem=cone?s.a:s.shape.startsWith('regular')?s.a/(2*Math.tan(Math.PI/s.n)):s.a/2,run=baseApothem*(1-(tr?s.top/s.a:0));
   let p,q;
   if(cone){p=[s.a,-H/2,0];q=[tr?s.top:0,H/2,0];}
-  else{const n=s.shape.startsWith('regular')?s.n:4,base=regularBase(s.a,n,-H/2),top=regularBase(tr?s.top:0,n,H/2);p=scale(add(base[0],base[1]),.5);q=tr?scale(add(top[0],top[1]),.5):[0,H/2,0];}
+  else{const n=s.shape.startsWith('regular')?s.n:4,base=regularBase(s.a,n,-H/2),top=regularBase(tr?s.top:0,n,H/2);p=scale(add(base[n===4?2:0],base[n===4?3:1]),.5);q=tr?scale(add(top[n===4?2:0],top[n===4?3:1]),.5):[0,H/2,0];}
   return{g:Math.hypot(H,run),run,min:Math.hypot(.5,run),max:Math.hypot(20,run),p,q,label:cone?'Geratriz (g)':'Apótema lateral (g)'};
 }
 export function heightFromSlant(s,g){

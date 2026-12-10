@@ -1774,8 +1774,8 @@
       q = [tr ? s.top : 0, H / 2, 0];
     } else {
       const n = s.shape.startsWith("regular") ? s.n : 4, base = regularBase(s.a, n, -H / 2), top = regularBase(tr ? s.top : 0, n, H / 2);
-      p = scale(add(base[0], base[1]), 0.5);
-      q = tr ? scale(add(top[0], top[1]), 0.5) : [0, H / 2, 0];
+      p = scale(add(base[n === 4 ? 2 : 0], base[n === 4 ? 3 : 1]), 0.5);
+      q = tr ? scale(add(top[n === 4 ? 2 : 0], top[n === 4 ? 3 : 1]), 0.5) : [0, H / 2, 0];
     }
     return { g: Math.hypot(H, run), run, min: Math.hypot(0.5, run), max: Math.hypot(20, run), p, q, label: cone ? "Geratriz (g)" : "Ap\xF3tema lateral (g)" };
   }
@@ -2183,7 +2183,7 @@
         if (s.measureH && !["cubo", "esfera"].includes(s.shape)) html += segment([0, -H / 2, 0], [0, H / 2, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(H, s)}`, "#65428d", true, -24, 0, "tick");
         if (s.measureB && s.shape === "prisma") html += segment([a / 2, -H / 2, -s.b / 2], [a / 2, -H / 2, s.b / 2], `b${s.hideAnswers ? "" : " = " + formatMeasure(s.b, s)}`, "#365c96", false, 20, 12, "tick");
         if (regular && s.measureG !== false) {
-          const mid = scale(add(base[0], base[1]), 0.5);
+          const mid = scale(add(base[s.n === 4 ? 2 : 0], base[s.n === 4 ? 3 : 1]), 0.5);
           html += segment([0, -H / 2, 0], mid, `ap${s.hideAnswers ? "" : " = " + formatMeasure(norm(sub3(mid, [0, -H / 2, 0])), s)}`, "#754813", true, 0, -12);
         }
       }
@@ -2231,7 +2231,21 @@
       });
     }
     if (triangles.length) {
-      const labels = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Set();
+      const labels = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Set(), occupied = [];
+      const clearText = (p, label, color, dx = 0, dy = -12) => {
+        const [x, y] = at(p), w = label.length * 7.4 + 12, h = 22;
+        const candidates = [[dx, dy], [dx, -32], [dx, 30], [-48, -12], [48, 12], [-65, 32], [65, -32], [0, 55], [0, -58]];
+        let chosen = candidates[0];
+        for (const offset of candidates) {
+          const box = { x: x + offset[0] - w / 2, y: y + offset[1] - h, w, h };
+          if (!occupied.some((b) => box.x < b.x + b.w + 6 && box.x + box.w + 6 > b.x && box.y < b.y + b.h + 5 && box.y + box.h + 5 > b.y)) {
+            chosen = offset;
+            occupied.push(box);
+            break;
+          }
+        }
+        return text(p, label, color, ...chosen);
+      };
       for (const t2 of triangles) {
         html += `<g class="notable-triangle" data-triangle="${t2.key}" pointer-events="none"><title>${esc(t2.name)}</title><polygon points="${points(t2.points)}" fill="${t2.color}" fill-opacity=".3" stroke="${t2.color}" stroke-width="3" stroke-linejoin="round"/>`;
         const b = t2.points[t2.right], a = t2.points[(t2.right + 2) % 3], c = t2.points[(t2.right + 1) % 3], r = Math.min(norm(sub3(a, b)), norm(sub3(c, b))) * 0.13, u = scale(unit2(sub3(a, b)), r), v2 = scale(unit2(sub3(c, b)), r);
@@ -2240,7 +2254,7 @@
           labels.set(t2.names[i], p);
           const q = t2.points[(i + 1) % 3], name = t2.sides[i], edge = [p.join(","), q.join(",")].sort().join("|");
           if (!edges.has(edge) && triangleStyle.showMeasures && (name === "h" ? triangleStyle.measureH : ["g", "ap"].includes(name) ? triangleStyle.measureG !== false : triangleStyle.measureA)) {
-            html += text(scale(add(p, q), 0.5), name + " = " + formatMeasure(norm(sub3(p, q)), triangleStyle), t2.color, 18, -8);
+            html += clearText(scale(add(p, q), 0.5), name + " = " + formatMeasure(norm(sub3(p, q)), triangleStyle), t2.color);
             edges.add(edge);
           }
         });
@@ -2251,7 +2265,7 @@
           const [x, y] = at(p);
           html += `<circle cx="${x}" cy="${y}" r="3.5" fill="${ink}" stroke="white"/>`;
         }
-        if (triangleStyle.showLabels) html += text(p, name, ink, 10, -14);
+        if (triangleStyle.showLabels) html += clearText(p, name, ink, 10, -14);
       }
     }
     for (const axis of refs.axes) {
