@@ -1966,11 +1966,15 @@
   // outputs/exploracao-matematica/assets/geometry-pyramid-triangles.js
   function notableTriangles(s) {
     if (s.mode !== "explore" || s.shape !== "regularPyramid" || s.n !== 4 || s.frustum || ["nested", "cavalieri", "platonic"].includes(s.tool)) return [];
-    const [A, B] = regularBase(s.a, 4, -s.h / 2), O = [0, -s.h / 2, 0], E = [0, s.h / 2, 0], M = A.map((v2, i) => (v2 + B[i]) / 2);
+    const base = regularBase(s.a, 4, -s.h / 2), O = [0, -s.h / 2, 0], E = [0, s.h / 2, 0];
+    const depth = (p) => p[1] * Math.sin(s.rx) + (-p[0] * Math.sin(s.ry) + p[2] * Math.cos(s.ry)) * Math.cos(s.rx);
+    let edge = 0;
+    for (let i = 1; i < 4; i++) if (depth(base[i]) + depth(base[(i + 1) % 4]) > depth(base[edge]) + depth(base[(edge + 1) % 4]) + 1e-9) edge = i;
+    const next = (edge + 1) % 4, index = depth(base[edge]) >= depth(base[next]) ? edge : next, A = base[index], B = base[index === edge ? next : edge], vertex = String.fromCharCode(65 + index), M = A.map((v2, i) => (v2 + B[i]) / 2);
     return [
       { key: "triangleApothem", name: "Altura e ap\xF3tema da base", color: "#ae5718", points: [E, O, M], names: ["E", "O", "M"], sides: ["h", "ap", "g"], right: 1 },
-      { key: "triangleVertex", name: "E\u2013A\u2013centro da base", color: "#7654ad", points: [E, O, A], names: ["E", "O", "A"], sides: ["h", "AO", "EA"], right: 1 },
-      { key: "triangleFace", name: "Metade da face", color: "#1d7395", points: [E, M, A], names: ["E", "M", "A"], sides: ["g", "a/2", "EA"], right: 1 }
+      { key: "triangleVertex", name: "Aresta lateral e centro da base", color: "#7654ad", points: [E, O, A], names: ["E", "O", vertex], sides: ["h", vertex + "O", "E" + vertex], right: 1 },
+      { key: "triangleFace", name: "Metade da face", color: "#1d7395", points: [E, M, A], names: ["E", "M", vertex], sides: ["g", "a/2", "E" + vertex], right: 1 }
     ].filter((t) => s[t.key]);
   }
 
@@ -2857,7 +2861,7 @@
     const polygonNested = nestedTool && Object.hasOwn(NESTED_HOSTS, s.nested);
     const fixedSize = !nestedTool && ["cubo", "esfera"].includes(s.shape) && s.tool !== "cavalieri";
     if (s.tool !== "platonic") controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${fixedSize ? "" : range2("studio-a", nestedTool ? polygonNested ? "Lado da base (a)" : "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && ["wedge", "lune"].includes(s.spherePart) ? range2("studio-wedgeAngle", s.spherePart === "lune" ? "\xC2ngulo do fuso" : "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? ["coneCylinder", "sphereCone", "cylinderCone"].includes(s.nested) || polygonNested && s.nested !== "spherePrism" : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.tool !== "platonic" ? slantRange(s, "studio-g") : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${polygonNested || !nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
-    if (s.mode === "explore" && s.shape === "regularPyramid" && s.n === 4 && !s.frustum && !["nested", "cavalieri", "platonic"].includes(s.tool)) controls += `<div class="control-section task-adjustments pyramid-triangle-controls"><h2>Tri\xE2ngulos not\xE1veis</h2>${check2("studio-triangleApothem", "Altura + ap\xF3tema da base", s.triangleApothem)}${check2("studio-triangleVertex", "E\u2013A\u2013centro da base", s.triangleVertex)}${check2("studio-triangleFace", "Metade da face", s.triangleFace)}</div>`;
+    if (s.mode === "explore" && s.shape === "regularPyramid" && s.n === 4 && !s.frustum && !["nested", "cavalieri", "platonic"].includes(s.tool)) controls += `<div class="control-section task-adjustments pyramid-triangle-controls"><h2>Tri\xE2ngulos not\xE1veis</h2>${check2("studio-triangleApothem", "Tri\xE2ngulo 1", s.triangleApothem)}${check2("studio-triangleVertex", "Tri\xE2ngulo 2", s.triangleVertex)}${check2("studio-triangleFace", "Tri\xE2ngulo 3", s.triangleFace)}</div>`;
     if (s.tool === "platonic") {
       const m = platonicModel(s.shape, s.a);
       controls += `<div class="control-section platonic-info"><h2>Estrutura do s\xF3lido</h2><dl><div><dt>Faces</dt><dd>${m.faces.length}</dd></div><div><dt>V\xE9rtices</dt><dd>${m.vertices.length}</dd></div><div><dt>Arestas</dt><dd>${m.edges.length}</dd></div></dl><div class="platonic-euler"><strong>V + F = A + 2</strong><span>${m.vertices.length} + ${m.faces.length} = ${m.edges.length} + 2</span></div><p class="small">${m.faces[0].points.length === 3 ? "Tri\xE2ngulos equil\xE1teros" : m.faces[0].points.length === 4 ? "Quadrados" : "Pent\xE1gonos regulares"} \xB7 ${m.faces.length} faces congruentes.</p><p class="small">Selecione uma face na figura para destac\xE1-la.</p></div>`;
@@ -2932,6 +2936,7 @@
       axisNames.before(row);
       row.append(axisNames, axisSizes);
     }
+    for (const [key, title] of [["triangleApothem", "Tri\xE2ngulo 1: altura e ap\xF3tema da base"], ["triangleVertex", "Tri\xE2ngulo 2: aresta lateral e centro da base"], ["triangleFace", "Tri\xE2ngulo 3: metade da face"]]) $2("#studio-" + key)?.closest("label").setAttribute("title", title);
     const closeAppearance = () => false;
     if ($2(".dimension-controls") && !$2(".dimension-controls").querySelector("label,select,input")) $2(".dimension-controls").remove();
     $2("#studio-spherePart")?.closest("label").classList.add("portable-field");

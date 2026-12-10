@@ -3248,3 +3248,24 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench #fullscreen-control-content .pyramid-triangle-controls{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;flex-basis:100%;padding-top:4px;border-top:1px solid var(--line)}
 .geometry-workbench #fullscreen-control-content .pyramid-triangle-controls h2{display:block;font-size:12px;margin:0}
 .geometry-workbench .pyramid-triangle-controls .check{font-size:12px}
+.geometry-workbench #fullscreen-control-content .pyramid-triangle-controls{display:contents}
+.geometry-workbench #fullscreen-control-content .pyramid-triangle-controls h2{display:none}
+.geometry-workbench #fullscreen-control-content .pyramid-triangle-controls .check{font-size:10px;min-height:36px;gap:4px}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls){column-gap:7px;align-items:center}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .dimension-field{display:grid;grid-template-columns:minmax(24px,1fr) 38px 52px;grid-template-rows:20px 32px;gap:2px 3px;width:124px;flex:0 0 124px}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .dimension-field>span{display:contents}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .dimension-caption{grid-column:1/-1;grid-row:1;font-size:10px}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .dimension-field input[type=range]{grid-column:1;grid-row:2;width:100%;min-width:24px}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .dimension-field .dimension-number{grid-column:2;grid-row:2;width:38px!important;max-width:38px}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .dimension-field .radical-options{grid-column:3;grid-row:2;margin:0;gap:2px!important}
+@media(max-width:600px){.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .dimension-field{flex:1 1 140px}.geometry-workbench #fullscreen-control-content .pyramid-triangle-controls .check{min-height:44px}}
+
+/* Keep all square-pyramid adjustments in one compact teaching toolbar. */
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .field:has(#studio-netOpening),
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .field:has(#studio-transparency){display:grid;grid-template-columns:44px 40px;grid-template-rows:20px 32px;gap:2px 3px;width:87px;min-width:87px;flex:0 0 87px}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .field:has(#studio-netOpening)>span,
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .field:has(#studio-transparency)>span{display:contents}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .field:has(#studio-netOpening) input,
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .field:has(#studio-transparency) input{grid-column:1;grid-row:2;width:44px;min-width:0}
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .field:has(#studio-netOpening) output,
+.geometry-workbench #fullscreen-control-content:has(.pyramid-triangle-controls) .field:has(#studio-transparency) output{grid-column:2;grid-row:2;align-self:center;margin:0;font-size:10px}
