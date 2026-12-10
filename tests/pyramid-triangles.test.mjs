@@ -37,3 +37,9 @@ test('curved solid dimensions remain draggable and sphere radius omits its value
  if(shape==='esfera')assert.ok(!svg.includes('r = '));
  }
 });
+
+test('full-height cap has a closed outline and wedge has two radial segments',()=>{
+ const s={...defaults(),shape:'esfera',a:10};
+ assert.ok(renderSolid({...s,spherePart:'cap',capHeight:20}).includes('class="complete-cap-outline"'));
+ const svg=renderSolid({...s,spherePart:'wedge',wedgeAngle:112});assert.equal((svg.match(/class="wedge-radius"/g)||[]).length,2);
+});

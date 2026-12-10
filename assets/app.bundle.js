@@ -1778,7 +1778,7 @@
       q = [-(tr ? s.top : 0) * Math.sin(-0.24), H / 2, (tr ? s.top : 0) * Math.cos(-0.24)];
     } else {
       const n = s.shape.startsWith("regular") ? s.n : 4, base = regularBase(s.a, n, -H / 2), top = regularBase(tr ? s.top : 0, n, H / 2);
-      const angle = [5, 6].includes(n) ? -0.24 : 0.56, depth = (p2) => -p2[0] * Math.sin(angle) + p2[2] * Math.cos(angle), edge = base.reduce((best, p2, i) => depth(p2) + depth(base[(i + 1) % n]) > depth(base[best]) + depth(base[(best + 1) % n]) + 1e-9 ? i : best, 0);
+      const angle = [3, 5, 6].includes(n) ? -0.24 : 0.56, depth = (p2) => -p2[0] * Math.sin(angle) + p2[2] * Math.cos(angle), edge = base.reduce((best, p2, i) => depth(p2) + depth(base[(i + 1) % n]) > depth(base[best]) + depth(base[(best + 1) % n]) + 1e-9 ? i : best, 0);
       p = scale(add(base[edge], base[(edge + 1) % n]), 0.5);
       q = tr ? scale(add(top[edge], top[(edge + 1) % n]), 0.5) : [0, H / 2, 0];
     }
@@ -2159,6 +2159,14 @@
         html += `<path class="sphere-reference ${curve.kind}" d="M${at(p)}L${at(q)}" fill="none" pointer-events="none" stroke="${ink}" stroke-width="${Math.max(1.5, lineWidth)}" ${front ? "" : 'stroke-dasharray="3 4" opacity=".5"'}/>`;
       }
     }
+    if (!net && s.shape === "esfera" && s.spherePart === "cap" && s.capHeight >= 2 * s.a - 1e-8) {
+      const [x, y] = at([0, 0, 0]);
+      html += `<circle class="complete-cap-outline" cx="${x}" cy="${y}" r="${s.a * pr.factor}" fill="none" stroke="${ink}" stroke-width="${lineWidth}"/>`;
+    }
+    if (!net && s.shape === "esfera" && s.spherePart === "wedge" && s.wedgeAngle < 360) {
+      const angle = s.wedgeAngle * Math.PI / 180;
+      for (const phi2 of [0, angle]) html += `<path class="wedge-radius" d="M${at([0, 0, 0])}L${at([s.a * Math.cos(phi2), 0, s.a * Math.sin(phi2)])}" fill="none" stroke="${ink}" stroke-width="${lineWidth}"/>`;
+    }
     if (opts.section) {
       const sec = opts.section, [u, v2] = planeBasis(sec.normal), c = scale(sec.normal, sec.d), extent = sec.extent || Math.max(s.a, height(s)) * 0.7;
       const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => add(c, add(scale(u, x * extent), scale(v2, y * extent))));
@@ -2173,7 +2181,7 @@
       if (s.showMeasures && s.shape === "esfera" && s.spherePart === "cap") {
         const y = s.a - s.capHeight, b = Math.sqrt(Math.max(0, s.a * s.a - y * y));
         if (s.measureH) html += segment([0, y, 0], [0, s.a, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(s.capHeight, s)}`, "#65428d", true, -28, 0, "tick");
-        if (s.measureA) html += segment([0, y, 0], [b, y, 0], "r", "#754813", true, 24, -10, "tick");
+        if (s.measureA && b > 1e-8) html += segment([0, y, 0], [b, y, 0], "r", "#754813", true, 24, -10, "tick");
       }
       if (s.showMeasures && s.measureG !== false && slantData(s)) {
         const data = slantData(s);
@@ -2192,7 +2200,7 @@
       if (s.showMeasures && !isPlatonic(s) && !(s.shape === "esfera" && s.spherePart === "cap")) {
         const H = height(s), a = s.a, curved = isRound(s), regular = s.shape.startsWith("regular"), base = regular ? regularBase(a, s.n, -H / 2) : null;
         const frontEdge = base ? base.reduce((best, p, i) => {
-          const q = base[(i + 1) % base.length], b = base[best], c = base[(best + 1) % base.length], depth = (v2) => -v2[0] * Math.sin(["regularPrism", "regularPyramid"].includes(s.shape) && [5, 6].includes(s.n) ? -0.24 : 0.56) + v2[2] * Math.cos(["regularPrism", "regularPyramid"].includes(s.shape) && [5, 6].includes(s.n) ? -0.24 : 0.56);
+          const q = base[(i + 1) % base.length], b = base[best], c = base[(best + 1) % base.length], depth = (v2) => -v2[0] * Math.sin(["regularPrism", "regularPyramid"].includes(s.shape) && [3, 5, 6].includes(s.n) ? -0.24 : 0.56) + v2[2] * Math.cos(["regularPrism", "regularPyramid"].includes(s.shape) && [3, 5, 6].includes(s.n) ? -0.24 : 0.56);
           return depth(p) + depth(q) > depth(b) + depth(c) + 1e-9 ? i : best;
         }, 0) : 0;
         if (s.measureA && s.shape !== "cubo") {
@@ -3785,7 +3793,7 @@
         el.setAttribute("aria-pressed", String(camera === "xy" ? rx === Math.PI / 2 && ry === Math.PI / 2 : camera === "xz" ? rx === 0 && ry === Math.PI / 2 : camera === "yz" ? rx === 0 && ry === 0 : rx === 0.38 && ry === 0.56));
       });
       $2("#studio-hint").textContent = s.mode === "build" ? "Selecione os pontos \xB7 Arraste o fundo para girar" : s.mode === "figure" ? "Arraste os r\xF3tulos para ajustar \xB7 Setas giram a figura" : tool === "revolution" && s.motion === "revolve" ? "Escala fixa \xB7 Arraste para girar \xB7 Use \u2212 para enquadrar" : "Arraste para girar \xB7 Role para ampliar";
-      const fs = tool === "pair" ? model(s).faces : [], unique = [...new Map(fs.map((f) => [f.id, f])).values()];
+      const fs = tool === "pair" && s.shape !== "esfera" ? model(s).faces : [], unique = [...new Map(fs.map((f) => [f.id, f])).values()];
       $2("#face-picker").innerHTML = unique.length ? `<span>Relacionar faces</span><button data-pick-face="" aria-pressed="${!s.face}">Todas</button>` + unique.map((f, i) => `<button data-pick-face="${esc(f.id)}" aria-pressed="${s.face === f.id}">${esc(faceName(f))}</button>`).join("") : "";
       document.querySelectorAll("[data-pick-face]").forEach((el) => el.onclick = () => {
         s.face = el.dataset.pickFace;
