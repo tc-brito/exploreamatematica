@@ -3751,7 +3751,7 @@
     }
     if (nestedTool) {
       fullContainer.classList.add("nested-adjustments");
-      for (const id of ["nested-outer", "nested-inner"]) fullContainer.prepend($2("#" + id).closest("label"));
+      for (const id of ["nested-inner", "nested-outer"]) fullContainer.prepend($2("#" + id).closest("label"));
     }
     if (comparing) {
       for (const id of ["#compare-primary-controls", "#compare-secondary-controls"]) {
