@@ -1597,7 +1597,7 @@
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
-  var defaults = () => ({ mode: "explore", triangleApothem: false, triangleVertex: false, triangleFace: false, radicalA: 1, radicalH: 1, radicalG: 1, secondRadicalA: 1, secondRadicalH: 1, secondRadicalG: 1, showAxes: false, showGrid: false, axisExtent: 12, axisStep: 2, axisX: "x", axisY: "y", axisZ: "z", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showVertices: true, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], coordinateMode: false, construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var defaults = () => ({ mode: "explore", triangleApothem: false, triangleVertex: false, triangleFace: false, radicalA: 1, radicalH: 1, radicalG: 1, secondRadicalA: 1, secondRadicalH: 1, secondRadicalG: 1, showAxes: false, showGrid: false, axisExtent: 12, axisStep: 2, axisX: "x", axisY: "y", axisZ: "z", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showVertices: true, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, triangleLabels: {}, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], coordinateMode: false, construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
   var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
   var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
   var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
@@ -1651,6 +1651,10 @@
     s.face = short(raw.face);
     const validPoint = (p) => Array.isArray(p) && p.length === 3 && p.every((x) => Number.isFinite(x) && Math.abs(x) <= 100);
     s.points = Array.isArray(raw.points) ? raw.points.slice(0, 24).filter((p) => p && validPoint(p.p)).map((p) => ({ p: p.p, name: short(p.name, "P") })) : [];
+    s.triangleLabels = {};
+    if (raw.triangleLabels && typeof raw.triangleLabels === "object") {
+      for (const [k, v2] of Object.entries(raw.triangleLabels).slice(0, 32)) if (/^[A-Zaghp0-9/]{1,12}$/.test(k) && v2 && typeof v2 === "object") s.triangleLabels[k] = { dx: number(v2.dx, 0, -600, 600), dy: number(v2.dy, 0, -600, 600) };
+    }
     s.labels = {};
     if (raw.labels && typeof raw.labels === "object") {
       for (const [k, v2] of Object.entries(raw.labels).slice(0, 100)) if (/^\d+$/.test(k) && v2 && typeof v2 === "object") s.labels[k] = { name: short(v2.name), dx: number(v2.dx, 10, -180, 180), dy: number(v2.dy, -12, -180, 180) };
@@ -1975,7 +1979,7 @@
     return [
       { key: "triangleApothem", name: "Altura e ap\xF3tema da base", color: "#ae5718", points: [E, O, M], names: ["E", "O", "M"], sides: ["h", "ap", "g"], right: 1 },
       { key: "triangleVertex", name: "Aresta lateral e centro da base", color: "#7654ad", points: [E, O, R], names: ["E", "O", rightName], sides: ["h", rightName + "O", "E" + rightName], right: 1 },
-      { key: "triangleFace", name: "Metade da face", color: "#1d7395", points: [E, M, A], names: ["E", "M", vertex], sides: ["g", "a/2", "E" + vertex], right: 1 }
+      { key: "triangleFace", name: "Metade da face", color: "#1d7395", points: [E, M, R], names: ["E", "M", rightName], sides: ["g", "a/2", "E" + rightName], right: 1 }
     ].filter((t) => s[t.key]);
   }
 
@@ -2237,16 +2241,17 @@
         const [x, y] = at(p), w = label.length * 7.4 + 12, h = 22;
         const candidates = [[dx, dy], [dx, -32], [dx, 30], [-48, -12], [48, 12], [-65, 32], [65, -32], [0, 55], [0, -58]];
         let chosen = candidates[0];
-        for (const offset of candidates) {
-          const box = { x: x + offset[0] - w / 2, y: y + offset[1] - h, w, h };
+        for (const offset2 of candidates) {
+          const box = { x: x + offset2[0] - w / 2, y: y + offset2[1] - h, w, h };
           if (!occupied.some((b) => box.x < b.x + b.w + 6 && box.x + box.w + 6 > b.x && box.y < b.y + b.h + 5 && box.y + box.h + 5 > b.y)) {
-            chosen = offset;
+            chosen = offset2;
             occupied.push(box);
             break;
           }
         }
         const key = label.split(" = ")[0], manual = triangleStyle.triangleLabels?.[key];
-        return text(p, label, color, chosen[0] + (manual?.dx || 0), chosen[1] + (manual?.dy || 0), `data-triangle-label="${esc(key)}" style="cursor:move;pointer-events:all;touch-action:none"`);
+        const offset = manual ? [manual.dx, manual.dy] : chosen;
+        return text(p, label, color, ...offset, `data-triangle-dx="${offset[0]}" data-triangle-dy="${offset[1]}" data-triangle-label="${esc(key)}" style="cursor:move;pointer-events:all;touch-action:none"`);
       };
       for (const t2 of triangles) {
         html += `<g class="notable-triangle" data-triangle="${t2.key}" pointer-events="none"><title>${esc(t2.name)}</title><polygon points="${points(t2.points)}" fill="${t2.color}" fill-opacity=".3" stroke="${t2.color}" stroke-width="3" stroke-linejoin="round"/>`;
@@ -3392,7 +3397,7 @@
       let drag = null;
       svg2.onpointerdown = (e) => {
         const triangle = e.target.closest("[data-triangle-label]"), target = e.target.closest("[data-label]");
-        drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, triangle: triangle?.dataset.triangleLabel, label: target ? +target.dataset.label : null, moved: false };
+        drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, triangle: triangle?.dataset.triangleLabel, triangleDx: +triangle?.dataset.triangleDx || 0, triangleDy: +triangle?.dataset.triangleDy || 0, label: target ? +target.dataset.label : null, moved: false };
         svg2.setPointerCapture(e.pointerId);
       };
       svg2.onpointermove = (e) => {
@@ -3402,7 +3407,7 @@
         drag.moved || (drag.moved = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4);
         if (drag.triangle) {
           s.triangleLabels || (s.triangleLabels = {});
-          const l = (_a = s.triangleLabels)[_b = drag.triangle] || (_a[_b] = { dx: 0, dy: 0 }), factor2 = 600 / svg2.getBoundingClientRect().width;
+          const l = (_a = s.triangleLabels)[_b = drag.triangle] || (_a[_b] = { dx: drag.triangleDx, dy: drag.triangleDy }), factor2 = 600 / svg2.getBoundingClientRect().width;
           l.dx += dx * factor2;
           l.dy += dy * factor2;
         } else if (drag.label !== null) {

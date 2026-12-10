@@ -9,6 +9,6 @@ export function notableTriangles(s){
  return[
   {key:'triangleApothem',name:'Altura e apótema da base',color:'#ae5718',points:[E,O,M],names:['E','O','M'],sides:['h','ap','g'],right:1},
   {key:'triangleVertex',name:'Aresta lateral e centro da base',color:'#7654ad',points:[E,O,R],names:['E','O',rightName],sides:['h',rightName+'O','E'+rightName],right:1},
-  {key:'triangleFace',name:'Metade da face',color:'#1d7395',points:[E,M,A],names:['E','M',vertex],sides:['g','a/2','E'+vertex],right:1}
+  {key:'triangleFace',name:'Metade da face',color:'#1d7395',points:[E,M,R],names:['E','M',rightName],sides:['g','a/2','E'+rightName],right:1}
  ].filter(t=>s[t.key]);
 }

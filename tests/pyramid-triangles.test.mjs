@@ -23,3 +23,9 @@ test('triangle face stays fixed while the observer rotates the pyramid',()=>{
  const expected=notableTriangles(s);
  for(const rx of [-.7,0,.38,.9])for(const ry of [-2.8,0,.56,3])assert.deepEqual(notableTriangles({...s,rx,ry}),expected);
 });
+
+test('manual triangle annotation positions survive dimension changes and triangle toggles',()=>{
+ const s={...defaults(),triangleLabels:{h:{dx:42,dy:-31},EC:{dx:18,dy:20}},shape:'regularPyramid',n:4,triangleFace:true};
+ for(const changes of [{a:14,h:9},{triangleFace:false},{triangleFace:true}])assert.deepEqual(sanitizeStudio({...s,...changes}).triangleLabels,s.triangleLabels);
+ const t=notableTriangles(s)[0];assert.equal(t.names[2],'C');
+});
