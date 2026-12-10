@@ -105,7 +105,8 @@ export function renderSolid(s,opts={}){
       const candidates=[[dx,dy],[dx,-32],[dx,30],[-48,-12],[48,12],[-65,32],[65,-32],[0,55],[0,-58]];
       let chosen=candidates[0];
       for(const offset of candidates){const box={x:x+offset[0]-w/2,y:y+offset[1]-h,w,h};if(!occupied.some(b=>box.x<b.x+b.w+6&&box.x+box.w+6>b.x&&box.y<b.y+b.h+5&&box.y+box.h+5>b.y)){chosen=offset;occupied.push(box);break;}}
-      return text(p,label,color,...chosen);
+      const key=label.split(' = ')[0],manual=triangleStyle.triangleLabels?.[key];
+      return text(p,label,color,chosen[0]+(manual?.dx||0),chosen[1]+(manual?.dy||0),`data-triangle-label="${esc(key)}" style="cursor:move;pointer-events:all;touch-action:none"`);
     };
     for(const t of triangles){
       html+=`<g class="notable-triangle" data-triangle="${t.key}" pointer-events="none"><title>${esc(t.name)}</title><polygon points="${points(t.points)}" fill="${t.color}" fill-opacity=".3" stroke="${t.color}" stroke-width="3" stroke-linejoin="round"/>`;

@@ -1971,9 +1971,10 @@
     let edge = 0;
     for (let i = 1; i < 4; i++) if (depth(base[i]) + depth(base[(i + 1) % 4]) > depth(base[edge]) + depth(base[(edge + 1) % 4]) + 1e-9) edge = i;
     const next = (edge + 1) % 4, index = depth(base[edge]) >= depth(base[next]) ? edge : next, A = base[index], B = base[index === edge ? next : edge], vertex = String.fromCharCode(65 + index), M = A.map((v2, i) => (v2 + B[i]) / 2);
+    const rightIndex = base.reduce((best, p, i) => p[0] * Math.cos(0.56) + p[2] * Math.sin(0.56) > base[best][0] * Math.cos(0.56) + base[best][2] * Math.sin(0.56) ? i : best, 0), R = base[rightIndex], rightName = String.fromCharCode(65 + rightIndex);
     return [
       { key: "triangleApothem", name: "Altura e ap\xF3tema da base", color: "#ae5718", points: [E, O, M], names: ["E", "O", "M"], sides: ["h", "ap", "g"], right: 1 },
-      { key: "triangleVertex", name: "Aresta lateral e centro da base", color: "#7654ad", points: [E, O, A], names: ["E", "O", vertex], sides: ["h", vertex + "O", "E" + vertex], right: 1 },
+      { key: "triangleVertex", name: "Aresta lateral e centro da base", color: "#7654ad", points: [E, O, R], names: ["E", "O", rightName], sides: ["h", rightName + "O", "E" + rightName], right: 1 },
       { key: "triangleFace", name: "Metade da face", color: "#1d7395", points: [E, M, A], names: ["E", "M", vertex], sides: ["g", "a/2", "E" + vertex], right: 1 }
     ].filter((t) => s[t.key]);
   }
@@ -2244,7 +2245,8 @@
             break;
           }
         }
-        return text(p, label, color, ...chosen);
+        const key = label.split(" = ")[0], manual = triangleStyle.triangleLabels?.[key];
+        return text(p, label, color, chosen[0] + (manual?.dx || 0), chosen[1] + (manual?.dy || 0), `data-triangle-label="${esc(key)}" style="cursor:move;pointer-events:all;touch-action:none"`);
       };
       for (const t2 of triangles) {
         html += `<g class="notable-triangle" data-triangle="${t2.key}" pointer-events="none"><title>${esc(t2.name)}</title><polygon points="${points(t2.points)}" fill="${t2.color}" fill-opacity=".3" stroke="${t2.color}" stroke-width="3" stroke-linejoin="round"/>`;
@@ -3389,17 +3391,22 @@
       const svg2 = $2("#" + id), secondary = comparing && id === "studio-secondary", rxKey = secondary ? "secondRx" : "rx", ryKey = secondary ? "secondRy" : "ry", zoomKey = secondary ? "secondZoom" : "zoom";
       let drag = null;
       svg2.onpointerdown = (e) => {
-        const target = e.target.closest("[data-label]");
-        drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, label: target ? +target.dataset.label : null, moved: false };
+        const triangle = e.target.closest("[data-triangle-label]"), target = e.target.closest("[data-label]");
+        drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, triangle: triangle?.dataset.triangleLabel, label: target ? +target.dataset.label : null, moved: false };
         svg2.setPointerCapture(e.pointerId);
       };
       svg2.onpointermove = (e) => {
-        var _a, _b;
+        var _a, _b, _c, _d;
         if (!drag) return;
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         drag.moved || (drag.moved = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4);
-        if (drag.label !== null) {
-          const l = (_a = s.labels)[_b = drag.label] || (_a[_b] = { name: pointName(s, drag.label), dx: 10, dy: -12 }), factor2 = 600 / svg2.getBoundingClientRect().width;
+        if (drag.triangle) {
+          s.triangleLabels || (s.triangleLabels = {});
+          const l = (_a = s.triangleLabels)[_b = drag.triangle] || (_a[_b] = { dx: 0, dy: 0 }), factor2 = 600 / svg2.getBoundingClientRect().width;
+          l.dx += dx * factor2;
+          l.dy += dy * factor2;
+        } else if (drag.label !== null) {
+          const l = (_c = s.labels)[_d = drag.label] || (_c[_d] = { name: pointName(s, drag.label), dx: 10, dy: -12 }), factor2 = 600 / svg2.getBoundingClientRect().width;
           l.dx = Math.max(-180, Math.min(180, l.dx + dx * factor2));
           l.dy = Math.max(-180, Math.min(180, l.dy + dy * factor2));
         } else if (!(id === "studio-secondary" && s.tool === "pair")) {

@@ -208,9 +208,10 @@ export function mountWorkbench(ctx){
   const cleanups=[];
   for(const id of ['studio-solid','studio-secondary']){
     const svg=$('#'+id),secondary=comparing&&id==='studio-secondary',rxKey=secondary?'secondRx':'rx',ryKey=secondary?'secondRy':'ry',zoomKey=secondary?'secondZoom':'zoom';let drag=null;
-    svg.onpointerdown=e=>{const target=e.target.closest('[data-label]');drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,label:target?+target.dataset.label:null,moved:false};svg.setPointerCapture(e.pointerId);};
+    svg.onpointerdown=e=>{const triangle=e.target.closest('[data-triangle-label]'),target=e.target.closest('[data-label]');drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,triangle:triangle?.dataset.triangleLabel,label:target?+target.dataset.label:null,moved:false};svg.setPointerCapture(e.pointerId);};
     svg.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved ||=Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>4;
-      if(drag.label!==null){const l=s.labels[drag.label]||={name:pointName(s,drag.label),dx:10,dy:-12},factor=600/svg.getBoundingClientRect().width;l.dx=Math.max(-180,Math.min(180,l.dx+dx*factor));l.dy=Math.max(-180,Math.min(180,l.dy+dy*factor));}
+      if(drag.triangle){s.triangleLabels||={};const l=s.triangleLabels[drag.triangle]||={dx:0,dy:0},factor=600/svg.getBoundingClientRect().width;l.dx+=dx*factor;l.dy+=dy*factor;}
+      else if(drag.label!==null){const l=s.labels[drag.label]||={name:pointName(s,drag.label),dx:10,dy:-12},factor=600/svg.getBoundingClientRect().width;l.dx=Math.max(-180,Math.min(180,l.dx+dx*factor));l.dy=Math.max(-180,Math.min(180,l.dy+dy*factor));}
       else if(!(id==='studio-secondary'&&s.tool==='pair')){s[ryKey]+=dx*.009;s[rxKey]=Math.max(-Math.PI,Math.min(Math.PI,s[rxKey]+dy*.009));}
       drag.x=e.clientX;drag.y=e.clientY;draw();};
     svg.onpointerup=e=>{const moved=drag?.moved;drag=null;if(moved)return;const hit=document.elementFromPoint(e.clientX,e.clientY),p=hit?.closest('[data-point]'),f=hit?.closest('[data-face]');if(p&&s.mode==='build'&&!s.coordinateMode){const i=+p.dataset.point;s.selected=s.selected.includes(i)?s.selected.filter(x=>x!==i):[...s.selected,i];const n=s.construction==='segment'?2:3;if(s.selected.length===n)create(s.selected);else draw();}else if(f&&s.mode==='explore'&&['pair','platonic'].includes(s.tool)){s.face=s.face===f.dataset.face?'':f.dataset.face;draw();}};
