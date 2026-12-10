@@ -15,12 +15,21 @@ export function platonicNet(m){
  const source=faces[j],A=m.vertices[a],B=m.vertices[b],u=unit(sub(B,A)),v=cross(normal(source),u),flat=source.points.map(p=>[dot(sub(p,A),u),dot(sub(p,A),v)]),parentPoints=placed.get(parent),parentFace=faces[parent],p=parentPoints[parentFace.indices.indexOf(a)],q=parentPoints[parentFace.indices.indexOf(b)],d=sub(q,p),length=Math.hypot(...d),mean=parentPoints.reduce((s,x)=>s.map((v,i)=>v+x[i]/parentPoints.length),[0,0]),side=d[0]*(mean[1]-p[1])-d[1]*(mean[0]-p[0]),local=flat.reduce((s,p)=>s+p[1],0),sign=-Math.sign(side)*Math.sign(local);
  return flat.map(([x,y])=>[p[0]+(d[0]*x-d[1]*y*sign)/length,p[1]+(d[1]*x+d[0]*y*sign)/length]);
  };
- let visits=0;
+ const hinges=new Map();let visits=0;
  function search(){if(placed.size===faces.length)return true;if(++visits>30000)return false;
  for(const [parent]of placed)for(const edge of adj[parent])if(!placed.has(edge.j)){
  const points=candidate(parent,edge);if([...placed.values()].some(p=>polygonsOverlap(points,p)))continue;
- placed.set(edge.j,points);if(search())return true;placed.delete(edge.j);
+ placed.set(edge.j,points);hinges.set(edge.j,{parent,a:edge.a,b:edge.b});if(search())return true;placed.delete(edge.j);hinges.delete(edge.j);
  }return false;}
  if(!search())throw Error('Não foi possível abrir esta planificação. Ajuste o truncamento.');
- const vertices=[],resultFaces=faces.map((f,i)=>{const points=placed.get(i).map(([x,z])=>[x,0,z]),indices=points.map(p=>{vertices.push(p);return vertices.length-1;});return{...f,points,indices};}),result={vertices,faces:resultFaces,edges:[]};cache.set(m,result);return result;
+ const vertices=[],resultFaces=faces.map((f,i)=>{const points=placed.get(i).map(([x,z])=>[x,0,z]),indices=points.map(p=>{vertices.push(p);return vertices.length-1;});return{...f,points,indices};}),result={vertices,faces:resultFaces,edges:[],hinges:[...hinges]};cache.set(m,result);return result;
+}
+
+export function platonicUnfold(m,opening=100){
+ const net=platonicNet(m),t=Math.max(0,Math.min(100,opening))/100;if(t===1)return net;
+ const root=m.faces[0],origin=root.points[0],u=unit(sub(root.points[1],origin)),n=unit(cross(sub(root.points[1],origin),sub(root.points[2],origin))),v=cross(n,u),base=p=>{const d=sub(p,origin);return[dot(d,u),-dot(d,n),dot(d,v)];},transforms=new Map([[0,base]]),parents=new Map(net.hinges);
+ const normal=points=>unit(cross(sub(points[1],points[0]),sub(points[2],points[0])));
+ const rotate=(p,A,axis,angle)=>{const d=sub(p,A),c=Math.cos(angle),s=Math.sin(angle),k=cross(axis,d);return A.map((a,i)=>a+d[i]*c+k[i]*s+axis[i]*dot(axis,d)*(1-c));};
+ function transform(i){if(transforms.has(i))return transforms.get(i);const {parent,a,b}=parents.get(i),parentTransform=transform(parent),A=parentTransform(m.vertices[a]),B=parentTransform(m.vertices[b]),axis=unit(sub(B,A)),childNormal=normal(m.faces[i].points.map(parentTransform)),parentNormal=normal(m.faces[parent].points.map(parentTransform)),angle=Math.atan2(dot(axis,cross(childNormal,parentNormal)),dot(childNormal,parentNormal))*t,fn=p=>rotate(parentTransform(p),A,axis,angle);transforms.set(i,fn);return fn;}
+ const vertices=[],faces=m.faces.map((face,i)=>{const points=face.points.map(transform(i)),indices=points.map(p=>{vertices.push(p);return vertices.length-1;});return{...face,points,indices};});return{vertices,faces,edges:[],hinges:net.hinges};
 }

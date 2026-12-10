@@ -49,3 +49,17 @@ test('progressive truncation updates topology and nets preserve areas without ov
  if(truncation===0)assert.equal(m.faces.length,platonicModel(shape,10).faces.length);
  }
 });
+
+test('Platonic nets open through rigid hinges without changing truncation or face lengths',async()=>{
+ const {platonicUnfold}=await import('../assets/geometry-platonic-net.js');
+ for(const shape of Object.keys(PLATONIC_NAMES))for(const truncation of [0,.5,1]){
+ const m=platonicModel(shape,10,truncation);
+ for(const opening of [0,25,50,75,100]){
+ const unfolded=platonicUnfold(m,opening);assert.equal(unfolded.faces.length,m.faces.length);
+ for(let i=0;i<m.faces.length;i++){const original=m.faces[i].points,points=unfolded.faces[i].points;for(let j=0;j<points.length;j++)for(let k=j+1;k<points.length;k++)assert.ok(Math.abs(Math.hypot(...points[j].map((v,d)=>v-points[k][d]))-Math.hypot(...original[j].map((v,d)=>v-original[k][d])))<1e-6);}
+ for(const [child,{parent,a,b}]of unfolded.hinges)for(const vertex of [a,b]){const p=unfolded.faces[parent].points[m.faces[parent].indices.indexOf(vertex)],q=unfolded.faces[child].points[m.faces[child].indices.indexOf(vertex)];assert.ok(Math.hypot(...p.map((v,i)=>v-q[i]))<1e-6);}
+ if(opening===100)assert.ok(unfolded.vertices.every(p=>Math.abs(p[1])<1e-7));
+ }
+ }
+ const s=sanitizeStudio({...defaults(),tool:'platonic',truncate:true,truncation:42,platonicOpening:27});assert.equal(s.truncation,42);assert.equal(s.platonicOpening,27);
+});
