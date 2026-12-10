@@ -3242,3 +3242,6 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.build-workbench .label-controls input[type=range]{height:14px;margin:2px 0}
 .geometry-workbench.build-workbench .label-controls output{padding:2px 4px;font-size:10px}
 @media(pointer:coarse){.geometry-workbench.build-workbench .axis-values input,.geometry-workbench.build-workbench .label-controls input:not([type=range]),.geometry-workbench.build-workbench .label-controls select{min-height:44px}}
+.geometry-workbench.build-workbench .build-tool-buttons{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,.85fr) minmax(0,1.25fr);gap:3px}
+.geometry-workbench.build-workbench .build-tool-buttons #open-coordinate-point{grid-column:auto}
+.geometry-workbench.build-workbench .build-tool-buttons button{min-width:0;padding-inline:3px;font-size:10px;white-space:nowrap}
