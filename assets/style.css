@@ -3268,3 +3268,19 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .pyramid-triangle-controls label:has(#studio-triangleVertex){color:#7654ad;--triangle-color:#7654ad}
 .pyramid-triangle-controls label:has(#studio-triangleFace){color:#1d7395;--triangle-color:#1d7395}
 .pyramid-triangle-controls .check input{accent-color:var(--triangle-color)}
+
+/* A compact, ordered toolbar for nested solids. */
+.geometry-workbench #fullscreen-control-content.nested-adjustments{display:flex;flex-wrap:nowrap;align-items:end;gap:8px;padding-block:8px}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .field{display:grid;grid-template-columns:minmax(32px,1fr) 38px;grid-template-rows:18px 32px;gap:3px 5px;width:130px;min-width:0;flex:0 1 130px;font-size:10px;margin:0}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .field>span{display:contents}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .field:has(select){display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:112px}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .field:has(select)>span{display:block;font-size:10px}
+.geometry-workbench #fullscreen-control-content.nested-adjustments select{width:100%;min-width:0;height:32px;font-size:11px;padding:4px 24px 4px 8px}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .field input[type=range]{grid-row:2;grid-column:1;width:100%;min-width:24px;margin:0}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .field output{grid-row:2;grid-column:2;align-self:center;padding:3px;font-size:11px;margin:0}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .dimension-field{grid-template-columns:minmax(24px,1fr) 38px 52px;width:150px;flex:0 1 150px}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .dimension-caption{grid-column:1/-1;grid-row:1;font-size:10px}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .dimension-number{grid-column:2;grid-row:2;width:38px!important;max-width:38px;height:32px;font-size:11px}
+.geometry-workbench #fullscreen-control-content.nested-adjustments .radical-options{grid-column:3;grid-row:2;margin:0;gap:2px!important}
+@media(max-width:850px){.geometry-workbench #fullscreen-control-content.nested-adjustments{flex-wrap:wrap}.geometry-workbench #fullscreen-control-content.nested-adjustments .field{flex-grow:1}}
+@media(pointer:coarse){.geometry-workbench #fullscreen-control-content.nested-adjustments select,.geometry-workbench #fullscreen-control-content.nested-adjustments .dimension-number{min-height:44px;height:44px}.geometry-workbench #fullscreen-control-content.nested-adjustments .field{grid-template-rows:18px 44px}}
