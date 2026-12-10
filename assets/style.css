@@ -3176,3 +3176,12 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench .viewport-controls>.platonic-info .platonic-euler{display:flex;align-items:center;gap:10px;font-size:11px;margin:0}
 .geometry-workbench .viewport-controls>.platonic-info .platonic-euler strong{font-size:12px}
 @media(max-width:600px){.geometry-workbench .viewport-controls>.platonic-info{margin:4px 0;width:100%;justify-content:center}}
+/* Build follows Explore: actions above a full-width centered settings row. */
+.geometry-workbench.build-workbench .workbench-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px}
+.geometry-workbench.build-workbench .workbench-header #experience-control{display:none}
+.geometry-workbench.build-workbench .workbench-header #panel-layout-label{grid-column:1;grid-row:1;margin:0;justify-self:start}
+.geometry-workbench .workbench-header #panel-layout-label[hidden]{display:none!important}
+.geometry-workbench.build-workbench .workbench-header .header-view-actions{grid-column:2;grid-row:1;justify-self:end;margin:0}
+.geometry-workbench.build-workbench .workbench-header #appearance-control{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:0}
+.geometry-workbench.build-workbench .workbench-header #studio-appearance .appearance-options{justify-content:center;width:100%;box-sizing:border-box}
+@media(max-width:600px){.geometry-workbench.build-workbench .workbench-header{gap:8px}.geometry-workbench.build-workbench .workbench-header #appearance-control{grid-column:1/-1}}
