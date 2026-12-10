@@ -1778,7 +1778,7 @@
       q = [-(tr ? s.top : 0) * Math.sin(-0.24), H / 2, (tr ? s.top : 0) * Math.cos(-0.24)];
     } else {
       const n = s.shape.startsWith("regular") ? s.n : 4, base = regularBase(s.a, n, -H / 2), top = regularBase(tr ? s.top : 0, n, H / 2);
-      const angle = n === 6 ? -0.24 : 0.56, depth = (p2) => -p2[0] * Math.sin(angle) + p2[2] * Math.cos(angle), edge = base.reduce((best, p2, i) => depth(p2) + depth(base[(i + 1) % n]) > depth(base[best]) + depth(base[(best + 1) % n]) + 1e-9 ? i : best, 0);
+      const angle = [5, 6].includes(n) ? -0.24 : 0.56, depth = (p2) => -p2[0] * Math.sin(angle) + p2[2] * Math.cos(angle), edge = base.reduce((best, p2, i) => depth(p2) + depth(base[(i + 1) % n]) > depth(base[best]) + depth(base[(best + 1) % n]) + 1e-9 ? i : best, 0);
       p = scale(add(base[edge], base[(edge + 1) % n]), 0.5);
       q = tr ? scale(add(top[edge], top[(edge + 1) % n]), 0.5) : [0, H / 2, 0];
     }
@@ -2192,7 +2192,7 @@
       if (s.showMeasures && !isPlatonic(s) && !(s.shape === "esfera" && s.spherePart === "cap")) {
         const H = height(s), a = s.a, curved = isRound(s), regular = s.shape.startsWith("regular"), base = regular ? regularBase(a, s.n, -H / 2) : null;
         const frontEdge = base ? base.reduce((best, p, i) => {
-          const q = base[(i + 1) % base.length], b = base[best], c = base[(best + 1) % base.length], depth = (v2) => -v2[0] * Math.sin(s.shape === "regularPyramid" && s.n === 6 ? -0.24 : 0.56) + v2[2] * Math.cos(s.shape === "regularPyramid" && s.n === 6 ? -0.24 : 0.56);
+          const q = base[(i + 1) % base.length], b = base[best], c = base[(best + 1) % base.length], depth = (v2) => -v2[0] * Math.sin(["regularPrism", "regularPyramid"].includes(s.shape) && [5, 6].includes(s.n) ? -0.24 : 0.56) + v2[2] * Math.cos(["regularPrism", "regularPyramid"].includes(s.shape) && [5, 6].includes(s.n) ? -0.24 : 0.56);
           return depth(p) + depth(q) > depth(b) + depth(c) + 1e-9 ? i : best;
         }, 0) : 0;
         if (s.measureA && s.shape !== "cubo") {
