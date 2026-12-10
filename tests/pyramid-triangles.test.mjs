@@ -18,14 +18,8 @@ test('triangle switches are independent and survive shared-state sanitization',(
  const s={...defaults(),shape:'regularPyramid',triangleFace:true};for(const extra of [{n:3},{n:5},{n:4,frustum:true},{n:4,mode:'build'},{n:4,shape:'cone'}])assert.equal(notableTriangles({...s,...extra}).length,0);
 });
 
-test('highlighted half-face follows the nearest lateral face as the camera rotates',()=>{
- for(const rx of [-.7,0,.38,.9])for(const ry of [-2.8,-1.5,0,.56,1.8,3]){
-  const s={...defaults(),shape:'regularPyramid',n:4,rx,ry,triangleFace:true};
-  const depth=p=>p[1]*Math.sin(rx)+(-p[0]*Math.sin(ry)+p[2]*Math.cos(ry))*Math.cos(rx);
-  const base=regularBase(s.a,4,-s.h/2),midpoints=base.map((p,i)=>p.map((v,k)=>(v+base[(i+1)%4][k])/2));
-  const triangle=notableTriangles(s)[0],mid=triangle.points[1];
-  assert.ok(Math.abs(depth(mid)-Math.max(...midpoints.map(depth)))<1e-8);
-  const index=base.findIndex(p=>norm(sub(p,triangle.points[2]))<1e-8);
-  assert.equal(triangle.names[2],String.fromCharCode(65+index));
- }
+test('triangle face stays fixed while the observer rotates the pyramid',()=>{
+ const s={...defaults(),shape:'regularPyramid',n:4,triangleFace:true};
+ const expected=notableTriangles(s);
+ for(const rx of [-.7,0,.38,.9])for(const ry of [-2.8,0,.56,3])assert.deepEqual(notableTriangles({...s,rx,ry}),expected);
 });
