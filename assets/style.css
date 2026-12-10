@@ -3185,3 +3185,13 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.build-workbench .workbench-header #appearance-control{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:0}
 .geometry-workbench.build-workbench .workbench-header #studio-appearance .appearance-options{justify-content:center;width:100%;box-sizing:border-box}
 @media(max-width:600px){.geometry-workbench.build-workbench .workbench-header{gap:8px}.geometry-workbench.build-workbench .workbench-header #appearance-control{grid-column:1/-1}}
+/* Trim header whitespace and transfer the recovered height to the 3D scene. */
+.geometry-workbench.build-workbench .workbench-header{padding:4px 12px;gap:2px 10px}
+.geometry-workbench.build-workbench .workbench-header #studio-appearance .appearance-options{gap:2px 8px}
+.geometry-workbench.build-workbench .workbench-header #studio-appearance .appearance-options>.check{min-height:28px;line-height:1.2;gap:5px}
+.geometry-workbench.build-workbench .workbench-header .header-view-actions{gap:3px}
+.geometry-workbench.build-workbench .workbench-header #restore-view,.geometry-workbench.build-workbench .expanded-visual #fullscreen-reset{min-height:30px;padding:5px 10px;font-size:12px}
+.geometry-workbench.build-workbench .build-body{height:clamp(468px,calc(100dvh - 252px),820px)}
+.geometry-workbench.build-workbench .expanded-visual .build-body{height:auto}
+@media(pointer:coarse){.geometry-workbench.build-workbench .workbench-header #studio-appearance .appearance-options>.check,.geometry-workbench.build-workbench .workbench-header #restore-view,.geometry-workbench.build-workbench .expanded-visual #fullscreen-reset{min-height:44px}}
+@media(max-width:750px){.geometry-workbench.build-workbench .build-body{height:auto}.geometry-workbench.build-workbench .workbench-header{padding:6px 8px}.geometry-workbench.build-workbench .workbench-header #studio-appearance .appearance-options>.check{min-height:44px}}
