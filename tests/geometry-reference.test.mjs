@@ -48,3 +48,11 @@ test('build references sit on the solid base with the requested origin',async()=
  assert.ok(referenceGeometry(s).grid.flat().every(p=>p[1]===origin[1]));
  }
 });
+
+test('selected origin follows the chosen vertex or base center and survives sanitization',async()=>{
+ const {constructionPoints}=await import('../assets/geometry-workbench-model.js');
+ for(const shape of ['cubo','regularPrism','regularPyramid']){
+ const s={...defaults(),mode:'build',shape};
+ for(const axisOrigin of ['0','2','base']){const saved=sanitizeStudio({...s,axisOrigin});assert.equal(saved.axisOrigin,axisOrigin);assert.deepEqual(referenceOrigin(saved),axisOrigin==='base'?[0,-(shape==='cubo'?saved.a:saved.h)/2,0]:constructionPoints(saved)[+axisOrigin]);}
+ }
+});

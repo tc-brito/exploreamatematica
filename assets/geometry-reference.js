@@ -1,5 +1,11 @@
 import {constructionPoints,height} from './geometry-workbench-model.js';
-export function referenceOrigin(s){if(s.mode!=='build'||s.shape==='esfera')return[0,0,0];if(['cilindro','cone'].includes(s.shape))return[0,-height(s)/2,0];return constructionPoints({...s,points:[]})[0]||[0,0,0];}
+export function referenceOrigin(s){
+ if(s.mode!=='build')return[0,0,0];
+ if(s.axisOrigin==='center'||s.shape==='esfera')return[0,0,0];
+ if(s.axisOrigin==='base'||['cilindro','cone'].includes(s.shape))return[0,-height(s)/2,0];
+ const vertices=constructionPoints({...s,points:[]}),index=/^\d+$/.test(s.axisOrigin||'')?+s.axisOrigin:0;
+ return vertices[index]||vertices[0]||[0,0,0];
+}
 // World-space references use the same unit and origin as the solid.
 export function referenceGeometry(s){
  const extent=Math.min(30,Math.max(1,s.axisExtent||12)),step=Math.min(10,Math.max(.5,s.axisStep||2)),grid=[],axes=[];
