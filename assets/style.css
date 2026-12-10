@@ -3245,3 +3245,6 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.build-workbench .build-tool-buttons{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,.85fr) minmax(0,1.25fr);gap:3px}
 .geometry-workbench.build-workbench .build-tool-buttons #open-coordinate-point{grid-column:auto}
 .geometry-workbench.build-workbench .build-tool-buttons button{min-width:0;padding-inline:3px;font-size:10px;white-space:nowrap}
+.geometry-workbench #fullscreen-control-content .pyramid-triangle-controls{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;flex-basis:100%;padding-top:4px;border-top:1px solid var(--line)}
+.geometry-workbench #fullscreen-control-content .pyramid-triangle-controls h2{display:block;font-size:12px;margin:0}
+.geometry-workbench .pyramid-triangle-controls .check{font-size:12px}

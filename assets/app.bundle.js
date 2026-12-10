@@ -1597,7 +1597,7 @@
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
-  var defaults = () => ({ mode: "explore", radicalA: 1, radicalH: 1, radicalG: 1, secondRadicalA: 1, secondRadicalH: 1, secondRadicalG: 1, showAxes: false, showGrid: false, axisExtent: 12, axisStep: 2, axisX: "x", axisY: "y", axisZ: "z", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showVertices: true, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], coordinateMode: false, construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var defaults = () => ({ mode: "explore", triangleApothem: false, triangleVertex: false, triangleFace: false, radicalA: 1, radicalH: 1, radicalG: 1, secondRadicalA: 1, secondRadicalH: 1, secondRadicalG: 1, showAxes: false, showGrid: false, axisExtent: 12, axisStep: 2, axisX: "x", axisY: "y", axisZ: "z", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showVertices: true, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], coordinateMode: false, construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
   var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
   var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
   var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
@@ -1963,6 +1963,17 @@
     return true;
   }
 
+  // outputs/exploracao-matematica/assets/geometry-pyramid-triangles.js
+  function notableTriangles(s) {
+    if (s.mode !== "explore" || s.shape !== "regularPyramid" || s.n !== 4 || s.frustum || ["nested", "cavalieri", "platonic"].includes(s.tool)) return [];
+    const [A, B] = regularBase(s.a, 4, -s.h / 2), O = [0, -s.h / 2, 0], E = [0, s.h / 2, 0], M = A.map((v2, i) => (v2 + B[i]) / 2);
+    return [
+      { key: "triangleApothem", name: "Altura e ap\xF3tema da base", color: "#ae5718", points: [E, O, M], names: ["E", "O", "M"], sides: ["h", "ap", "g"], right: 1 },
+      { key: "triangleVertex", name: "E\u2013A\u2013centro da base", color: "#7654ad", points: [E, O, A], names: ["E", "O", "A"], sides: ["h", "AO", "EA"], right: 1 },
+      { key: "triangleFace", name: "Metade da face", color: "#1d7395", points: [E, M, A], names: ["E", "M", "A"], sides: ["g", "a/2", "EA"], right: 1 }
+    ].filter((t) => s[t.key]);
+  }
+
   // outputs/exploracao-matematica/assets/geometry-reference.js
   function referenceGeometry(s) {
     const extent = Math.min(30, Math.max(1, s.axisExtent || 12)), step = Math.min(10, Math.max(0.5, s.axisStep || 2)), grid = [], axes = [];
@@ -2025,6 +2036,8 @@
     return curves;
   }
   function renderSolid(s, opts = {}) {
+    const triangles = opts.net || opts.dimensionOnly ? [] : notableTriangles(s), triangleStyle = { ...s };
+    if (triangles.length) s = { ...s, showMeasures: false, showLabels: false, showVertices: false };
     const net = !!opts.net, m = opts.model || model(s, net, opts.opening ?? 100), cp = constructionPoints(s), all = m.faces.flatMap((f) => f.points).concat(!net && (s.shape !== "esfera" || s.spherePart !== "cap" || s.showLabels || s.mode === "build") ? cp : []);
     if (!all.length) return '<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planifica\xE7\xE3o exata</text>';
     const refs = referenceGeometry(s.mode === "build" && !net ? s : {});
@@ -2045,7 +2058,7 @@
     for (const [p, q] of refs.grid) html += `<path class="reference-grid" d="M${at(p)}L${at(q)}" stroke="#86998e" opacity=".3" stroke-width=".65" fill="none" pointer-events="none"/>`;
     for (const f of [...faceData].sort((a, b) => a.z - b.z)) {
       const selected = s.face === f.id, color = selected ? "#e8a33c" : faceColor(f, f.i, style);
-      html += `<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill || net ? color : "transparent"}" fill-opacity="${(active(f) ? opts.ghost ? 0.2 : 0.88 : 0.16) * (1 - style.transparency / 100)}" stroke="${net ? ink : "none"}" stroke-width="${net ? lineWidth : 0.35}" class="solid-face"><title>${esc(faceName(f))}</title></polygon>`;
+      html += `<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill || net ? color : "transparent"}" fill-opacity="${(active(f) ? opts.ghost ? 0.2 : 0.88 : 0.16) * (triangles.length ? 0.13 : 1) * (1 - style.transparency / 100)}" stroke="${net ? ink : "none"}" stroke-width="${net ? lineWidth : 0.35}" class="solid-face"><title>${esc(faceName(f))}</title></polygon>`;
     }
     const byVertex = /* @__PURE__ */ new Map();
     for (const f of faceData) for (const i of f.indices || []) {
@@ -2212,6 +2225,30 @@
         if (s.showVertices !== false) html += `<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode === "build" ? 7 : 3}" fill="${s.selected.includes(i) ? "#e8a33c" : ink}" stroke="white" stroke-width="1.2"/>`;
         if (s.showLabels) html += text(p, pointName(s, i), ink, label.dx ?? 10, label.dy ?? -12, `data-label="${i}" style="cursor:move"`);
       });
+    }
+    if (triangles.length) {
+      const labels = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Set();
+      for (const t2 of triangles) {
+        html += `<g class="notable-triangle" data-triangle="${t2.key}" pointer-events="none"><title>${esc(t2.name)}</title><polygon points="${points(t2.points)}" fill="${t2.color}" fill-opacity=".3" stroke="${t2.color}" stroke-width="3" stroke-linejoin="round"/>`;
+        const b = t2.points[t2.right], a = t2.points[(t2.right + 2) % 3], c = t2.points[(t2.right + 1) % 3], r = Math.min(norm(sub3(a, b)), norm(sub3(c, b))) * 0.13, u = scale(unit2(sub3(a, b)), r), v2 = scale(unit2(sub3(c, b)), r);
+        html += `<polyline points="${points([add(b, u), add(add(b, u), v2), add(b, v2)])}" stroke="${t2.color}" stroke-width="2" fill="none"/>`;
+        t2.points.forEach((p, i) => {
+          labels.set(t2.names[i], p);
+          const q = t2.points[(i + 1) % 3], name = t2.sides[i], edge = [p.join(","), q.join(",")].sort().join("|");
+          if (!edges.has(edge) && triangleStyle.showMeasures && (name === "h" ? triangleStyle.measureH : ["g", "ap"].includes(name) ? triangleStyle.measureG !== false : triangleStyle.measureA)) {
+            html += text(scale(add(p, q), 0.5), name + " = " + formatMeasure(norm(sub3(p, q)), triangleStyle), t2.color, 18, -8);
+            edges.add(edge);
+          }
+        });
+        html += "</g>";
+      }
+      for (const [name, p] of labels) {
+        if (triangleStyle.showVertices !== false) {
+          const [x, y] = at(p);
+          html += `<circle cx="${x}" cy="${y}" r="3.5" fill="${ink}" stroke="white"/>`;
+        }
+        if (triangleStyle.showLabels) html += text(p, name, ink, 10, -14);
+      }
     }
     for (const axis of refs.axes) {
       if (Math.hypot(...at(axis.q).map((v2, i) => v2 - at(axis.p)[i])) < 1) continue;
@@ -2820,6 +2857,7 @@
     const polygonNested = nestedTool && Object.hasOwn(NESTED_HOSTS, s.nested);
     const fixedSize = !nestedTool && ["cubo", "esfera"].includes(s.shape) && s.tool !== "cavalieri";
     if (s.tool !== "platonic") controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${fixedSize ? "" : range2("studio-a", nestedTool ? polygonNested ? "Lado da base (a)" : "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && ["wedge", "lune"].includes(s.spherePart) ? range2("studio-wedgeAngle", s.spherePart === "lune" ? "\xC2ngulo do fuso" : "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? ["coneCylinder", "sphereCone", "cylinderCone"].includes(s.nested) || polygonNested && s.nested !== "spherePrism" : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.tool !== "platonic" ? slantRange(s, "studio-g") : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${polygonNested || !nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
+    if (s.mode === "explore" && s.shape === "regularPyramid" && s.n === 4 && !s.frustum && !["nested", "cavalieri", "platonic"].includes(s.tool)) controls += `<div class="control-section task-adjustments pyramid-triangle-controls"><h2>Tri\xE2ngulos not\xE1veis</h2>${check2("studio-triangleApothem", "Altura + ap\xF3tema da base", s.triangleApothem)}${check2("studio-triangleVertex", "E\u2013A\u2013centro da base", s.triangleVertex)}${check2("studio-triangleFace", "Metade da face", s.triangleFace)}</div>`;
     if (s.tool === "platonic") {
       const m = platonicModel(s.shape, s.a);
       controls += `<div class="control-section platonic-info"><h2>Estrutura do s\xF3lido</h2><dl><div><dt>Faces</dt><dd>${m.faces.length}</dd></div><div><dt>V\xE9rtices</dt><dd>${m.vertices.length}</dd></div><div><dt>Arestas</dt><dd>${m.edges.length}</dd></div></dl><div class="platonic-euler"><strong>V + F = A + 2</strong><span>${m.vertices.length} + ${m.faces.length} = ${m.edges.length} + 2</span></div><p class="small">${m.faces[0].points.length === 3 ? "Tri\xE2ngulos equil\xE1teros" : m.faces[0].points.length === 4 ? "Quadrados" : "Pent\xE1gonos regulares"} \xB7 ${m.faces.length} faces congruentes.</p><p class="small">Selecione uma face na figura para destac\xE1-la.</p></div>`;
@@ -3201,7 +3239,7 @@
       s[key] = value;
       draw();
     });
-    for (const key of ["showVertices", "showLabels", "showMeasures", "exact", "hideAnswers", "fill", "hiddenEdges", "measureA", "measureH", "measureB", "measureG"]) on("studio-" + key, "change", (e) => {
+    for (const key of ["triangleApothem", "triangleVertex", "triangleFace", "showVertices", "showLabels", "showMeasures", "exact", "hideAnswers", "fill", "hiddenEdges", "measureA", "measureH", "measureB", "measureG"]) on("studio-" + key, "change", (e) => {
       s[key] = e.target.checked;
       draw();
     });

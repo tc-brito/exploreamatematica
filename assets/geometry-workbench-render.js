@@ -1,3 +1,4 @@
+import {notableTriangles} from './geometry-pyramid-triangles.js';
 import {referenceGeometry} from './geometry-reference.js';
 import { appearance, faceColor } from './geometry-appearance.js';
 import {isPlatonic,model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase,slantData} from './geometry-workbench-model.js';
@@ -25,6 +26,7 @@ export function sphereReferenceCurves(s){
   return curves;
 }
 export function renderSolid(s,opts={}){
+  const triangles=opts.net||opts.dimensionOnly?[]:notableTriangles(s),triangleStyle={...s};if(triangles.length)s={...s,showMeasures:false,showLabels:false,showVertices:false};
   const net=!!opts.net,m=opts.model||model(s,net,opts.opening??100),cp=constructionPoints(s),all=m.faces.flatMap(f=>f.points).concat(!net&&(s.shape!=='esfera'||s.spherePart!=='cap'||s.showLabels||s.mode==='build')?cp:[]);
   if(!all.length)return'<text x="300" y="180" text-anchor="middle" fill="currentColor">Sem planificação exata</text>';
   const refs=referenceGeometry(s.mode==='build'&&!net?s:{});if(refs.axes.length||refs.grid.length)all.push(...refs.axes.flatMap(axis=>[axis.p,axis.q]),...refs.grid.flat());
@@ -38,7 +40,7 @@ export function renderSolid(s,opts={}){
   for(const [p,q]of refs.grid)html+=`<path class="reference-grid" d="M${at(p)}L${at(q)}" stroke="#86998e" opacity=".3" stroke-width=".65" fill="none" pointer-events="none"/>`;
   for(const f of [...faceData].sort((a,b)=>a.z-b.z)){
     const selected=s.face===f.id,color=selected?'#e8a33c':faceColor(f,f.i,style);
-    html+=`<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill||net?color:'transparent'}" fill-opacity="${(active(f)?opts.ghost?.2:.88:.16)*(1-style.transparency/100)}" stroke="${net?ink:'none'}" stroke-width="${net?lineWidth:.35}" class="solid-face"><title>${esc(faceName(f))}</title></polygon>`;
+    html+=`<polygon data-face="${esc(f.id)}" points="${points(f.points)}" fill="${s.fill||net?color:'transparent'}" fill-opacity="${(active(f)?opts.ghost?.2:.88:.16)*(triangles.length?.13:1)*(1-style.transparency/100)}" stroke="${net?ink:'none'}" stroke-width="${net?lineWidth:.35}" class="solid-face"><title>${esc(faceName(f))}</title></polygon>`;
   }
   const byVertex=new Map();for(const f of faceData)for(const i of f.indices||[]){if(!byVertex.has(i))byVertex.set(i,[]);byVertex.get(i).push(f);}
   if(!net&&style.edges){
@@ -95,6 +97,18 @@ export function renderSolid(s,opts={}){
     }
     if(s.segments.length>=2){const [a,b]=s.segments.slice(-2),ps=[...a.ids,...b.ids].map(i=>cp[i]);if(ps.every(Boolean)){const rel=relation(...ps);if(rel)html+=`<text x="300" y="365" text-anchor="middle" font-size="18" fill="${ink}">${esc(a.name)} ${rel} ${esc(b.name)}</text>`;}}
     if(s.showLabels||s.showVertices!==false)cp.forEach((p,i)=>{const [x,y]=at(p),label=s.labels[i]||{};if(s.showVertices!==false)html+=`<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode==='build'?7:3}" fill="${s.selected.includes(i)?'#e8a33c':ink}" stroke="white" stroke-width="1.2"/>`;if(s.showLabels)html+=text(p,pointName(s,i),ink,label.dx??10,label.dy??-12,`data-label="${i}" style="cursor:move"`);});
+  }
+  if(triangles.length){
+    const labels=new Map(),edges=new Set();
+    for(const t of triangles){
+      html+=`<g class="notable-triangle" data-triangle="${t.key}" pointer-events="none"><title>${esc(t.name)}</title><polygon points="${points(t.points)}" fill="${t.color}" fill-opacity=".3" stroke="${t.color}" stroke-width="3" stroke-linejoin="round"/>`;
+      const b=t.points[t.right],a=t.points[(t.right+2)%3],c=t.points[(t.right+1)%3],r=Math.min(norm(sub(a,b)),norm(sub(c,b)))*.13,u=scale(unit(sub(a,b)),r),v=scale(unit(sub(c,b)),r);
+      html+=`<polyline points="${points([add(b,u),add(add(b,u),v),add(b,v)])}" stroke="${t.color}" stroke-width="2" fill="none"/>`;
+      t.points.forEach((p,i)=>{labels.set(t.names[i],p);const q=t.points[(i+1)%3],name=t.sides[i],edge=[p.join(','),q.join(',')].sort().join('|');
+        if(!edges.has(edge)&&triangleStyle.showMeasures&&(name==='h'?triangleStyle.measureH:['g','ap'].includes(name)?triangleStyle.measureG!==false:triangleStyle.measureA)){html+=text(scale(add(p,q),.5),name+' = '+formatMeasure(norm(sub(p,q)),triangleStyle),t.color,18,-8);edges.add(edge);}
+      });html+='</g>';
+    }
+    for(const [name,p]of labels){if(triangleStyle.showVertices!==false){const [x,y]=at(p);html+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${ink}" stroke="white"/>`;}if(triangleStyle.showLabels)html+=text(p,name,ink,10,-14);}
   }
   for(const axis of refs.axes){
     if(Math.hypot(...at(axis.q).map((v,i)=>v-at(axis.p)[i]))<1)continue;
