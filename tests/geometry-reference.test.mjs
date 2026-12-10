@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaults,sanitizeStudio} from '../assets/geometry-workbench-model.js';
-import {referenceGeometry} from '../assets/geometry-reference.js';
+import {referenceGeometry,referenceOrigin} from '../assets/geometry-reference.js';
 import {renderSolid} from '../assets/geometry-workbench-render.js';
 test('axes and grid preserve units, names, spacing and finite geometry through shared state',()=>{
  const s=sanitizeStudio({...defaults(),mode:'build',showAxes:true,showGrid:true,axisExtent:10,axisStep:2.5,axisX:'tempo',axisY:'altura',axisZ:'profundidade'}),r=referenceGeometry(s);
- assert.equal(r.axes.length,3);assert.equal(r.grid.length,18);assert.equal(r.axes[0].name,'tempo');assert.deepEqual(r.axes[0].q,[0,0,10]);assert.deepEqual(r.axes[1].q,[10,0,0]);assert.deepEqual(r.axes[2].q,[0,10,0]);
+ assert.equal(r.axes.length,3);assert.equal(r.grid.length,18);assert.equal(r.axes[0].name,'tempo');assert.deepEqual(r.axes[0].q,r.origin.map((v,i)=>v+(i===2?10:0)));assert.deepEqual(r.axes[1].q,r.origin.map((v,i)=>v+(i===0?10:0)));assert.deepEqual(r.axes[2].q,r.origin.map((v,i)=>v+(i===1?10:0)));
  for(const axis of r.axes)for(const tick of axis.ticks){assert.ok(tick.value%2.5===0);assert.ok(tick.p.every(Number.isFinite));}
- for(const line of r.grid)for(const p of line){assert.equal(p[1],0);assert.ok(p.every(v=>Math.abs(v)<=10));}
+ for(const line of r.grid)for(const p of line){assert.equal(p[1],r.origin[1]);assert.ok(p.every((v,i)=>Math.abs(v-r.origin[i])<=10));}
  const svg=renderSolid(s);assert.ok(svg.includes('reference-grid'));assert.ok(svg.includes('reference-axis'));assert.ok(svg.includes('tempo'));
  const noRefs=renderSolid({...s,showAxes:false,showGrid:false});assert.ok(!noRefs.includes('reference-grid'));assert.ok(!noRefs.includes('reference-axis'));
  assert.ok(!renderSolid({...s,mode:'explore'}).includes('reference-grid'));
@@ -38,4 +38,13 @@ test('radicals in solid annotations include an SVG overbar that survives vector 
  const {radicalSVG}=await import('../assets/geometry-workbench-render.js');
  assert.ok(radicalSVG('h = 6√3').includes('text-decoration="overline"'));assert.ok(radicalSVG('<script>√2').includes('&lt;script&gt;'));
  const svg=renderSolid({...defaults(),shape:'regularPrism',a:10,h:6*Math.sqrt(3),radicalH:3,showMeasures:true});assert.ok(svg.includes('6√<tspan'));assert.ok(svg.includes('>3</tspan>'));
+});
+
+test('build references sit on the solid base with the requested origin',async()=>{
+ const {constructionPoints}=await import('../assets/geometry-workbench-model.js');
+ for(const shape of ['cubo','regularPrism','regularPyramid','cilindro','cone','esfera']){
+ const s={...defaults(),mode:'build',shape,showGrid:true,showAxes:true};const origin=referenceOrigin(s);
+ assert.deepEqual(origin,shape==='esfera'?[0,0,0]:['cone','cilindro'].includes(shape)?[0,-s.h/2,0]:constructionPoints(s)[0]);
+ assert.ok(referenceGeometry(s).grid.flat().every(p=>p[1]===origin[1]));
+ }
 });

@@ -1985,6 +1985,11 @@
   }
 
   // outputs/exploracao-matematica/assets/geometry-reference.js
+  function referenceOrigin(s) {
+    if (s.mode !== "build" || s.shape === "esfera") return [0, 0, 0];
+    if (["cilindro", "cone"].includes(s.shape)) return [0, -height(s) / 2, 0];
+    return constructionPoints({ ...s, points: [] })[0] || [0, 0, 0];
+  }
   function referenceGeometry(s) {
     const extent = Math.min(30, Math.max(1, s.axisExtent || 12)), step = Math.min(10, Math.max(0.5, s.axisStep || 2)), grid = [], axes = [];
     if (s.showGrid) for (let i = -Math.floor(extent / step); i <= Math.floor(extent / step); i++) {
@@ -2001,7 +2006,14 @@
       }
       axes.push({ name: s[["axisX", "axisY", "axisZ"][k]] || ["x", "y", "z"][k], p: point(-extent), q: point(extent), ticks, color: ["#b05232", "#367c52", "#416ab2"][k] });
     }
-    return { extent, grid, axes };
+    const origin = referenceOrigin(s), move = (p) => p.map((v2, i) => v2 + origin[i]);
+    for (let i = 0; i < grid.length; i++) grid[i] = grid[i].map(move);
+    for (const axis of axes) {
+      axis.p = move(axis.p);
+      axis.q = move(axis.q);
+      for (const tick of axis.ticks) for (const key of ["p", "q", "r"]) tick[key] = move(tick[key]);
+    }
+    return { extent, grid, axes, origin };
   }
 
   // outputs/exploracao-matematica/assets/geometry-workbench-render.js
@@ -2176,7 +2188,7 @@
     if (!net) {
       if (s.showMeasures && s.shape === "esfera" && ["wedge", "lune"].includes(s.spherePart) && s.wedgeAngle < 360) {
         const angle = s.wedgeAngle * Math.PI / 180, r = s.a * 0.4, arc = Array.from({ length: 33 }, (_, i) => [r * Math.cos(angle * i / 32), 0, r * Math.sin(angle * i / 32)]);
-        html += `<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>` + text([r * Math.cos(angle / 2), 0, r * Math.sin(angle / 2)], s.hideAnswers ? "\u03B8" : `\u03B8 = ${s.wedgeAngle}\xB0`, "#65428d", s.triangleLabels?.dimTheta?.dx ?? 15, s.triangleLabels?.dimTheta?.dy ?? 50, `data-triangle-label="dimTheta" data-triangle-dx="${s.triangleLabels?.dimTheta?.dx ?? 15}" data-triangle-dy="${s.triangleLabels?.dimTheta?.dy ?? 50}" style="cursor:move;pointer-events:all;touch-action:none"`);
+        html += `<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>` + text([0, 0, 0], s.hideAnswers ? "\u03B8" : `\u03B8 = ${s.wedgeAngle}\xB0`, "#65428d", s.triangleLabels?.dimTheta?.dx ?? 70, s.triangleLabels?.dimTheta?.dy ?? -38, `data-triangle-label="dimTheta" data-triangle-dx="${s.triangleLabels?.dimTheta?.dx ?? 70}" data-triangle-dy="${s.triangleLabels?.dimTheta?.dy ?? -38}" style="cursor:move;pointer-events:all;touch-action:none"`);
       }
       if (s.showMeasures && s.shape === "esfera" && s.spherePart === "cap") {
         const y = s.a - s.capHeight, b = Math.sqrt(Math.max(0, s.a * s.a - y * y));
@@ -3408,7 +3420,8 @@
         toast2("Limite de 24 pontos adicionados.");
         return;
       }
-      s.points.push({ p: [p[1], p[2], p[0]], name: $2("#point-name").value.slice(0, 30) || "P" });
+      const origin = referenceOrigin(s);
+      s.points.push({ p: [p[1], p[2], p[0]].map((v2, i) => v2 + origin[i]), name: $2("#point-name").value.slice(0, 30) || "P" });
       s.coordinateMode = true;
       remount();
       $2("#point-x")?.focus();

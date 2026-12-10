@@ -1,3 +1,4 @@
+import {referenceOrigin} from './geometry-reference.js';
 import { PLATONIC_NAMES, platonicModel } from './geometry-platonic.js';
 import { NESTED_TYPES, NESTED_HOSTS, nestedSolids } from './geometry-nested.js';
 import { renderRevolution, revolutionSpan } from './geometry-motion.js';
@@ -204,7 +205,7 @@ export function mountWorkbench(ctx){
   function create(ids){try{const count=s.construction==='segment'?2:3;if(ids.length!==count||new Set(ids).size!==count)throw Error(`Selecione ${count} pontos distintos.`);const ps=ids.map(i=>constructionPoints(s)[i]);if(ps.some(p=>!p))throw Error('Escolha pontos da figura atual.');if(s.construction==='plane')planeThrough(ps);if(s.construction==='angle')angleAt(...ps);if(s.construction==='segment'&&norm(sub(ps[0],ps[1]))<1e-7)throw Error('Os pontos escolhidos ocupam a mesma posição.');const key={segment:'segments',plane:'planes',angle:'angles'}[s.construction];if(s[key].length>=24)throw Error('Limite de 24 construções deste tipo. Remova uma antes de continuar.');s[key].push({ids,name:s.construction==='angle'?'α':'d'+(s.segments.length||''),value:'',dx:10,dy:-12,ends:'dot'});s.selected=[];remount();}catch(e){toast(e.message);}}
   on('create-construction','click',()=>create(s.selected.length?s.selected:[$('#point-a').value,$('#point-b').value,...(s.construction==='segment'?[]:[$('#point-c').value])].map(Number)));
   on('clear-selection','click',()=>{s.selected=[];draw();});
-  on('add-point','click',()=>{const p=['x','y','z'].map(k=>+$('#point-'+k).value);if(p.some(x=>!Number.isFinite(x)||Math.abs(x)>100)){toast('Use coordenadas entre −100 e 100.');return;}if(s.points.length>=24){toast('Limite de 24 pontos adicionados.');return;}s.points.push({p:[p[1],p[2],p[0]],name:$('#point-name').value.slice(0,30)||'P'});s.coordinateMode=true;remount();$('#point-x')?.focus();});
+  on('add-point','click',()=>{const p=['x','y','z'].map(k=>+$('#point-'+k).value);if(p.some(x=>!Number.isFinite(x)||Math.abs(x)>100)){toast('Use coordenadas entre −100 e 100.');return;}if(s.points.length>=24){toast('Limite de 24 pontos adicionados.');return;}const origin=referenceOrigin(s);s.points.push({p:[p[1],p[2],p[0]].map((v,i)=>v+origin[i]),name:$('#point-name').value.slice(0,30)||'P'});s.coordinateMode=true;remount();$('#point-x')?.focus();});
   const cleanups=[];
   for(const id of ['studio-solid','studio-secondary']){
     const svg=$('#'+id),secondary=comparing&&id==='studio-secondary',rxKey=secondary?'secondRx':'rx',ryKey=secondary?'secondRy':'ry',zoomKey=secondary?'secondZoom':'zoom';let drag=null;
