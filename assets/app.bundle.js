@@ -1774,11 +1774,11 @@
     const cone = s.shape === "cone", H = height(s), tr = !!s.frustum, baseApothem = cone ? s.a : s.shape.startsWith("regular") ? s.a / (2 * Math.tan(Math.PI / s.n)) : s.a / 2, run = baseApothem * (1 - (tr ? s.top / s.a : 0));
     let p, q;
     if (cone) {
-      p = [-s.a * Math.sin(0.56), -H / 2, s.a * Math.cos(0.56)];
-      q = [-(tr ? s.top : 0) * Math.sin(0.56), H / 2, (tr ? s.top : 0) * Math.cos(0.56)];
+      p = [-s.a * Math.sin(-0.24), -H / 2, s.a * Math.cos(-0.24)];
+      q = [-(tr ? s.top : 0) * Math.sin(-0.24), H / 2, (tr ? s.top : 0) * Math.cos(-0.24)];
     } else {
       const n = s.shape.startsWith("regular") ? s.n : 4, base = regularBase(s.a, n, -H / 2), top = regularBase(tr ? s.top : 0, n, H / 2);
-      const depth = (p2) => -p2[0] * Math.sin(0.56) + p2[2] * Math.cos(0.56), edge = base.reduce((best, p2, i) => depth(p2) + depth(base[(i + 1) % n]) > depth(base[best]) + depth(base[(best + 1) % n]) + 1e-9 ? i : best, 0);
+      const angle = n === 6 ? -0.24 : 0.56, depth = (p2) => -p2[0] * Math.sin(angle) + p2[2] * Math.cos(angle), edge = base.reduce((best, p2, i) => depth(p2) + depth(base[(i + 1) % n]) > depth(base[best]) + depth(base[(best + 1) % n]) + 1e-9 ? i : best, 0);
       p = scale(add(base[edge], base[(edge + 1) % n]), 0.5);
       q = tr ? scale(add(top[edge], top[(edge + 1) % n]), 0.5) : [0, H / 2, 0];
     }
@@ -2150,7 +2150,7 @@
         q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : base ? base[1] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
         name = curved ? "r" : "a";
       }
-      return `<g class="dimension-highlight" pointer-events="none">${segment(p, q, (s.shape === "esfera" && s.spherePart === "cap" || key === "g" && s.measureG !== false) && s.showMeasures ? "" : name + (s.hideAnswers ? "" : " = " + new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(measured)), "#b76330", false, 0, -16, "dot")}</g>`;
+      return `<g class="dimension-highlight" pointer-events="none">${segment(p, q, (s.shape === "esfera" && s.spherePart === "cap" || key === "g" && s.measureG !== false) && s.showMeasures ? "" : name + (s.hideAnswers || s.shape === "esfera" ? "" : " = " + new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(measured)), "#b76330", false, 0, -16, "dot")}</g>`;
     }
     if (!net && s.shape === "esfera" && ["whole", "wedge", "lune"].includes(s.spherePart) && style.edges) {
       for (const curve of sphereReferenceCurves(s)) for (let i = 1; i < curve.points.length; i++) {
@@ -2173,7 +2173,7 @@
       if (s.showMeasures && s.shape === "esfera" && s.spherePart === "cap") {
         const y = s.a - s.capHeight, b = Math.sqrt(Math.max(0, s.a * s.a - y * y));
         if (s.measureH) html += segment([0, y, 0], [0, s.a, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(s.capHeight, s)}`, "#65428d", true, -28, 0, "tick");
-        if (s.measureA) html += segment([0, y, 0], [b, y, 0], `r${s.hideAnswers ? "" : " = " + formatMeasure(b, s)}`, "#754813", true, 24, -10, "tick");
+        if (s.measureA) html += segment([0, y, 0], [b, y, 0], "r", "#754813", true, 24, -10, "tick");
       }
       if (s.showMeasures && s.measureG !== false && slantData(s)) {
         const data = slantData(s);
@@ -2192,12 +2192,12 @@
       if (s.showMeasures && !isPlatonic(s) && !(s.shape === "esfera" && s.spherePart === "cap")) {
         const H = height(s), a = s.a, curved = isRound(s), regular = s.shape.startsWith("regular"), base = regular ? regularBase(a, s.n, -H / 2) : null;
         const frontEdge = base ? base.reduce((best, p, i) => {
-          const q = base[(i + 1) % base.length], b = base[best], c = base[(best + 1) % base.length], depth = (v2) => -v2[0] * Math.sin(0.56) + v2[2] * Math.cos(0.56);
+          const q = base[(i + 1) % base.length], b = base[best], c = base[(best + 1) % base.length], depth = (v2) => -v2[0] * Math.sin(s.shape === "regularPyramid" && s.n === 6 ? -0.24 : 0.56) + v2[2] * Math.cos(s.shape === "regularPyramid" && s.n === 6 ? -0.24 : 0.56);
           return depth(p) + depth(q) > depth(b) + depth(c) + 1e-9 ? i : best;
         }, 0) : 0;
         if (s.measureA && s.shape !== "cubo") {
-          const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[frontEdge] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [-a * Math.sin(0.56), s.shape === "esfera" ? 0 : -H / 2, a * Math.cos(0.56)] : regular ? base[(frontEdge + 1) % base.length] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
-          html += segment(p, q, `${curved ? "r" : "a"}${s.hideAnswers ? "" : " = " + formatMeasure(a, s)}`, "#754813", false, 0, 24, "tick");
+          const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[frontEdge] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [-a * Math.sin(-0.24), s.shape === "esfera" ? 0 : -H / 2, a * Math.cos(-0.24)] : regular ? base[(frontEdge + 1) % base.length] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
+          html += segment(p, q, `${curved ? "r" : "a"}${s.hideAnswers || s.shape === "esfera" ? "" : " = " + formatMeasure(a, s)}`, "#754813", false, 0, 24, "tick");
         }
         if (s.measureH && !["cubo", "esfera"].includes(s.shape)) html += segment([0, -H / 2, 0], [0, H / 2, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(H, s)}`, "#65428d", true, -24, 0, "tick");
         if (s.measureB && s.shape === "prisma") html += segment([a / 2, -H / 2, -s.b / 2], [a / 2, -H / 2, s.b / 2], `b${s.hideAnswers ? "" : " = " + formatMeasure(s.b, s)}`, "#365c96", false, 20, 12, "tick");

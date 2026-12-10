@@ -125,8 +125,8 @@ export function slantData(s){
   if(!isPyramid(s))return null;
   const cone=s.shape==='cone',H=height(s),tr=!!s.frustum,baseApothem=cone?s.a:s.shape.startsWith('regular')?s.a/(2*Math.tan(Math.PI/s.n)):s.a/2,run=baseApothem*(1-(tr?s.top/s.a:0));
   let p,q;
-  if(cone){p=[-s.a*Math.sin(.56),-H/2,s.a*Math.cos(.56)];q=[-(tr?s.top:0)*Math.sin(.56),H/2,(tr?s.top:0)*Math.cos(.56)];}
-  else{const n=s.shape.startsWith('regular')?s.n:4,base=regularBase(s.a,n,-H/2),top=regularBase(tr?s.top:0,n,H/2);const depth=p=>-p[0]*Math.sin(.56)+p[2]*Math.cos(.56),edge=base.reduce((best,p,i)=>depth(p)+depth(base[(i+1)%n])>depth(base[best])+depth(base[(best+1)%n])+1e-9?i:best,0);p=scale(add(base[edge],base[(edge+1)%n]),.5);q=tr?scale(add(top[edge],top[(edge+1)%n]),.5):[0,H/2,0];}
+  if(cone){p=[-s.a*Math.sin(-.24),-H/2,s.a*Math.cos(-.24)];q=[-(tr?s.top:0)*Math.sin(-.24),H/2,(tr?s.top:0)*Math.cos(-.24)];}
+  else{const n=s.shape.startsWith('regular')?s.n:4,base=regularBase(s.a,n,-H/2),top=regularBase(tr?s.top:0,n,H/2);const angle=n===6?-.24:.56,depth=p=>-p[0]*Math.sin(angle)+p[2]*Math.cos(angle),edge=base.reduce((best,p,i)=>depth(p)+depth(base[(i+1)%n])>depth(base[best])+depth(base[(best+1)%n])+1e-9?i:best,0);p=scale(add(base[edge],base[(edge+1)%n]),.5);q=tr?scale(add(top[edge],top[(edge+1)%n]),.5):[0,H/2,0];}
   return{g:Math.hypot(H,run),run,min:Math.hypot(.5,run),max:Math.hypot(20,run),p,q,label:cone?'Geratriz (g)':'Apótema lateral (g)'};
 }
 export function heightFromSlant(s,g){

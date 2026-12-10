@@ -29,3 +29,11 @@ test('manual triangle annotation positions survive dimension changes and triangl
  for(const changes of [{a:14,h:9},{triangleFace:false},{triangleFace:true}])assert.deepEqual(sanitizeStudio({...s,...changes}).triangleLabels,s.triangleLabels);
  const t=notableTriangles(s)[0];assert.equal(t.names[2],'C');
 });
+
+test('curved solid dimensions remain draggable and sphere radius omits its value',()=>{
+ for(const shape of ['cone','cilindro','esfera']){
+ const s={...defaults(),shape,triangleLabels:{dimr:{dx:42,dy:24}}};
+ const svg=renderSolid(sanitizeStudio(s));assert.ok(svg.includes('data-triangle-label="dimr"'));assert.ok(svg.includes('data-triangle-dx="42"'));assert.deepEqual(sanitizeStudio({...s,a:12,showMeasures:false}).triangleLabels,s.triangleLabels);
+ if(shape==='esfera')assert.ok(!svg.includes('r = '));
+ }
+});
