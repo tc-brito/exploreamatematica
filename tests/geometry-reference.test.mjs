@@ -56,3 +56,11 @@ test('selected origin follows the chosen vertex or base center and survives sani
  for(const axisOrigin of ['0','2','base']){const saved=sanitizeStudio({...s,axisOrigin});assert.equal(saved.axisOrigin,axisOrigin);assert.deepEqual(referenceOrigin(saved),axisOrigin==='base'?[0,-(shape==='cubo'?saved.a:saved.h)/2,0]:constructionPoints(saved)[+axisOrigin]);}
  }
 });
+
+test('vertex coordinates follow the selected origin and can be hidden independently',()=>{
+ const s={...defaults(),mode:'build',shape:'cubo',a:10,showLabels:true,showVertexCoordinates:true,axisOrigin:'0'};
+ const svg=renderSolid(s);assert.ok(svg.includes('A (0; 0; 0)'));
+ const moved=renderSolid({...s,axisOrigin:'2'});assert.ok(moved.includes('C (0; 0; 0)'));assert.ok(!moved.includes('A (0; 0; 0)'));
+ assert.ok(!renderSolid({...s,showVertexCoordinates:false}).includes('A ('));
+ assert.equal(sanitizeStudio(s).showVertexCoordinates,true);
+});

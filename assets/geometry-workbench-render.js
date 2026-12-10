@@ -1,5 +1,5 @@
 import {notableTriangles} from './geometry-pyramid-triangles.js';
-import {referenceGeometry} from './geometry-reference.js';
+import {referenceGeometry,referenceOrigin} from './geometry-reference.js';
 import { appearance, faceColor } from './geometry-appearance.js';
 import {isPlatonic,model,constructionPoints,add,sub,scale,dot,cross,norm,unit,planeBasis,planeThrough,section,height,formatMeasure,angleAt,relation,isRound,regularBase,slantData} from './geometry-workbench-model.js';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -100,7 +100,7 @@ export function renderSolid(s,opts={}){
       html+=text(add(b,add(u,v)),`${angle.name}${s.hideAnswers?'':' = '+theta.toFixed(1).replace('.',',')+'°'}`,'#65428d',angle.dx,angle.dy);
     }
     if(s.segments.length>=2){const [a,b]=s.segments.slice(-2),ps=[...a.ids,...b.ids].map(i=>cp[i]);if(ps.every(Boolean)){const rel=relation(...ps);if(rel)html+=`<text x="300" y="365" text-anchor="middle" font-size="18" fill="${ink}">${esc(a.name)} ${rel} ${esc(b.name)}</text>`;}}
-    if(s.showLabels||s.showVertices!==false)cp.forEach((p,i)=>{const [x,y]=at(p),label=s.labels[i]||{};if(s.showVertices!==false)html+=`<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode==='build'?7:3}" fill="${s.selected.includes(i)?'#e8a33c':ink}" stroke="white" stroke-width="1.2"/>`;if(s.showLabels)html+=text(p,pointName(s,i),ink,label.dx??10,label.dy??-12,`data-label="${i}" style="cursor:move"`);});
+    if(s.showLabels||s.showVertices!==false||s.mode==='build'&&s.showVertexCoordinates)cp.forEach((p,i)=>{const [x,y]=at(p),label=s.labels[i]||{};if(s.showVertices!==false)html+=`<circle data-point="${i}" cx="${x}" cy="${y}" r="${s.mode==='build'?7:3}" fill="${s.selected.includes(i)?'#e8a33c':ink}" stroke="white" stroke-width="1.2"/>`;if(s.showLabels||s.mode==='build'&&s.showVertexCoordinates){const relative=sub(p,referenceOrigin(s)),coords=s.mode==='build'&&s.showVertexCoordinates?'('+[relative[2],relative[0],relative[1]].map(v=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(Math.abs(v)<1e-8?0:v)).join('; ')+')':'';html+=text(p,(s.showLabels?pointName(s,i)+(coords?' ':''):'')+coords,ink,label.dx??10,label.dy??-12,`data-label="${i}" style="cursor:move"`);}});
   }
   if(triangles.length){
     const labels=new Map(),edges=new Set(),occupied=[];
