@@ -33,3 +33,8 @@ export function platonicUnfold(m,opening=100){
  function transform(i){if(transforms.has(i))return transforms.get(i);const {parent,a,b}=parents.get(i),parentTransform=transform(parent),A=parentTransform(m.vertices[a]),B=parentTransform(m.vertices[b]),axis=unit(sub(B,A)),childNormal=normal(m.faces[i].points.map(parentTransform)),parentNormal=normal(m.faces[parent].points.map(parentTransform)),angle=Math.atan2(dot(axis,cross(childNormal,parentNormal)),dot(childNormal,parentNormal))*t,fn=p=>rotate(parentTransform(p),A,axis,angle);transforms.set(i,fn);return fn;}
  const vertices=[],faces=m.faces.map((face,i)=>{const points=face.points.map(transform(i)),indices=points.map(p=>{vertices.push(p);return vertices.length-1;});return{...face,points,indices};});return{vertices,faces,edges:[],hinges:net.hinges};
 }
+
+export function advancePlatonicOpening(value,direction,elapsed){
+ const phase=(direction<0?200-value:value)+Math.max(0,Math.min(elapsed,250))*.02,p=((phase%200)+200)%200;
+ return{value:p<=100?p:200-p,direction:p<100?1:-1};
+}

@@ -63,3 +63,10 @@ test('Platonic nets open through rigid hinges without changing truncation or fac
  }
  const s=sanitizeStudio({...defaults(),tool:'platonic',truncate:true,truncation:42,platonicOpening:27});assert.equal(s.truncation,42);assert.equal(s.platonicOpening,27);
 });
+
+test('automatic opening reverses at both ends and preserves bounded continuous movement',async()=>{
+ const {advancePlatonicOpening}=await import('../assets/geometry-platonic-net.js');
+ let value=100,direction=-1,reachedClosed=false,reachedOpen=false;
+ for(let i=0;i<410;i++){const next=advancePlatonicOpening(value,direction,50);assert.ok(next.value>=0&&next.value<=100);assert.ok(Math.abs(next.value-value)<=1.00001);if(next.value===0)reachedClosed=true;if(reachedClosed&&next.value===100)reachedOpen=true;value=next.value;direction=next.direction;}
+ assert.ok(reachedClosed&&reachedOpen);assert.deepEqual(advancePlatonicOpening(99,1,100),{value:99,direction:-1});
+});

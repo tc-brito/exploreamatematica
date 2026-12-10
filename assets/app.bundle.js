@@ -2930,6 +2930,10 @@
     });
     return { vertices: vertices2, faces, edges: [], hinges: net.hinges };
   }
+  function advancePlatonicOpening(value, direction, elapsed) {
+    const phase = (direction < 0 ? 200 - value : value) + Math.max(0, Math.min(elapsed, 250)) * 0.02, p = (phase % 200 + 200) % 200;
+    return { value: p <= 100 ? p : 200 - p, direction: p < 100 ? 1 : -1 };
+  }
 
   // outputs/exploracao-matematica/assets/plot-utils.js
   function cmToPixels(cm, dpi = 96) {
@@ -3094,7 +3098,7 @@
     if (s.tool !== "platonic") controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${fixedSize ? "" : range2("studio-a", nestedTool ? ["prism", "pyramid"].includes(nestedPair.outer) ? "Lado da base (a)" : "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && ["wedge", "lune"].includes(s.spherePart) ? range2("studio-wedgeAngle", s.spherePart === "lune" ? "\xC2ngulo do fuso" : "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? !s.nested.endsWith("Sphere") && !["sphereCylinder", "spherePrism", "sphereCube", "cubeCylinder", "cylinderCube"].includes(s.nested) : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.tool !== "platonic" ? slantRange(s, "studio-g") : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${polygonNested || !nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
     if (s.mode === "explore" && s.shape === "regularPyramid" && s.n === 4 && !s.frustum && !["nested", "cavalieri", "platonic"].includes(s.tool)) controls += `<div class="control-section task-adjustments pyramid-triangle-controls"><h2>Tri\xE2ngulos not\xE1veis</h2>${check2("studio-triangleApothem", "Tri\xE2ngulo 1", s.triangleApothem)}${check2("studio-triangleVertex", "Tri\xE2ngulo 2", s.triangleVertex)}${check2("studio-triangleFace", "Tri\xE2ngulo 3", s.triangleFace)}</div>`;
     if (s.tool === "platonic") {
-      controls += `<div class="control-section task-adjustments">${check2("studio-truncate", "Truncar v\xE9rtices", s.truncate)}${s.truncate ? range2("studio-truncation", "Truncamento", s.truncation, 0, 100, 1, "%") : ""}${check2("studio-platonicNet", "Planifica\xE7\xE3o", s.platonicNet)}${s.platonicNet ? range2("studio-platonicOpening", "Abertura", s.platonicOpening, 0, 100, 1, "%") : ""}</div>`;
+      controls += `<div class="control-section task-adjustments">${check2("studio-truncate", "Truncar v\xE9rtices", s.truncate)}${s.truncate ? range2("studio-truncation", "Truncamento", s.truncation, 0, 100, 1, "%") : ""}${check2("studio-platonicNet", "Planifica\xE7\xE3o", s.platonicNet)}${s.platonicNet ? range2("studio-platonicOpening", "Abertura", s.platonicOpening, 0, 100, 1, "%") + button("platonic-play", "Animar", 'aria-pressed="false"') : ""}</div>`;
       const m = platonicModel(s.shape, s.a, s.truncate ? s.truncation / 100 : 0);
       controls += `<div class="control-section platonic-info"><h2>Estrutura do s\xF3lido</h2><dl><div><dt>Faces</dt><dd>${m.faces.length}</dd></div><div><dt>V\xE9rtices</dt><dd>${m.vertices.length}</dd></div><div><dt>Arestas</dt><dd>${m.edges.length}</dd></div></dl><div class="platonic-euler"><strong>V + F = A + 2</strong><span>${m.vertices.length} + ${m.faces.length} = ${m.edges.length} + 2</span></div><p class="small">${s.truncate ? "Faces regulares de dois tipos" : (m.faces[0].points.length === 3 ? "Tri\xE2ngulos equil\xE1teros" : m.faces[0].points.length === 4 ? "Quadrados" : "Pent\xE1gonos regulares") + " \xB7 " + m.faces.length + " faces congruentes."}</p><p class="small">Selecione uma face na figura para destac\xE1-la.</p></div>`;
     }
@@ -3493,6 +3497,7 @@
       remount();
     });
     on("studio-platonicOpening", "input", (e) => {
+      stopPlatonicAnimation();
       s.platonicOpening = +e.target.value;
       $2("#studio-platonicOpening-out").textContent = s.platonicOpening + "%";
       draw();
@@ -3875,6 +3880,48 @@
       draw();
     });
     cleanups.push(stopMotion);
+    let platonicAnimation = 0, platonicPlaying = false, platonicTime = null, platonicDirection = s.platonicOpening >= 100 ? -1 : 1, platonicValue = s.platonicOpening;
+    function stopPlatonicAnimation() {
+      platonicPlaying = false;
+      cancelAnimationFrame(platonicAnimation);
+      platonicTime = null;
+      const button2 = $2("#platonic-play");
+      if (button2) {
+        button2.textContent = "Animar";
+        button2.setAttribute("aria-pressed", "false");
+      }
+    }
+    function animatePlatonic(time) {
+      if (!platonicPlaying) return;
+      if (platonicTime === null) platonicTime = time;
+      const elapsed = time - platonicTime;
+      if (elapsed >= 50) {
+        platonicTime = time;
+        const next = advancePlatonicOpening(platonicValue, platonicDirection, elapsed);
+        platonicValue = next.value;
+        platonicDirection = next.direction;
+        s.platonicOpening = Math.round(platonicValue);
+        $2("#studio-platonicOpening").value = s.platonicOpening;
+        $2("#studio-platonicOpening-out").textContent = s.platonicOpening + "%";
+        draw();
+      }
+      platonicAnimation = requestAnimationFrame(animatePlatonic);
+    }
+    on("platonic-play", "click", () => {
+      if (platonicPlaying) {
+        stopPlatonicAnimation();
+        return;
+      }
+      platonicValue = s.platonicOpening;
+      if (platonicValue >= 100) platonicDirection = -1;
+      else if (platonicValue <= 0) platonicDirection = 1;
+      platonicPlaying = true;
+      platonicTime = null;
+      $2("#platonic-play").textContent = "Pausar";
+      $2("#platonic-play").setAttribute("aria-pressed", "true");
+      platonicAnimation = requestAnimationFrame(animatePlatonic);
+    });
+    cleanups.push(stopPlatonicAnimation);
     const fullContainer = $2("#fullscreen-control-content");
     const portable = [...document.querySelectorAll(".dimension-controls,.opening-controls,.motion-controls,.visual-controls,.portable-field,.task-adjustments,.comparison-link-controls")];
     for (const el of portable) {
