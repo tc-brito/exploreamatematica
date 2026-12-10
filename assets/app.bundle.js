@@ -1,5 +1,5 @@
 (() => {
-  // assets/view-tools.js
+  // outputs/exploracao-matematica/assets/view-tools.js
   var expandIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>`;
   var collapseIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></svg>`;
   var expandButton = () => `<button id="expand-stage" title="Expandir visualiza\xE7\xE3o" aria-label="Expandir visualiza\xE7\xE3o" aria-pressed="false">${expandIcon}</button>`;
@@ -103,7 +103,7 @@
     button2.onclick = () => set(!document.documentElement.classList.contains("high-contrast"));
   }
 
-  // assets/math.js
+  // outputs/exploracao-matematica/assets/math.js
   var choose = (n, k) => {
     if (k < 0 || k > n) return 0;
     let r = 1;
@@ -301,7 +301,7 @@
     return { vertices: vertices2, faces, poly: false };
   }
 
-  // assets/geometry-model.js
+  // outputs/exploracao-matematica/assets/geometry-model.js
   var SOLID_NAMES = {
     cubo: "Cubo",
     prisma: "Prisma retangular",
@@ -837,7 +837,7 @@
     );
   }
 
-  // assets/function-math.js
+  // outputs/exploracao-matematica/assets/function-math.js
   var PALETTE = [
     ["#111111", "Preto"],
     ["#2563eb", "Azul"],
@@ -1395,7 +1395,7 @@
     return { min: Math.min(...values), max: Math.max(...values) };
   }
 
-  // assets/geometry-appearance.js
+  // outputs/exploracao-matematica/assets/geometry-appearance.js
   var SOLID_PALETTES = { didactic: "Bases e faces", green: "Verde", blue: "Azul", amber: "\xC2mbar", purple: "Violeta", teal: "Turquesa", custom: "Personalizada" };
   var colors = { green: "#70a58a", blue: "#619bc6", amber: "#e3a24a", purple: "#a68ac7", teal: "#54a8a1" };
   var lateral = ["#619bc6", "#e3a24a", "#a68ac7", "#54a8a1", "#b0bd6f", "#c78264"];
@@ -1432,7 +1432,7 @@
     return [...edges.values()].filter((e) => e.normals.length === 1 || e.normals.some((n) => Math.abs(dot(n, e.normals[0])) < Math.cos(0.25))).map(({ p, q }) => [p, q]);
   }
 
-  // assets/geometry-nested.js
+  // outputs/exploracao-matematica/assets/geometry-nested.js
   var NESTED_HOSTS = { cylinderPrism: "prism", conePrism: "prism", pyramidPrism: "prism", spherePrism: "prism", conePyramid: "pyramid", spherePyramid: "pyramid" };
   var NESTED_TYPES = Object.fromEntries(Object.entries({ sphereCube: "Esfera inscrita no cubo", cubeSphere: "Cubo inscrito na esfera", cylinderSphere: "Cilindro inscrito na esfera", coneCylinder: "Cone inscrito no cilindro", sphereCylinder: "Esfera inscrita no cilindro", cylinderCube: "Cilindro inscrito no cubo", cubeCylinder: "Cubo inscrito no cilindro", cylinderPrism: "Cilindro inscrito no prisma regular", conePrism: "Cone inscrito no prisma regular", pyramidPrism: "Pir\xE2mide inscrita no prisma regular", spherePrism: "Esfera inscrita no prisma regular", conePyramid: "Cone inscrito na pir\xE2mide regular", spherePyramid: "Esfera inscrita na pir\xE2mide regular", sphereCone: "Esfera inscrita no cone", cylinderCone: "Cilindro inscrito no cone" }).sort((a, b) => a[1].localeCompare(b[1], "pt-BR")));
   var positionNestedFaces = (faces, s) => faces.map((f) => ({ ...f, points: f.points.map(([x, y, z]) => [x, y + (s.centerY || 0), z]) }));
@@ -1527,7 +1527,7 @@
     return { inner: { ...clean, ...inner }, outer: { ...clean, ...outer }, name: NESTED_TYPES[s.nested] || NESTED_TYPES.sphereCube, relation: relation2 };
   }
 
-  // assets/geometry-platonic.js
+  // outputs/exploracao-matematica/assets/geometry-platonic.js
   var PLATONIC_NAMES = { tetraedro: "Tetraedro", cubo: "Cubo \xB7 Hexaedro", octaedro: "Octaedro", dodecaedro: "Dodecaedro", icosaedro: "Icosaedro" };
   var sub2 = (a, b) => a.map((x, i) => x - b[i]);
   var dot2 = (a, b) => a.reduce((v2, x, i) => v2 + x * b[i], 0);
@@ -1583,7 +1583,7 @@
     return { base: 0, topBase: 0, perimeter: 0, apothem: 0, g: 0, lateral: area, area, volume: Math.abs(volume), height: Math.max(...m.vertices.map((p) => p[1])) - Math.min(...m.vertices.map((p) => p[1])) };
   }
 
-  // assets/geometry-workbench-model.js
+  // outputs/exploracao-matematica/assets/geometry-workbench-model.js
   var sub3 = (a, b) => a.map((x, i) => x - b[i]);
   var dot3 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0);
   var unit2 = (v2) => scale(v2, 1 / (norm(v2) || 1));
@@ -1967,7 +1967,7 @@
     return true;
   }
 
-  // assets/geometry-pyramid-triangles.js
+  // outputs/exploracao-matematica/assets/geometry-pyramid-triangles.js
   function notableTriangles(s) {
     if (s.mode !== "explore" || s.shape !== "regularPyramid" || s.n !== 4 || s.frustum || ["nested", "cavalieri", "platonic"].includes(s.tool)) return [];
     const base = regularBase(s.a, 4, -s.h / 2), O = [0, -s.h / 2, 0], E = [0, s.h / 2, 0];
@@ -1983,7 +1983,7 @@
     ].filter((t) => s[t.key]);
   }
 
-  // assets/geometry-reference.js
+  // outputs/exploracao-matematica/assets/geometry-reference.js
   function referenceGeometry(s) {
     const extent = Math.min(30, Math.max(1, s.axisExtent || 12)), step = Math.min(10, Math.max(0.5, s.axisStep || 2)), grid = [], axes = [];
     if (s.showGrid) for (let i = -Math.floor(extent / step); i <= Math.floor(extent / step); i++) {
@@ -2003,7 +2003,7 @@
     return { extent, grid, axes };
   }
 
-  // assets/geometry-workbench-render.js
+  // outputs/exploracao-matematica/assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var radicalSVG = (label) => esc(label).replace(/√([0-9]+)/g, (_, n) => `\u221A<tspan text-decoration="overline" style="text-decoration:overline;text-decoration-skip-ink:none">${n}</tspan>`);
   function faceName(f) {
@@ -2181,8 +2181,12 @@
       }
       if (s.showMeasures && !isPlatonic(s) && !(s.shape === "esfera" && s.spherePart === "cap")) {
         const H = height(s), a = s.a, curved = isRound(s), regular = s.shape.startsWith("regular"), base = regular ? regularBase(a, s.n, -H / 2) : null;
+        const frontEdge = base ? base.reduce((best, p, i) => {
+          const q = base[(i + 1) % base.length], b = base[best], c = base[(best + 1) % base.length], depth = (v2) => -v2[0] * Math.sin(0.56) + v2[2] * Math.cos(0.56);
+          return depth(p) + depth(q) > depth(b) + depth(c) + 1e-9 ? i : best;
+        }, 0) : 0;
         if (s.measureA && s.shape !== "cubo") {
-          const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[0] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[1] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
+          const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[frontEdge] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[(frontEdge + 1) % base.length] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
           html += segment(p, q, `${curved ? "r" : "a"}${s.hideAnswers ? "" : " = " + formatMeasure(a, s)}`, "#754813", false, 0, 24, "tick");
         }
         if (s.measureH && !["cubo", "esfera"].includes(s.shape)) html += segment([0, -H / 2, 0], [0, H / 2, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(H, s)}`, "#65428d", true, -24, 0, "tick");
@@ -2296,7 +2300,7 @@
     return out;
   }
 
-  // assets/geometry-motion.js
+  // outputs/exploracao-matematica/assets/geometry-motion.js
   var revolutionShape = (s) => ["cilindro", "cone", "esfera"].includes(s.shape) ? s.shape : "cilindro";
   function revolutionModel(s) {
     const faces = revolutionMesh(revolutionShape(s), s.a, s.h, s.revolutionAngle, s.revolutionAxis, s.frustum && s.shape === "cone" ? s.top : 0).map((f, i) => ({ ...f, points: f.points.map((p) => p.map((v2) => Math.abs(v2) < 1e-9 ? 0 : v2)), id: "revolution" + i, group: f.cut ? "cut" : "lateral" }));
@@ -2348,7 +2352,7 @@
     return html;
   }
 
-  // assets/geometry-ar-model.js
+  // outputs/exploracao-matematica/assets/geometry-ar-model.js
   var AR_UNIT_METERS = 0.05;
   function arSolid(geometry2) {
     const studio = geometry2.studio;
@@ -2513,7 +2517,7 @@
     return out;
   }
 
-  // assets/geometry-ar.js
+  // outputs/exploracao-matematica/assets/geometry-ar.js
   var viewerPromise;
   function loadViewer() {
     if (customElements.get("model-viewer")) return Promise.resolve();
@@ -2721,7 +2725,7 @@
     };
   }
 
-  // assets/plot-utils.js
+  // outputs/exploracao-matematica/assets/plot-utils.js
   function cmToPixels(cm, dpi = 96) {
     return Math.round(cm * dpi / 2.54);
   }
@@ -2815,7 +2819,7 @@
     );
   }
 
-  // assets/geometry-workbench.js
+  // outputs/exploracao-matematica/assets/geometry-workbench.js
   var TOOLS = EXPERIENCES;
   var expandedTransfer = null;
   var MODES = { explore: "Explorar", build: "Construir" };
@@ -3793,11 +3797,11 @@
     };
   }
 
-  // assets/solid-formulas.js
+  // outputs/exploracao-matematica/assets/solid-formulas.js
   var v = (x) => `<mi>${x}</mi>`;
   var pi = v("\u03C0");
 
-  // assets/geometry-lab.js
+  // outputs/exploracao-matematica/assets/geometry-lab.js
   function mountGeometry(ctx) {
     const cleanup = mountWorkbench(ctx), removeAR = bindGeometryAR(ctx);
     return () => {
@@ -3806,7 +3810,7 @@
     };
   }
 
-  // assets/graph-analysis.js
+  // outputs/exploracao-matematica/assets/graph-analysis.js
   function findIntersections(curves, view) {
     const points = [], n = 600, span = view.xmax - view.xmin;
     const tolerance = Math.max(1e-10, (view.ymax - view.ymin) * 1e-9);
@@ -3929,7 +3933,7 @@
     return result.sort((a, b) => a.x - b.x);
   }
 
-  // assets/plot.js
+  // outputs/exploracao-matematica/assets/plot.js
   var xml = (s) => String(s).replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
@@ -4424,7 +4428,7 @@
     };
   }
 
-  // assets/functions-lab.js
+  // outputs/exploracao-matematica/assets/functions-lab.js
   var names = ["f", "g", "h", "p", "q", "r"];
   var field2 = (id, label, value, extra = "") => `<label class="field compact-field" for="${id}"><span>${label}</span><input id="${id}" value="${xml(value)}" ${extra}></label>`;
   var numeric = (id, label, value, extra = "") => field2(id, label, value, 'type="number" step="any" ' + extra);
@@ -5107,7 +5111,7 @@
     };
   }
 
-  // assets/app.js
+  // outputs/exploracao-matematica/assets/app.js
   var $ = (s) => document.querySelector(s);
   var fmt = (n, d = 2) => n === null || !Number.isFinite(n) ? "\u2014" : n.toLocaleString("pt-BR", { maximumFractionDigits: d });
   var pct = (n) => n === null ? "indefinida" : fmt(n * 100, 1) + "%";
