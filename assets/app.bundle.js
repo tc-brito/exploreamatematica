@@ -2237,7 +2237,7 @@
     }
     if (triangles.length) {
       const labels = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Set(), occupied = [];
-      const clearText = (p, label, color, dx = 0, dy = -12) => {
+      const clearText = (p, label, color, dx = 0, dy = -12, identity = label) => {
         const [x, y] = at(p), w = label.length * 7.4 + 12, h = 22;
         const candidates = [[dx, dy], [dx, -32], [dx, 30], [-48, -12], [48, 12], [-65, 32], [65, -32], [0, 55], [0, -58]];
         let chosen = candidates[0];
@@ -2249,7 +2249,7 @@
             break;
           }
         }
-        const key = label.split(" = ")[0], manual = triangleStyle.triangleLabels?.[key];
+        const key = identity, manual = triangleStyle.triangleLabels?.[key];
         const offset = manual ? [manual.dx, manual.dy] : chosen;
         return text(p, label, color, ...offset, `data-triangle-dx="${offset[0]}" data-triangle-dy="${offset[1]}" data-triangle-label="${esc(key)}" style="cursor:move;pointer-events:all;touch-action:none"`);
       };
@@ -2261,7 +2261,7 @@
           labels.set(t2.names[i], p);
           const q = t2.points[(i + 1) % 3], name = t2.sides[i], edge = [p.join(","), q.join(",")].sort().join("|");
           if (!edges.has(edge) && triangleStyle.showMeasures && (name === "h" ? triangleStyle.measureH : ["g", "ap"].includes(name) ? triangleStyle.measureG !== false : triangleStyle.measureA)) {
-            html += clearText(scale(add(p, q), 0.5), name + " = " + formatMeasure(norm(sub3(p, q)), triangleStyle), t2.color);
+            html += clearText(scale(add(p, q), 0.5), formatMeasure(norm(sub3(p, q)), triangleStyle), t2.color, 0, -12, name);
             edges.add(edge);
           }
         });

@@ -100,12 +100,12 @@ export function renderSolid(s,opts={}){
   }
   if(triangles.length){
     const labels=new Map(),edges=new Set(),occupied=[];
-    const clearText=(p,label,color,dx=0,dy=-12)=>{
+    const clearText=(p,label,color,dx=0,dy=-12,identity=label)=>{
       const [x,y]=at(p),w=label.length*7.4+12,h=22;
       const candidates=[[dx,dy],[dx,-32],[dx,30],[-48,-12],[48,12],[-65,32],[65,-32],[0,55],[0,-58]];
       let chosen=candidates[0];
       for(const offset of candidates){const box={x:x+offset[0]-w/2,y:y+offset[1]-h,w,h};if(!occupied.some(b=>box.x<b.x+b.w+6&&box.x+box.w+6>b.x&&box.y<b.y+b.h+5&&box.y+box.h+5>b.y)){chosen=offset;occupied.push(box);break;}}
-      const key=label.split(' = ')[0],manual=triangleStyle.triangleLabels?.[key];
+      const key=identity,manual=triangleStyle.triangleLabels?.[key];
       const offset=manual?[manual.dx,manual.dy]:chosen;
       return text(p,label,color,...offset,`data-triangle-dx="${offset[0]}" data-triangle-dy="${offset[1]}" data-triangle-label="${esc(key)}" style="cursor:move;pointer-events:all;touch-action:none"`);
     };
@@ -114,7 +114,7 @@ export function renderSolid(s,opts={}){
       const b=t.points[t.right],a=t.points[(t.right+2)%3],c=t.points[(t.right+1)%3],r=Math.min(norm(sub(a,b)),norm(sub(c,b)))*.13,u=scale(unit(sub(a,b)),r),v=scale(unit(sub(c,b)),r);
       html+=`<polyline points="${points([add(b,u),add(add(b,u),v),add(b,v)])}" stroke="${t.color}" stroke-width="2" fill="none"/>`;
       t.points.forEach((p,i)=>{labels.set(t.names[i],p);const q=t.points[(i+1)%3],name=t.sides[i],edge=[p.join(','),q.join(',')].sort().join('|');
-        if(!edges.has(edge)&&triangleStyle.showMeasures&&(name==='h'?triangleStyle.measureH:['g','ap'].includes(name)?triangleStyle.measureG!==false:triangleStyle.measureA)){html+=clearText(scale(add(p,q),.5),name+' = '+formatMeasure(norm(sub(p,q)),triangleStyle),t.color);edges.add(edge);}
+        if(!edges.has(edge)&&triangleStyle.showMeasures&&(name==='h'?triangleStyle.measureH:['g','ap'].includes(name)?triangleStyle.measureG!==false:triangleStyle.measureA)){html+=clearText(scale(add(p,q),.5),formatMeasure(norm(sub(p,q)),triangleStyle),t.color,0,-12,name);edges.add(edge);}
       });html+='</g>';
     }
     for(const [name,p]of labels){if(triangleStyle.showVertices!==false){const [x,y]=at(p);html+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${ink}" stroke="white"/>`;}if(triangleStyle.showLabels)html+=clearText(p,name,ink,10,-14);}
