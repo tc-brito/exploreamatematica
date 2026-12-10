@@ -1597,7 +1597,7 @@
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
   var isRound = (s) => ["cilindro", "cone", "esfera"].includes(s.shape);
   var height = (s) => s.shape === "cubo" ? s.a : s.shape === "esfera" ? 2 * s.a : s.h;
-  var defaults = () => ({ mode: "explore", radicalA: 1, radicalH: 1, radicalG: 1, secondRadicalA: 1, secondRadicalH: 1, secondRadicalG: 1, showAxes: false, showGrid: false, axisExtent: 12, axisStep: 2, axisX: "x", axisY: "y", axisZ: "z", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showVertices: true, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
+  var defaults = () => ({ mode: "explore", radicalA: 1, radicalH: 1, radicalG: 1, secondRadicalA: 1, secondRadicalH: 1, secondRadicalG: 1, showAxes: false, showGrid: false, axisExtent: 12, axisStep: 2, axisX: "x", axisY: "y", axisZ: "z", tool: "pair", lockProportions: false, motion: "revolve", revolutionAngle: 180, revolutionSpan: 0, revolutionAxis: "y", netOpening: 100, palette: "didactic", solidColor: "#70a58a", transparency: 0, outlineEdges: true, spherePart: "whole", capHeight: 2, wedgeAngle: 90, shape: "cubo", a: 4, b: 3, h: 6, n: 4, dimensionDrivers: ["a", "h"], frustum: false, top: 2, rx: 0.38, ry: 0.56, zoom: 1, face: "", highlight: "all", k: 2, tilt: 0, azimuth: 0, offset: 0, second: "cilindro", secondN: 4, secondDimensionDrivers: ["a", "h"], secondRx: 0.38, secondRy: 0.56, secondZoom: 1, secondTransparency: 0, secondOutlineEdges: true, secondA: 4, secondH: 6, secondB: 3, link: "none", nested: "cylinderSphere", nestedRatio: 0.7, cavalieri: "shear", level: 0.5, shear: 2, showLabels: false, showVertices: true, showMeasures: true, hiddenEdges: true, fill: true, lineWidth: 1.5, widthCm: 15, heightCm: 10, exact: false, hideAnswers: false, measureA: true, measureH: true, measureB: true, measureG: true, labels: {}, points: [], segments: [], planes: [], angles: [], selected: [], coordinateMode: false, construction: "segment", vertexIndex: 0, segmentIndex: 0, sceneTitle: "Hip\xF3tese", scenePhase: "Hip\xF3tese" });
   var number = (v2, d, lo, hi) => Number.isFinite(v2) ? Math.min(hi, Math.max(lo, v2)) : d;
   var choice = (v2, list, d) => list.includes(v2) ? v2 : d;
   var short = (v2, d = "") => typeof v2 === "string" ? v2.slice(0, 80) : d;
@@ -2929,10 +2929,11 @@
     };
     document.querySelectorAll("[data-build-tool]").forEach((el) => el.onclick = () => {
       s.construction = el.dataset.buildTool;
+      s.coordinateMode = false;
       s.selected = [];
       remount();
     });
-    on("open-coordinate-point", "click", () => {
+    const openCoordinates = () => {
       const row = $2("#coordinate-point-row");
       row.open = true;
       $2(".build-construction .build-action-row").hidden = true;
@@ -2941,7 +2942,13 @@
       document.querySelectorAll("[data-build-tool]").forEach((el) => el.setAttribute("aria-pressed", "false"));
       $2("#open-coordinate-point").setAttribute("aria-pressed", "true");
       $2("#point-x").focus();
+    };
+    on("open-coordinate-point", "click", () => {
+      s.coordinateMode = true;
+      s.selected = [];
+      openCoordinates();
     });
+    if (s.mode === "build" && s.coordinateMode) openCoordinates();
     document.querySelectorAll("[data-mode]").forEach((el) => el.onclick = () => {
       s.mode = el.dataset.mode;
       if (s.mode === "build") {
@@ -3316,7 +3323,9 @@
         return;
       }
       s.points.push({ p: [p[1], p[2], p[0]], name: $2("#point-name").value.slice(0, 30) || "P" });
+      s.coordinateMode = true;
       remount();
+      $2("#point-x")?.focus();
     });
     const cleanups = [];
     for (const id of ["studio-solid", "studio-secondary"]) {
@@ -3349,7 +3358,7 @@
         drag = null;
         if (moved) return;
         const hit = document.elementFromPoint(e.clientX, e.clientY), p = hit?.closest("[data-point]"), f = hit?.closest("[data-face]");
-        if (p && s.mode === "build") {
+        if (p && s.mode === "build" && !s.coordinateMode) {
           const i = +p.dataset.point;
           s.selected = s.selected.includes(i) ? s.selected.filter((x) => x !== i) : [...s.selected, i];
           const n = s.construction === "segment" ? 2 : 3;
