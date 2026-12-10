@@ -1653,7 +1653,7 @@
     s.points = Array.isArray(raw.points) ? raw.points.slice(0, 24).filter((p) => p && validPoint(p.p)).map((p) => ({ p: p.p, name: short(p.name, "P") })) : [];
     s.triangleLabels = {};
     if (raw.triangleLabels && typeof raw.triangleLabels === "object") {
-      for (const [k, v2] of Object.entries(raw.triangleLabels).slice(0, 32)) if (/^[A-Zaghp0-9/]{1,12}$/.test(k) && v2 && typeof v2 === "object") s.triangleLabels[k] = { dx: number(v2.dx, 0, -600, 600), dy: number(v2.dy, 0, -600, 600) };
+      for (const [k, v2] of Object.entries(raw.triangleLabels).slice(0, 32)) if (/^[A-Za-z0-9/]{1,12}$/.test(k) && v2 && typeof v2 === "object") s.triangleLabels[k] = { dx: number(v2.dx, 0, -600, 600), dy: number(v2.dy, 0, -600, 600) };
     }
     s.labels = {};
     if (raw.labels && typeof raw.labels === "object") {
@@ -1774,12 +1774,13 @@
     const cone = s.shape === "cone", H = height(s), tr = !!s.frustum, baseApothem = cone ? s.a : s.shape.startsWith("regular") ? s.a / (2 * Math.tan(Math.PI / s.n)) : s.a / 2, run = baseApothem * (1 - (tr ? s.top / s.a : 0));
     let p, q;
     if (cone) {
-      p = [s.a, -H / 2, 0];
-      q = [tr ? s.top : 0, H / 2, 0];
+      p = [-s.a * Math.sin(0.56), -H / 2, s.a * Math.cos(0.56)];
+      q = [-(tr ? s.top : 0) * Math.sin(0.56), H / 2, (tr ? s.top : 0) * Math.cos(0.56)];
     } else {
       const n = s.shape.startsWith("regular") ? s.n : 4, base = regularBase(s.a, n, -H / 2), top = regularBase(tr ? s.top : 0, n, H / 2);
-      p = scale(add(base[n === 4 ? 2 : 0], base[n === 4 ? 3 : 1]), 0.5);
-      q = tr ? scale(add(top[n === 4 ? 2 : 0], top[n === 4 ? 3 : 1]), 0.5) : [0, H / 2, 0];
+      const depth = (p2) => -p2[0] * Math.sin(0.56) + p2[2] * Math.cos(0.56), edge = base.reduce((best, p2, i) => depth(p2) + depth(base[(i + 1) % n]) > depth(base[best]) + depth(base[(best + 1) % n]) + 1e-9 ? i : best, 0);
+      p = scale(add(base[edge], base[(edge + 1) % n]), 0.5);
+      q = tr ? scale(add(top[edge], top[(edge + 1) % n]), 0.5) : [0, H / 2, 0];
     }
     return { g: Math.hypot(H, run), run, min: Math.hypot(0.5, run), max: Math.hypot(20, run), p, q, label: cone ? "Geratriz (g)" : "Ap\xF3tema lateral (g)" };
   }
@@ -2096,7 +2097,10 @@
         const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
         out += `<path d="M${v2[0] - 4 * Math.sin(angle)},${v2[1] + 4 * Math.cos(angle)}L${v2[0] + 4 * Math.sin(angle)},${v2[1] - 4 * Math.cos(angle)}" stroke="${color}"/>`;
       }
-      if (label) out += text(scale(add(p, q), 0.5), label, color, dx, dy);
+      if (label) {
+        const match = /^(a|h|ap|g|r)(?: =|$)/.exec(label), key = match ? "dim" + match[1] : null, manual = key ? s.triangleLabels?.[key] : null, ox = manual?.dx ?? dx, oy = manual?.dy ?? dy;
+        out += text(scale(add(p, q), 0.5), label, color, ox, oy, key ? `data-triangle-label="${key}" data-triangle-dx="${ox}" data-triangle-dy="${oy}" style="cursor:move;pointer-events:all;touch-action:none"` : "");
+      }
       return out;
     };
     if (opts.dimensionOnly) {
@@ -2176,7 +2180,13 @@
         html += segment(data.p, data.q, `g${s.hideAnswers ? "" : " = " + formatMeasure(data.g, s)}`, "#754813", true, 22, 0, "tick");
       }
       if (s.showMeasures && isPlatonic(s) && s.measureA) {
-        const edge = m.edges[0];
+        const edge = m.edges.reduce((best, e) => {
+          const depth = (e2) => {
+            const p = scale(add(m.vertices[e2.a], m.vertices[e2.b]), 0.5);
+            return -p[0] * Math.sin(0.56) + p[2] * Math.cos(0.56);
+          };
+          return depth(e) > depth(best) ? e : best;
+        }, m.edges[0]);
         html += segment(m.vertices[edge.a], m.vertices[edge.b], `a${s.hideAnswers ? "" : " = " + formatMeasure(s.a, s)}`, "#754813", false, 0, 20, "tick");
       }
       if (s.showMeasures && !isPlatonic(s) && !(s.shape === "esfera" && s.spherePart === "cap")) {
@@ -2186,13 +2196,13 @@
           return depth(p) + depth(q) > depth(b) + depth(c) + 1e-9 ? i : best;
         }, 0) : 0;
         if (s.measureA && s.shape !== "cubo") {
-          const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[frontEdge] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [a, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[(frontEdge + 1) % base.length] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
+          const p = curved ? [0, s.shape === "esfera" ? 0 : -H / 2, 0] : regular ? base[frontEdge] : [-a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2], q = curved ? [-a * Math.sin(0.56), s.shape === "esfera" ? 0 : -H / 2, a * Math.cos(0.56)] : regular ? base[(frontEdge + 1) % base.length] : [a / 2, -H / 2, (s.shape === "prisma" ? s.b : a) / 2];
           html += segment(p, q, `${curved ? "r" : "a"}${s.hideAnswers ? "" : " = " + formatMeasure(a, s)}`, "#754813", false, 0, 24, "tick");
         }
         if (s.measureH && !["cubo", "esfera"].includes(s.shape)) html += segment([0, -H / 2, 0], [0, H / 2, 0], `h${s.hideAnswers ? "" : " = " + formatMeasure(H, s)}`, "#65428d", true, -24, 0, "tick");
         if (s.measureB && s.shape === "prisma") html += segment([a / 2, -H / 2, -s.b / 2], [a / 2, -H / 2, s.b / 2], `b${s.hideAnswers ? "" : " = " + formatMeasure(s.b, s)}`, "#365c96", false, 20, 12, "tick");
         if (regular && s.measureG !== false) {
-          const mid = scale(add(base[s.n === 4 ? 2 : 0], base[s.n === 4 ? 3 : 1]), 0.5);
+          const mid = scale(add(base[frontEdge], base[(frontEdge + 1) % base.length]), 0.5);
           html += segment([0, -H / 2, 0], mid, `ap${s.hideAnswers ? "" : " = " + formatMeasure(norm(sub3(mid, [0, -H / 2, 0])), s)}`, "#754813", true, 0, -12);
         }
       }

@@ -47,7 +47,7 @@ export function sanitizeStudio(raw={}) {
   s.sceneTitle=short(raw.sceneTitle,'Hipótese');s.scenePhase=choice(raw.scenePhase,['Hipótese','Experimento','Conclusão'],'Hipótese');s.face=short(raw.face);
   const validPoint=p=>Array.isArray(p)&&p.length===3&&p.every(x=>Number.isFinite(x)&&Math.abs(x)<=100);
   s.points=Array.isArray(raw.points)?raw.points.slice(0,24).filter(p=>p&&validPoint(p.p)).map(p=>({p:p.p,name:short(p.name,'P')})):[];
-  s.triangleLabels={};if(raw.triangleLabels&&typeof raw.triangleLabels==='object')for(const [k,v] of Object.entries(raw.triangleLabels).slice(0,32))if(/^[A-Zaghp0-9/]{1,12}$/.test(k)&&v&&typeof v==='object')s.triangleLabels[k]={dx:number(v.dx,0,-600,600),dy:number(v.dy,0,-600,600)};
+  s.triangleLabels={};if(raw.triangleLabels&&typeof raw.triangleLabels==='object')for(const [k,v] of Object.entries(raw.triangleLabels).slice(0,32))if(/^[A-Za-z0-9/]{1,12}$/.test(k)&&v&&typeof v==='object')s.triangleLabels[k]={dx:number(v.dx,0,-600,600),dy:number(v.dy,0,-600,600)};
   s.labels={};if(raw.labels&&typeof raw.labels==='object')for(const [k,v] of Object.entries(raw.labels).slice(0,100))if(/^\d+$/.test(k)&&v&&typeof v==='object')s.labels[k]={name:short(v.name),dx:number(v.dx,10,-180,180),dy:number(v.dy,-12,-180,180)};
   const ids=v=>Array.isArray(v)&&v.every(i=>Number.isInteger(i)&&i>=0&&i<100);
   for(const [key,count]of [['segments',2],['planes',3],['angles',3]])s[key]=Array.isArray(raw[key])?raw[key].slice(0,24).filter(v=>v&&ids(v.ids)&&v.ids.length===count&&new Set(v.ids).size===count).map(v=>({ids:v.ids,name:short(v.name,key==='segments'?'d':'α'),value:short(v.value),dx:number(v.dx,10,-180,180),dy:number(v.dy,-12,-180,180),ends:choice(v.ends,['dot','arrow','tick','none'],'dot')})):[];
@@ -125,8 +125,8 @@ export function slantData(s){
   if(!isPyramid(s))return null;
   const cone=s.shape==='cone',H=height(s),tr=!!s.frustum,baseApothem=cone?s.a:s.shape.startsWith('regular')?s.a/(2*Math.tan(Math.PI/s.n)):s.a/2,run=baseApothem*(1-(tr?s.top/s.a:0));
   let p,q;
-  if(cone){p=[s.a,-H/2,0];q=[tr?s.top:0,H/2,0];}
-  else{const n=s.shape.startsWith('regular')?s.n:4,base=regularBase(s.a,n,-H/2),top=regularBase(tr?s.top:0,n,H/2);p=scale(add(base[n===4?2:0],base[n===4?3:1]),.5);q=tr?scale(add(top[n===4?2:0],top[n===4?3:1]),.5):[0,H/2,0];}
+  if(cone){p=[-s.a*Math.sin(.56),-H/2,s.a*Math.cos(.56)];q=[-(tr?s.top:0)*Math.sin(.56),H/2,(tr?s.top:0)*Math.cos(.56)];}
+  else{const n=s.shape.startsWith('regular')?s.n:4,base=regularBase(s.a,n,-H/2),top=regularBase(tr?s.top:0,n,H/2);const depth=p=>-p[0]*Math.sin(.56)+p[2]*Math.cos(.56),edge=base.reduce((best,p,i)=>depth(p)+depth(base[(i+1)%n])>depth(base[best])+depth(base[(best+1)%n])+1e-9?i:best,0);p=scale(add(base[edge],base[(edge+1)%n]),.5);q=tr?scale(add(top[edge],top[(edge+1)%n]),.5):[0,H/2,0];}
   return{g:Math.hypot(H,run),run,min:Math.hypot(.5,run),max:Math.hypot(20,run),p,q,label:cone?'Geratriz (g)':'Apótema lateral (g)'};
 }
 export function heightFromSlant(s,g){
