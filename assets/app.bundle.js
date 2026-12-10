@@ -1,5 +1,5 @@
 (() => {
-  // outputs/exploracao-matematica/assets/view-tools.js
+  // assets/view-tools.js
   var expandIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>`;
   var collapseIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></svg>`;
   var expandButton = () => `<button id="expand-stage" title="Expandir visualiza\xE7\xE3o" aria-label="Expandir visualiza\xE7\xE3o" aria-pressed="false">${expandIcon}</button>`;
@@ -103,7 +103,7 @@
     button2.onclick = () => set(!document.documentElement.classList.contains("high-contrast"));
   }
 
-  // outputs/exploracao-matematica/assets/math.js
+  // assets/math.js
   var choose = (n, k) => {
     if (k < 0 || k > n) return 0;
     let r = 1;
@@ -301,7 +301,7 @@
     return { vertices: vertices2, faces, poly: false };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-model.js
+  // assets/geometry-model.js
   var SOLID_NAMES = {
     cubo: "Cubo",
     prisma: "Prisma retangular",
@@ -837,7 +837,7 @@
     );
   }
 
-  // outputs/exploracao-matematica/assets/function-math.js
+  // assets/function-math.js
   var PALETTE = [
     ["#111111", "Preto"],
     ["#2563eb", "Azul"],
@@ -1395,7 +1395,7 @@
     return { min: Math.min(...values), max: Math.max(...values) };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-appearance.js
+  // assets/geometry-appearance.js
   var SOLID_PALETTES = { didactic: "Bases e faces", green: "Verde", blue: "Azul", amber: "\xC2mbar", purple: "Violeta", teal: "Turquesa", custom: "Personalizada" };
   var colors = { green: "#70a58a", blue: "#619bc6", amber: "#e3a24a", purple: "#a68ac7", teal: "#54a8a1" };
   var lateral = ["#619bc6", "#e3a24a", "#a68ac7", "#54a8a1", "#b0bd6f", "#c78264"];
@@ -1432,7 +1432,7 @@
     return [...edges.values()].filter((e) => e.normals.length === 1 || e.normals.some((n) => Math.abs(dot(n, e.normals[0])) < Math.cos(0.25))).map(({ p, q }) => [p, q]);
   }
 
-  // outputs/exploracao-matematica/assets/geometry-nested.js
+  // assets/geometry-nested.js
   var NESTED_HOSTS = { cylinderPrism: "prism", conePrism: "prism", pyramidPrism: "prism", spherePrism: "prism", conePyramid: "pyramid", spherePyramid: "pyramid" };
   var NESTED_TYPES = Object.fromEntries(Object.entries({ sphereCube: "Esfera inscrita no cubo", cubeSphere: "Cubo inscrito na esfera", cylinderSphere: "Cilindro inscrito na esfera", coneCylinder: "Cone inscrito no cilindro", sphereCylinder: "Esfera inscrita no cilindro", cylinderCube: "Cilindro inscrito no cubo", cubeCylinder: "Cubo inscrito no cilindro", cylinderPrism: "Cilindro inscrito no prisma regular", conePrism: "Cone inscrito no prisma regular", pyramidPrism: "Pir\xE2mide inscrita no prisma regular", spherePrism: "Esfera inscrita no prisma regular", conePyramid: "Cone inscrito na pir\xE2mide regular", spherePyramid: "Esfera inscrita na pir\xE2mide regular", sphereCone: "Esfera inscrita no cone", cylinderCone: "Cilindro inscrito no cone" }).sort((a, b) => a[1].localeCompare(b[1], "pt-BR")));
   var positionNestedFaces = (faces, s) => faces.map((f) => ({ ...f, points: f.points.map(([x, y, z]) => [x, y + (s.centerY || 0), z]) }));
@@ -1527,7 +1527,7 @@
     return { inner: { ...clean, ...inner }, outer: { ...clean, ...outer }, name: NESTED_TYPES[s.nested] || NESTED_TYPES.sphereCube, relation: relation2 };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-platonic.js
+  // assets/geometry-platonic.js
   var PLATONIC_NAMES = { tetraedro: "Tetraedro", cubo: "Cubo \xB7 Hexaedro", octaedro: "Octaedro", dodecaedro: "Dodecaedro", icosaedro: "Icosaedro" };
   var sub2 = (a, b) => a.map((x, i) => x - b[i]);
   var dot2 = (a, b) => a.reduce((v2, x, i) => v2 + x * b[i], 0);
@@ -1583,7 +1583,7 @@
     return { base: 0, topBase: 0, perimeter: 0, apothem: 0, g: 0, lateral: area, area, volume: Math.abs(volume), height: Math.max(...m.vertices.map((p) => p[1])) - Math.min(...m.vertices.map((p) => p[1])) };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-workbench-model.js
+  // assets/geometry-workbench-model.js
   var sub3 = (a, b) => a.map((x, i) => x - b[i]);
   var dot3 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0);
   var unit2 = (v2) => scale(v2, 1 / (norm(v2) || 1));
@@ -1967,7 +1967,7 @@
     return true;
   }
 
-  // outputs/exploracao-matematica/assets/geometry-pyramid-triangles.js
+  // assets/geometry-pyramid-triangles.js
   function notableTriangles(s) {
     if (s.mode !== "explore" || s.shape !== "regularPyramid" || s.n !== 4 || s.frustum || ["nested", "cavalieri", "platonic"].includes(s.tool)) return [];
     const base = regularBase(s.a, 4, -s.h / 2), O = [0, -s.h / 2, 0], E = [0, s.h / 2, 0];
@@ -1983,7 +1983,7 @@
     ].filter((t) => s[t.key]);
   }
 
-  // outputs/exploracao-matematica/assets/geometry-reference.js
+  // assets/geometry-reference.js
   function referenceGeometry(s) {
     const extent = Math.min(30, Math.max(1, s.axisExtent || 12)), step = Math.min(10, Math.max(0.5, s.axisStep || 2)), grid = [], axes = [];
     if (s.showGrid) for (let i = -Math.floor(extent / step); i <= Math.floor(extent / step); i++) {
@@ -2003,7 +2003,7 @@
     return { extent, grid, axes };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-workbench-render.js
+  // assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var radicalSVG = (label) => esc(label).replace(/√([0-9]+)/g, (_, n) => `\u221A<tspan text-decoration="overline" style="text-decoration:overline;text-decoration-skip-ink:none">${n}</tspan>`);
   function faceName(f) {
@@ -2296,7 +2296,7 @@
     return out;
   }
 
-  // outputs/exploracao-matematica/assets/geometry-motion.js
+  // assets/geometry-motion.js
   var revolutionShape = (s) => ["cilindro", "cone", "esfera"].includes(s.shape) ? s.shape : "cilindro";
   function revolutionModel(s) {
     const faces = revolutionMesh(revolutionShape(s), s.a, s.h, s.revolutionAngle, s.revolutionAxis, s.frustum && s.shape === "cone" ? s.top : 0).map((f, i) => ({ ...f, points: f.points.map((p) => p.map((v2) => Math.abs(v2) < 1e-9 ? 0 : v2)), id: "revolution" + i, group: f.cut ? "cut" : "lateral" }));
@@ -2348,7 +2348,7 @@
     return html;
   }
 
-  // outputs/exploracao-matematica/assets/geometry-ar-model.js
+  // assets/geometry-ar-model.js
   var AR_UNIT_METERS = 0.05;
   function arSolid(geometry2) {
     const studio = geometry2.studio;
@@ -2513,7 +2513,7 @@
     return out;
   }
 
-  // outputs/exploracao-matematica/assets/geometry-ar.js
+  // assets/geometry-ar.js
   var viewerPromise;
   function loadViewer() {
     if (customElements.get("model-viewer")) return Promise.resolve();
@@ -2721,7 +2721,7 @@
     };
   }
 
-  // outputs/exploracao-matematica/assets/plot-utils.js
+  // assets/plot-utils.js
   function cmToPixels(cm, dpi = 96) {
     return Math.round(cm * dpi / 2.54);
   }
@@ -2815,7 +2815,7 @@
     );
   }
 
-  // outputs/exploracao-matematica/assets/geometry-workbench.js
+  // assets/geometry-workbench.js
   var TOOLS = EXPERIENCES;
   var expandedTransfer = null;
   var MODES = { explore: "Explorar", build: "Construir" };
@@ -3793,11 +3793,11 @@
     };
   }
 
-  // outputs/exploracao-matematica/assets/solid-formulas.js
+  // assets/solid-formulas.js
   var v = (x) => `<mi>${x}</mi>`;
   var pi = v("\u03C0");
 
-  // outputs/exploracao-matematica/assets/geometry-lab.js
+  // assets/geometry-lab.js
   function mountGeometry(ctx) {
     const cleanup = mountWorkbench(ctx), removeAR = bindGeometryAR(ctx);
     return () => {
@@ -3806,7 +3806,7 @@
     };
   }
 
-  // outputs/exploracao-matematica/assets/graph-analysis.js
+  // assets/graph-analysis.js
   function findIntersections(curves, view) {
     const points = [], n = 600, span = view.xmax - view.xmin;
     const tolerance = Math.max(1e-10, (view.ymax - view.ymin) * 1e-9);
@@ -3929,7 +3929,7 @@
     return result.sort((a, b) => a.x - b.x);
   }
 
-  // outputs/exploracao-matematica/assets/plot.js
+  // assets/plot.js
   var xml = (s) => String(s).replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
@@ -4424,7 +4424,7 @@
     };
   }
 
-  // outputs/exploracao-matematica/assets/functions-lab.js
+  // assets/functions-lab.js
   var names = ["f", "g", "h", "p", "q", "r"];
   var field2 = (id, label, value, extra = "") => `<label class="field compact-field" for="${id}"><span>${label}</span><input id="${id}" value="${xml(value)}" ${extra}></label>`;
   var numeric = (id, label, value, extra = "") => field2(id, label, value, 'type="number" step="any" ' + extra);
@@ -5107,7 +5107,7 @@
     };
   }
 
-  // outputs/exploracao-matematica/assets/app.js
+  // assets/app.js
   var $ = (s) => document.querySelector(s);
   var fmt = (n, d = 2) => n === null || !Number.isFinite(n) ? "\u2014" : n.toLocaleString("pt-BR", { maximumFractionDigits: d });
   var pct = (n) => n === null ? "indefinida" : fmt(n * 100, 1) + "%";
@@ -5140,18 +5140,6 @@
       "Geometria espacial",
       "Gire, desmonte e descubra o que d\xE1 forma ao espa\xE7o.",
       ["6 s\xF3lidos", "Planifica\xE7\xF5es"]
-    ],
-    [
-      "estatistica",
-      "Estat\xEDstica",
-      "Transforme dados em perguntas e compare suas medidas.",
-      ["Tend\xEAncia central", "Dispers\xE3o"]
-    ],
-    [
-      "probabilidade",
-      "Probabilidade",
-      "Experimente o acaso e investigue os padr\xF5es que aparecem.",
-      ["Condicional", "Bin\xF4mio de Newton"]
     ]
   ];
   var state = {
@@ -5246,7 +5234,7 @@
     }
   };
   function home() {
-    return `<div class="home"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="dot"></span> UM LABORAT\xD3RIO PARA A SALA DE AULA</div><h1>A matem\xE1tica faz<br>mais sentido quando<br><em>voc\xEA explora.</em></h1><p>Transforme conceitos em descobertas. Um espa\xE7o para professores e alunos experimentarem, juntos.</p><a class="cta" href="#geometria">Come\xE7ar a explorar <span>\u2197</span></a></div><div class="hero-art"><svg viewBox="0 0 480 380" aria-hidden="true"><defs><pattern id="gridhero" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#91b79b" stroke-opacity=".13"/></pattern></defs><circle cx="250" cy="190" r="145" fill="none" stroke="#83ab8e" stroke-opacity=".25" stroke-dasharray="3 7"/><path d="M84 280H405M140 330V46" stroke="#81a58c" stroke-opacity=".6"/><path d="M82 111Q218 444 390 76" stroke="#c4d79a" stroke-width="2.5" fill="none"/><g transform="translate(140 58) scale(1.25)"><path d="m90 15 65 37v76l-65 38-65-38V52Z" fill="#d3e9ad" fill-opacity=".8" stroke="#dbefbd"/><path d="m25 52 65 39 65-39M90 91v75" fill="none" stroke="#f3f7df" stroke-width="1.3"/><path d="M90 15V91m-65 37 65-37 65 37" fill="none" stroke="#194c40" stroke-dasharray="4 5"/><path d="m25 52 65 39v75l-65-38Z" fill="#80a77f" fill-opacity=".7"/></g><circle cx="264" cy="275" r="5" fill="#e4f3bc"/><text x="327" y="315" font-family="Georgia" font-style="italic" font-size="25" fill="#b5cda6">f(x)</text><text x="85" y="91" font-family="Georgia" font-size="26" fill="#d5e7bf" transform="rotate(-12 85 91)">\u2211</text><g transform="translate(350 42) rotate(12)"><rect width="52" height="52" rx="11" fill="#f3f4dd"/><g fill="#194c40"><circle cx="15" cy="15" r="3"/><circle cx="37" cy="15" r="3"/><circle cx="26" cy="26" r="3"/><circle cx="15" cy="37" r="3"/><circle cx="37" cy="37" r="3"/></g></g><text x="76" y="335" fill="#bfd4b8" font-size="11" font-family="monospace">OBSERVAR \u2192 CONJECTURAR \u2192 DESCOBRIR</text></svg></div></section><div class="intro-row"><span><b>\u2733</b> Feito para ensinar e aprender</span><span><b>\u2194</b> Interativo, do conceito \xE0 descoberta</span><span><b>\u2713</b> Livre para explorar. Sem cadastro.</span></div><section aria-labelledby="areas-title"><div class="section-title"><div><h2 id="areas-title">Por onde vamos come\xE7ar?</h2><p>Escolha uma \xE1rea. Deixe a curiosidade conduzir.</p></div><span>04 \xE1reas de explora\xE7\xE3o</span></div><div class="cards">${topics.map(([id, title, desc, tags], i) => `<a class="topic-card" href="#${id}"><div class="card-art"><span class="card-number">0${i + 1} /</span>${svgArt(id)}</div><div class="card-body"><h3>${title}</h3><p>${desc}</p><div class="tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div><span class="card-link">Abrir laborat\xF3rio <span>\u2197</span></span></div></a>`).join("")}</div></section><section class="teacher-strip"><span class="spark">\u2733</span><div><h3>Menos respostas prontas. Mais boas perguntas.</h3><p>Cada laborat\xF3rio traz uma proposta de investiga\xE7\xE3o para levar \xE0 sua aula.</p></div><button id="home-guide">Conhe\xE7a o guia do professor \u2197</button></section></div>`;
+    return `<div class="home"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="dot"></span> UM LABORAT\xD3RIO PARA A SALA DE AULA</div><h1>A matem\xE1tica faz<br>mais sentido quando<br><em>voc\xEA explora.</em></h1><p>Transforme conceitos em descobertas. Um espa\xE7o para professores e alunos experimentarem, juntos.</p><a class="cta" href="#geometria">Come\xE7ar a explorar <span>\u2197</span></a></div><div class="hero-art"><svg viewBox="0 0 480 380" aria-hidden="true"><defs><pattern id="gridhero" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#91b79b" stroke-opacity=".13"/></pattern></defs><circle cx="250" cy="190" r="145" fill="none" stroke="#83ab8e" stroke-opacity=".25" stroke-dasharray="3 7"/><path d="M84 280H405M140 330V46" stroke="#81a58c" stroke-opacity=".6"/><path d="M82 111Q218 444 390 76" stroke="#c4d79a" stroke-width="2.5" fill="none"/><g transform="translate(140 58) scale(1.25)"><path d="m90 15 65 37v76l-65 38-65-38V52Z" fill="#d3e9ad" fill-opacity=".8" stroke="#dbefbd"/><path d="m25 52 65 39 65-39M90 91v75" fill="none" stroke="#f3f7df" stroke-width="1.3"/><path d="M90 15V91m-65 37 65-37 65 37" fill="none" stroke="#194c40" stroke-dasharray="4 5"/><path d="m25 52 65 39v75l-65-38Z" fill="#80a77f" fill-opacity=".7"/></g><circle cx="264" cy="275" r="5" fill="#e4f3bc"/><text x="327" y="315" font-family="Georgia" font-style="italic" font-size="25" fill="#b5cda6">f(x)</text><text x="85" y="91" font-family="Georgia" font-size="26" fill="#d5e7bf" transform="rotate(-12 85 91)">\u2211</text><g transform="translate(350 42) rotate(12)"><rect width="52" height="52" rx="11" fill="#f3f4dd"/><g fill="#194c40"><circle cx="15" cy="15" r="3"/><circle cx="37" cy="15" r="3"/><circle cx="26" cy="26" r="3"/><circle cx="15" cy="37" r="3"/><circle cx="37" cy="37" r="3"/></g></g><text x="76" y="335" fill="#bfd4b8" font-size="11" font-family="monospace">OBSERVAR \u2192 CONJECTURAR \u2192 DESCOBRIR</text></svg></div></section><div class="intro-row"><span><b>\u2733</b> Feito para ensinar e aprender</span><span><b>\u2194</b> Interativo, do conceito \xE0 descoberta</span><span><b>\u2713</b> Livre para explorar. Sem cadastro.</span></div><section aria-labelledby="areas-title"><div class="section-title"><div><h2 id="areas-title">Por onde vamos come\xE7ar?</h2><p>Escolha uma \xE1rea. Deixe a curiosidade conduzir.</p></div><span>${String(topics.length).padStart(2, "0")} \xE1reas de explora\xE7\xE3o</span></div><div class="cards">${topics.map(([id, title, desc, tags], i) => `<a class="topic-card" href="#${id}"><div class="card-art"><span class="card-number">0${i + 1} /</span>${svgArt(id)}</div><div class="card-body"><h3>${title}</h3><p>${desc}</p><div class="tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div><span class="card-link">Abrir laborat\xF3rio <span>\u2197</span></span></div></a>`).join("")}</div></section><section class="teacher-strip"><span class="spark">\u2733</span><div><h3>Menos respostas prontas. Mais boas perguntas.</h3><p>Cada laborat\xF3rio traz uma proposta de investiga\xE7\xE3o para levar \xE0 sua aula.</p></div><button id="home-guide">Conhe\xE7a o guia do professor \u2197</button></section></div>`;
   }
   function lessonPlan() {
     if (current === "geometria" && state.geometry.type !== "cubo") {
@@ -5873,8 +5861,8 @@
   function refreshBranding() {
     const brand = $(".brand");
     brand.setAttribute("aria-label", "Explore a Matem\xE1tica, in\xEDcio");
-    brand.lastElementChild.innerHTML = "explore a<br><strong>matem\xE1tica</strong>";
-    $(".header nav").innerHTML = '<a href="#inicio">In\xEDcio</a><a href="#funcoes">Fun\xE7\xF5es</a><a href="#geometria">Geometria</a><a href="#estatistica">Estat\xEDstica</a><a href="#probabilidade">Probabilidade</a>';
+    brand.lastElementChild.innerHTML = "explore a <strong>matem\xE1tica</strong>";
+    $(".header nav").innerHTML = '<a href="#inicio">In\xEDcio</a><a href="#funcoes">Fun\xE7\xF5es</a><a href="#geometria">Geo. Espacial</a>';
   }
   function render() {
     refreshBranding();

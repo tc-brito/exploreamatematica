@@ -52,18 +52,7 @@ const topics = [
     "Gire, desmonte e descubra o que dá forma ao espaço.",
     ["6 sólidos", "Planificações"],
   ],
-  [
-    "estatistica",
-    "Estatística",
-    "Transforme dados em perguntas e compare suas medidas.",
-    ["Tendência central", "Dispersão"],
-  ],
-  [
-    "probabilidade",
-    "Probabilidade",
-    "Experimente o acaso e investigue os padrões que aparecem.",
-    ["Condicional", "Binômio de Newton"],
-  ],
+
 ];
 const state = {
   geometry: defaultGeometry(),
@@ -164,7 +153,7 @@ const plans = {
   },
 };
 function home() {
-  return `<div class="home"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="dot"></span> UM LABORATÓRIO PARA A SALA DE AULA</div><h1>A matemática faz<br>mais sentido quando<br><em>você explora.</em></h1><p>Transforme conceitos em descobertas. Um espaço para professores e alunos experimentarem, juntos.</p><a class="cta" href="#geometria">Começar a explorar <span>↗</span></a></div><div class="hero-art"><svg viewBox="0 0 480 380" aria-hidden="true"><defs><pattern id="gridhero" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#91b79b" stroke-opacity=".13"/></pattern></defs><circle cx="250" cy="190" r="145" fill="none" stroke="#83ab8e" stroke-opacity=".25" stroke-dasharray="3 7"/><path d="M84 280H405M140 330V46" stroke="#81a58c" stroke-opacity=".6"/><path d="M82 111Q218 444 390 76" stroke="#c4d79a" stroke-width="2.5" fill="none"/><g transform="translate(140 58) scale(1.25)"><path d="m90 15 65 37v76l-65 38-65-38V52Z" fill="#d3e9ad" fill-opacity=".8" stroke="#dbefbd"/><path d="m25 52 65 39 65-39M90 91v75" fill="none" stroke="#f3f7df" stroke-width="1.3"/><path d="M90 15V91m-65 37 65-37 65 37" fill="none" stroke="#194c40" stroke-dasharray="4 5"/><path d="m25 52 65 39v75l-65-38Z" fill="#80a77f" fill-opacity=".7"/></g><circle cx="264" cy="275" r="5" fill="#e4f3bc"/><text x="327" y="315" font-family="Georgia" font-style="italic" font-size="25" fill="#b5cda6">f(x)</text><text x="85" y="91" font-family="Georgia" font-size="26" fill="#d5e7bf" transform="rotate(-12 85 91)">∑</text><g transform="translate(350 42) rotate(12)"><rect width="52" height="52" rx="11" fill="#f3f4dd"/><g fill="#194c40"><circle cx="15" cy="15" r="3"/><circle cx="37" cy="15" r="3"/><circle cx="26" cy="26" r="3"/><circle cx="15" cy="37" r="3"/><circle cx="37" cy="37" r="3"/></g></g><text x="76" y="335" fill="#bfd4b8" font-size="11" font-family="monospace">OBSERVAR → CONJECTURAR → DESCOBRIR</text></svg></div></section><div class="intro-row"><span><b>✳</b> Feito para ensinar e aprender</span><span><b>↔</b> Interativo, do conceito à descoberta</span><span><b>✓</b> Livre para explorar. Sem cadastro.</span></div><section aria-labelledby="areas-title"><div class="section-title"><div><h2 id="areas-title">Por onde vamos começar?</h2><p>Escolha uma área. Deixe a curiosidade conduzir.</p></div><span>04 áreas de exploração</span></div><div class="cards">${topics.map(([id, title, desc, tags], i) => `<a class="topic-card" href="#${id}"><div class="card-art"><span class="card-number">0${i + 1} /</span>${svgArt(id)}</div><div class="card-body"><h3>${title}</h3><p>${desc}</p><div class="tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div><span class="card-link">Abrir laboratório <span>↗</span></span></div></a>`).join("")}</div></section><section class="teacher-strip"><span class="spark">✳</span><div><h3>Menos respostas prontas. Mais boas perguntas.</h3><p>Cada laboratório traz uma proposta de investigação para levar à sua aula.</p></div><button id="home-guide">Conheça o guia do professor ↗</button></section></div>`;
+  return `<div class="home"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="dot"></span> UM LABORATÓRIO PARA A SALA DE AULA</div><h1>A matemática faz<br>mais sentido quando<br><em>você explora.</em></h1><p>Transforme conceitos em descobertas. Um espaço para professores e alunos experimentarem, juntos.</p><a class="cta" href="#geometria">Começar a explorar <span>↗</span></a></div><div class="hero-art"><svg viewBox="0 0 480 380" aria-hidden="true"><defs><pattern id="gridhero" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#91b79b" stroke-opacity=".13"/></pattern></defs><circle cx="250" cy="190" r="145" fill="none" stroke="#83ab8e" stroke-opacity=".25" stroke-dasharray="3 7"/><path d="M84 280H405M140 330V46" stroke="#81a58c" stroke-opacity=".6"/><path d="M82 111Q218 444 390 76" stroke="#c4d79a" stroke-width="2.5" fill="none"/><g transform="translate(140 58) scale(1.25)"><path d="m90 15 65 37v76l-65 38-65-38V52Z" fill="#d3e9ad" fill-opacity=".8" stroke="#dbefbd"/><path d="m25 52 65 39 65-39M90 91v75" fill="none" stroke="#f3f7df" stroke-width="1.3"/><path d="M90 15V91m-65 37 65-37 65 37" fill="none" stroke="#194c40" stroke-dasharray="4 5"/><path d="m25 52 65 39v75l-65-38Z" fill="#80a77f" fill-opacity=".7"/></g><circle cx="264" cy="275" r="5" fill="#e4f3bc"/><text x="327" y="315" font-family="Georgia" font-style="italic" font-size="25" fill="#b5cda6">f(x)</text><text x="85" y="91" font-family="Georgia" font-size="26" fill="#d5e7bf" transform="rotate(-12 85 91)">∑</text><g transform="translate(350 42) rotate(12)"><rect width="52" height="52" rx="11" fill="#f3f4dd"/><g fill="#194c40"><circle cx="15" cy="15" r="3"/><circle cx="37" cy="15" r="3"/><circle cx="26" cy="26" r="3"/><circle cx="15" cy="37" r="3"/><circle cx="37" cy="37" r="3"/></g></g><text x="76" y="335" fill="#bfd4b8" font-size="11" font-family="monospace">OBSERVAR → CONJECTURAR → DESCOBRIR</text></svg></div></section><div class="intro-row"><span><b>✳</b> Feito para ensinar e aprender</span><span><b>↔</b> Interativo, do conceito à descoberta</span><span><b>✓</b> Livre para explorar. Sem cadastro.</span></div><section aria-labelledby="areas-title"><div class="section-title"><div><h2 id="areas-title">Por onde vamos começar?</h2><p>Escolha uma área. Deixe a curiosidade conduzir.</p></div><span>${String(topics.length).padStart(2, "0")} áreas de exploração</span></div><div class="cards">${topics.map(([id, title, desc, tags], i) => `<a class="topic-card" href="#${id}"><div class="card-art"><span class="card-number">0${i + 1} /</span>${svgArt(id)}</div><div class="card-body"><h3>${title}</h3><p>${desc}</p><div class="tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div><span class="card-link">Abrir laboratório <span>↗</span></span></div></a>`).join("")}</div></section><section class="teacher-strip"><span class="spark">✳</span><div><h3>Menos respostas prontas. Mais boas perguntas.</h3><p>Cada laboratório traz uma proposta de investigação para levar à sua aula.</p></div><button id="home-guide">Conheça o guia do professor ↗</button></section></div>`;
 }
 function lessonPlan() {
   if (current === "geometria" && state.geometry.type !== "cubo") {
@@ -944,9 +933,9 @@ function sanitize() {
 function refreshBranding() {
   const brand = $(".brand");
   brand.setAttribute("aria-label", "Explore a Matemática, início");
-  brand.lastElementChild.innerHTML = "explore a<br><strong>matemática</strong>";
+  brand.lastElementChild.innerHTML = "explore a <strong>matemática</strong>";
   $(".header nav").innerHTML =
-    '<a href="#inicio">Início</a><a href="#funcoes">Funções</a><a href="#geometria">Geometria</a><a href="#estatistica">Estatística</a><a href="#probabilidade">Probabilidade</a>';
+    '<a href="#inicio">Início</a><a href="#funcoes">Funções</a><a href="#geometria">Geo. Espacial</a>';
 
 }
 function render() {

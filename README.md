@@ -1,6 +1,6 @@
 # Explore a Matemática
 
-Versão publicada no GitHub Pages, com geometria espacial e funções revisadas. A migração para o Netlify fica para depois da revisão de estatística e probabilidade.
+Versão publicada no GitHub Pages, com geometria espacial e funções revisadas. O site reúne os laboratórios de Funções e Geometria espacial.
 
 ## Abrir para revisar
 
@@ -78,7 +78,7 @@ As fontes novas ficam em `assets/geometry-workbench-model.js`, `geometry-workben
 
 O diálogo **Sobre o projeto** contém somente os dois parágrafos solicitados, sem links externos.
 
-Estatística e probabilidade permanecem disponíveis com suas funções anteriores, aguardando a próxima rodada de alterações.
+Estatística e probabilidade foram retiradas da navegação e das áreas disponíveis.
 
 ## Editar e verificar
 
