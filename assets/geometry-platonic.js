@@ -19,16 +19,16 @@ const vertices={tetraedro:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],cubo:cube,octa
 vertices.dodecaedro=hull(ico).map(ids=>[0,1,2].map(a=>ids.reduce((v,i)=>v+ico[i][a],0)/ids.length));
 const templates=Object.fromEntries(Object.entries(vertices).map(([key,vertices])=>[key,{vertices,polygons:hull(vertices)}]));
 const truncatedTemplates=new Map();
-function truncatedTemplate(shape){
- if(truncatedTemplates.has(shape))return truncatedTemplates.get(shape);
- const original=templates[shape]||templates.tetraedro,p=original.polygons[0].length,t=1/(2+2*Math.cos(Math.PI/p)),vertices=[],directed=new Map(),neighbors=original.vertices.map(()=>new Set());
+function truncatedTemplate(shape,amount){
+ if(truncatedTemplates.has(shape+amount))return truncatedTemplates.get(shape+amount);
+ const original=templates[shape]||templates.tetraedro,p=original.polygons[0].length,t=amount/(2+2*Math.cos(Math.PI/p)),vertices=[],directed=new Map(),neighbors=original.vertices.map(()=>new Set());
  const cut=(a,b)=>{const key=a+','+b;if(!directed.has(key)){directed.set(key,vertices.length);vertices.push(original.vertices[a].map((v,i)=>v*(1-t)+original.vertices[b][i]*t));}neighbors[a].add(b);return directed.get(key);};
  const polygons=original.polygons.map(face=>face.flatMap((v,i)=>{const next=face[(i+1)%face.length];return[cut(v,next),cut(next,v)];}));
  original.vertices.forEach((center,i)=>{const ids=[...neighbors[i]].map(j=>cut(i,j)),normal=unit(center),u=unit(sub(vertices[ids[0]],center)),v=unit(cross(normal,u));ids.sort((a,b)=>Math.atan2(dot(sub(vertices[a],center),v),dot(sub(vertices[a],center),u))-Math.atan2(dot(sub(vertices[b],center),v),dot(sub(vertices[b],center),u)));polygons.push(ids);});
- const result={vertices,polygons};truncatedTemplates.set(shape,result);return result;
+ const result={vertices,polygons};truncatedTemplates.set(shape+amount,result);return result;
 }
 export function platonicModel(shape,a=4,truncated=false){
- const t=truncated?truncatedTemplate(shape):templates[shape]||templates.tetraedro,edge=norm(sub((templates[shape]||templates.tetraedro).vertices[(templates[shape]||templates.tetraedro).polygons[0][0]],(templates[shape]||templates.tetraedro).vertices[(templates[shape]||templates.tetraedro).polygons[0][1]])),vertices=t.vertices.map(p=>p.map(x=>x*a/edge)),edges=new Map();
+ const amount=truncated===true?1:Math.max(0,Math.min(1,Number(truncated)||0)),t=amount>0?truncatedTemplate(shape,amount):templates[shape]||templates.tetraedro,edge=norm(sub((templates[shape]||templates.tetraedro).vertices[(templates[shape]||templates.tetraedro).polygons[0][0]],(templates[shape]||templates.tetraedro).vertices[(templates[shape]||templates.tetraedro).polygons[0][1]])),vertices=t.vertices.map(p=>p.map(x=>x*a/edge)),edges=new Map();
  const faces=t.polygons.map((indices,i)=>{indices.forEach((v,j)=>{const b=indices[(j+1)%indices.length],key=[v,b].sort((a,b)=>a-b).join(',');if(!edges.has(key))edges.set(key,{a:v,b,faces:[]});edges.get(key).faces.push('poly'+i);});return{indices:[...indices],points:indices.map(i=>vertices[i]),id:'poly'+i,group:'lateral',smooth:false};});
  return{vertices,faces,edges:[...edges.values()]};
 }

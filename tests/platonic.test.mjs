@@ -37,3 +37,15 @@ test('truncated Platonic solids have regular edges, closed topology and reduced 
  const saved=sanitizeStudio({...defaults(),tool:'platonic',shape,truncate:true});assert.equal(saved.truncate,true);assert.equal(model(saved).faces.length,F);
  }
 });
+
+test('progressive truncation updates topology and nets preserve areas without overlap',async()=>{
+ const {platonicNet,polygonsOverlap}=await import('../assets/geometry-platonic-net.js');
+ const area=f=>f.points.slice(1,-1).reduce((sum,p,i)=>{const a=f.points[0],b=f.points[i+2],u=p.map((v,j)=>v-a[j]),v=b.map((v,j)=>v-a[j]);return sum+Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])/2;},0);
+ for(const shape of Object.keys(PLATONIC_NAMES))for(const truncation of [0,1,25,50,100]){
+ const s=sanitizeStudio({...defaults(),tool:'platonic',shape,truncate:true,truncation,platonicNet:true}),m=model(s),net=platonicNet(m);
+ assert.equal(s.truncation,truncation);assert.equal(s.platonicNet,true);assert.equal(net.faces.length,m.faces.length);assert.ok(net.vertices.every(p=>p[1]===0));
+ net.faces.forEach((f,i)=>assert.ok(Math.abs(area(f)-area(m.faces[i]))<1e-6));
+ for(let i=0;i<net.faces.length;i++)for(let j=i+1;j<net.faces.length;j++)assert.ok(!polygonsOverlap(net.faces[i].points.map(p=>[p[0],p[2]]),net.faces[j].points.map(p=>[p[0],p[2]])));
+ if(truncation===0)assert.equal(m.faces.length,platonicModel(shape,10).faces.length);
+ }
+});

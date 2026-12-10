@@ -1,0 +1,26 @@
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(v=>v/Math.hypot(...a));
+export function polygonsOverlap(a,b){
+ for(const polygon of [a,b])for(let i=0;i<polygon.length;i++){
+ const p=polygon[i],q=polygon[(i+1)%polygon.length],axis=[p[1]-q[1],q[0]-p[0]],project=ps=>ps.map(p=>dot(p,axis)),aa=project(a),bb=project(b);
+ if(Math.min(Math.max(...aa),Math.max(...bb))-Math.max(Math.min(...aa),Math.min(...bb))<1e-7)return false;
+ }return true;
+}
+const cache=new WeakMap();
+export function platonicNet(m){
+ if(cache.has(m))return cache.get(m);
+ const faces=m.faces,adj=faces.map(()=>[]),edgeMap=new Map();
+ faces.forEach((f,i)=>f.indices.forEach((a,k)=>{const b=f.indices[(k+1)%f.indices.length],key=[a,b].sort((a,b)=>a-b).join(',');if(edgeMap.has(key)){const j=edgeMap.get(key);adj[i].push({j,a,b});adj[j].push({j:i,a,b});}else edgeMap.set(key,i);}));
+ const normal=f=>unit(cross(sub(f.points[1],f.points[0]),sub(f.points[2],f.points[0]))),root=faces[0],origin=root.points[0],u=unit(sub(root.points[1],origin)),v=cross(normal(root),u),placed=new Map([[0,root.points.map(p=>[dot(sub(p,origin),u),dot(sub(p,origin),v)])]]);
+ const candidate=(parent,{j,a,b})=>{
+ const source=faces[j],A=m.vertices[a],B=m.vertices[b],u=unit(sub(B,A)),v=cross(normal(source),u),flat=source.points.map(p=>[dot(sub(p,A),u),dot(sub(p,A),v)]),parentPoints=placed.get(parent),parentFace=faces[parent],p=parentPoints[parentFace.indices.indexOf(a)],q=parentPoints[parentFace.indices.indexOf(b)],d=sub(q,p),length=Math.hypot(...d),mean=parentPoints.reduce((s,x)=>s.map((v,i)=>v+x[i]/parentPoints.length),[0,0]),side=d[0]*(mean[1]-p[1])-d[1]*(mean[0]-p[0]),local=flat.reduce((s,p)=>s+p[1],0),sign=-Math.sign(side)*Math.sign(local);
+ return flat.map(([x,y])=>[p[0]+(d[0]*x-d[1]*y*sign)/length,p[1]+(d[1]*x+d[0]*y*sign)/length]);
+ };
+ let visits=0;
+ function search(){if(placed.size===faces.length)return true;if(++visits>30000)return false;
+ for(const [parent]of placed)for(const edge of adj[parent])if(!placed.has(edge.j)){
+ const points=candidate(parent,edge);if([...placed.values()].some(p=>polygonsOverlap(points,p)))continue;
+ placed.set(edge.j,points);if(search())return true;placed.delete(edge.j);
+ }return false;}
+ if(!search())throw Error('Não foi possível abrir esta planificação. Ajuste o truncamento.');
+ const vertices=[],resultFaces=faces.map((f,i)=>{const points=placed.get(i).map(([x,z])=>[x,0,z]),indices=points.map(p=>{vertices.push(p);return vertices.length-1;});return{...f,points,indices};}),result={vertices,faces:resultFaces,edges:[]};cache.set(m,result);return result;
+}
