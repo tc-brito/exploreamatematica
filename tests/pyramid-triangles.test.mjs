@@ -43,3 +43,11 @@ test('full-height cap has a closed outline and wedge has two radial segments',()
  assert.ok(renderSolid({...s,spherePart:'cap',capHeight:20}).includes('class="complete-cap-outline"'));
  const svg=renderSolid({...s,spherePart:'wedge',wedgeAngle:112});assert.equal((svg.match(/class="wedge-radius"/g)||[]).length,2);
 });
+
+test('wedge and lune angle annotations preserve dragged offsets across angle and visibility changes',()=>{
+ for(const spherePart of ['wedge','lune'])for(const wedgeAngle of [45,112,240]){
+ const s=sanitizeStudio({...defaults(),shape:'esfera',spherePart,wedgeAngle,triangleLabels:{dimTheta:{dx:62,dy:-27}}});
+ const svg=renderSolid(s);assert.ok(svg.includes('data-triangle-label="dimTheta"'));assert.ok(svg.includes('data-triangle-dx="62"'));assert.ok(svg.includes('data-triangle-dy="-27"'));
+ assert.deepEqual(sanitizeStudio({...s,showMeasures:false}).triangleLabels,s.triangleLabels);
+ }
+});

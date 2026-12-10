@@ -2176,7 +2176,7 @@
     if (!net) {
       if (s.showMeasures && s.shape === "esfera" && ["wedge", "lune"].includes(s.spherePart) && s.wedgeAngle < 360) {
         const angle = s.wedgeAngle * Math.PI / 180, r = s.a * 0.4, arc = Array.from({ length: 33 }, (_, i) => [r * Math.cos(angle * i / 32), 0, r * Math.sin(angle * i / 32)]);
-        html += `<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>` + text([r * Math.cos(angle / 2), 0, r * Math.sin(angle / 2)], s.hideAnswers ? "\u03B8" : `\u03B8 = ${s.wedgeAngle}\xB0`, "#65428d", 15, 50);
+        html += `<polyline points="${points(arc)}" fill="none" stroke="#65428d" stroke-width="2"/>` + text([r * Math.cos(angle / 2), 0, r * Math.sin(angle / 2)], s.hideAnswers ? "\u03B8" : `\u03B8 = ${s.wedgeAngle}\xB0`, "#65428d", s.triangleLabels?.dimTheta?.dx ?? 15, s.triangleLabels?.dimTheta?.dy ?? 50, `data-triangle-label="dimTheta" data-triangle-dx="${s.triangleLabels?.dimTheta?.dx ?? 15}" data-triangle-dy="${s.triangleLabels?.dimTheta?.dy ?? 50}" style="cursor:move;pointer-events:all;touch-action:none"`);
       }
       if (s.showMeasures && s.shape === "esfera" && s.spherePart === "cap") {
         const y = s.a - s.capHeight, b = Math.sqrt(Math.max(0, s.a * s.a - y * y));
