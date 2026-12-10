@@ -3219,3 +3219,12 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench.build-workbench .build-tools>.build-export button{min-height:32px;padding:5px 4px;line-height:1.25}
 .geometry-workbench.build-workbench .build-tools>.build-export .small{line-height:1.25}
 @media(pointer:coarse){.geometry-workbench.build-workbench .build-tools button,.geometry-workbench.build-workbench .build-tools select,.geometry-workbench.build-workbench .build-tools input:not([type=range]):not([type=checkbox]),.geometry-workbench.build-workbench .build-tools .axis-toggles .check{min-height:44px}.geometry-workbench.build-workbench .build-tools .task-settings>.control-section>summary{min-height:40px}}
+/* Image dimensions and both download actions share one compact row. */
+.geometry-workbench.build-workbench .build-tools>.build-export{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px 48px;align-items:end;gap:5px 6px}
+.geometry-workbench.build-workbench .build-tools>.build-export h2{grid-column:1/-1;grid-row:1}
+.geometry-workbench.build-workbench .build-tools>.build-export .coordinate-fields{display:contents}
+.geometry-workbench.build-workbench .build-tools>.build-export .studio-field{width:100%;min-width:0;margin:0;font-size:10px;grid-row:2}
+.geometry-workbench.build-workbench .build-tools>.build-export #export-png{grid-column:3;grid-row:2}
+.geometry-workbench.build-workbench .build-tools>.build-export #export-svg{grid-column:4;grid-row:2}
+.geometry-workbench.build-workbench .build-tools>.build-export button{width:100%;min-width:0;padding:5px 3px;font-size:11px;box-sizing:border-box}
+.geometry-workbench.build-workbench .build-tools>.build-export .small{grid-column:1/-1;grid-row:3;margin:0}
