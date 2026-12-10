@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NESTED_TYPES,nestedSolids,positionNestedFaces} from '../assets/geometry-nested.js';
+import {NESTED_TYPES,NESTED_PAIRS,nestedSolids,positionNestedFaces} from '../assets/geometry-nested.js';
 import {defaults,model,sanitizeStudio} from '../assets/geometry-workbench-model.js';
 import {arSolid,solidGLB} from '../assets/geometry-ar-model.js';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
@@ -44,5 +44,24 @@ test('insphere and inscribed cylinder in a cone retain exact tangency for differ
    near(inner.centerY-inner.h/2,-h/2);near(inner.a,outer.a*(1-inner.h/outer.h));
    for(const p of positionNestedFaces(model(inner).faces,inner).flatMap(f=>f.points)){assert.ok(p[1]>=-h/2-1e-7&&p[1]<=h/2+1e-7);assert.ok(Math.hypot(p[0],p[2])<=a*(h/2-p[1])/h+1e-7);}
   }
+ }
+});
+
+test('all twenty ordered pairs stay inside their hosts across bases and proportions',()=>{
+ assert.equal(Object.keys(NESTED_PAIRS).length,20);
+ for(const nested of Object.keys(NESTED_PAIRS))for(const n of [3,4,5,6])for(const nestedRatio of [.2,.7,.95]){
+ const {inner,outer}=nestedSolids({...defaults(),tool:'nested',nested,n,a:5,h:8,nestedRatio});
+ const points=positionNestedFaces(model(inner).faces,inner).flatMap(f=>f.points),tol=1e-6;
+ const outerModel=model(outer),center=outerModel.vertices.reduce((sum,p)=>sum.map((v,i)=>v+p[i]/outerModel.vertices.length),[0,0,0]);
+ for(const p of points){
+ if(outer.shape==='esfera')assert.ok(Math.hypot(...p)<=outer.a+tol,nested);
+ else if(outer.shape==='cilindro'||outer.shape==='cone'){
+ assert.ok(Math.abs(p[1])<=outer.h/2+tol,nested);
+ const r=outer.shape==='cone'?outer.a*(outer.h/2-p[1])/outer.h:outer.a;assert.ok(Math.hypot(p[0],p[2])<=r+tol,nested);
+ }else for(const f of outerModel.faces){
+ const [a,b,c]=f.points,u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]),normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],dot=q=>normal.reduce((sum,v,i)=>sum+v*(q[i]-a[i]),0);
+ assert.ok(dot(p)*Math.sign(dot(center))>=-tol*Math.max(1,Math.hypot(...normal)),nested);
+ }
+ }
  }
 });

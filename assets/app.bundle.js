@@ -1433,13 +1433,57 @@
   }
 
   // outputs/exploracao-matematica/assets/geometry-nested.js
-  var NESTED_HOSTS = { cylinderPrism: "prism", conePrism: "prism", pyramidPrism: "prism", spherePrism: "prism", conePyramid: "pyramid", spherePyramid: "pyramid" };
-  var NESTED_TYPES = Object.fromEntries(Object.entries({ sphereCube: "Esfera inscrita no cubo", cubeSphere: "Cubo inscrito na esfera", cylinderSphere: "Cilindro inscrito na esfera", coneCylinder: "Cone inscrito no cilindro", sphereCylinder: "Esfera inscrita no cilindro", cylinderCube: "Cilindro inscrito no cubo", cubeCylinder: "Cubo inscrito no cilindro", cylinderPrism: "Cilindro inscrito no prisma regular", conePrism: "Cone inscrito no prisma regular", pyramidPrism: "Pir\xE2mide inscrita no prisma regular", spherePrism: "Esfera inscrita no prisma regular", conePyramid: "Cone inscrito na pir\xE2mide regular", spherePyramid: "Esfera inscrita na pir\xE2mide regular", sphereCone: "Esfera inscrita no cone", cylinderCone: "Cilindro inscrito no cone" }).sort((a, b) => a[1].localeCompare(b[1], "pt-BR")));
+  var NESTED_SOLIDS = { prism: "Prisma", cylinder: "Cilindro", pyramid: "Pir\xE2mide", cone: "Cone", sphere: "Esfera" };
+  var NESTED_PAIRS = Object.fromEntries(Object.keys(NESTED_SOLIDS).flatMap((inner) => Object.keys(NESTED_SOLIDS).filter((outer) => outer !== inner).map((outer) => [inner + outer[0].toUpperCase() + outer.slice(1), { inner, outer }])));
+  var NESTED_HOSTS = { cylinderPrism: "prism", conePrism: "prism", pyramidPrism: "prism", spherePrism: "prism", conePyramid: "pyramid", spherePyramid: "pyramid", cylinderPyramid: "pyramid", prismPyramid: "pyramid" };
+  var NESTED_TYPES = Object.fromEntries(Object.entries({ prismCylinder: "Prisma inscrito no cilindro", prismPyramid: "Prisma inscrito na pir\xE2mide", prismCone: "Prisma inscrito no cone", prismSphere: "Prisma inscrito na esfera", cylinderPyramid: "Cilindro inscrito na pir\xE2mide", pyramidCylinder: "Pir\xE2mide inscrita no cilindro", pyramidCone: "Pir\xE2mide inscrita no cone", pyramidSphere: "Pir\xE2mide inscrita na esfera", coneSphere: "Cone inscrito na esfera", sphereCube: "Esfera inscrita no cubo", cubeSphere: "Cubo inscrito na esfera", cylinderSphere: "Cilindro inscrito na esfera", coneCylinder: "Cone inscrito no cilindro", sphereCylinder: "Esfera inscrita no cilindro", cylinderCube: "Cilindro inscrito no cubo", cubeCylinder: "Cubo inscrito no cilindro", cylinderPrism: "Cilindro inscrito no prisma regular", conePrism: "Cone inscrito no prisma regular", pyramidPrism: "Pir\xE2mide inscrita no prisma regular", spherePrism: "Esfera inscrita no prisma regular", conePyramid: "Cone inscrito na pir\xE2mide regular", spherePyramid: "Esfera inscrita na pir\xE2mide regular", sphereCone: "Esfera inscrita no cone", cylinderCone: "Cilindro inscrito no cone" }).sort((a, b) => a[1].localeCompare(b[1], "pt-BR")));
   var positionNestedFaces = (faces, s) => faces.map((f) => ({ ...f, points: f.points.map(([x, y, z]) => [x, y + (s.centerY || 0), z]) }));
   function nestedSolids(s) {
     const R = s.a, n = s.n || 4, ap = R / (2 * Math.tan(Math.PI / n));
     let inner, outer, relation2;
     switch (s.nested) {
+      case "prismCylinder":
+      case "pyramidCylinder": {
+        inner = { shape: s.nested === "prismCylinder" ? "regularPrism" : "regularPyramid", n, a: 2 * R * Math.sin(Math.PI / n) };
+        outer = { shape: "cilindro" };
+        relation2 = "Os v\xE9rtices da base regular tocam a circunfer\xEAncia do cilindro; as alturas coincidem.";
+        break;
+      }
+      case "prismCone": {
+        const H = s.h * s.nestedRatio, r = R * (1 - s.nestedRatio);
+        inner = { shape: "regularPrism", n, a: 2 * r * Math.sin(Math.PI / n), h: H, centerY: -s.h / 2 + H / 2 };
+        outer = { shape: "cone" };
+        relation2 = "Os v\xE9rtices superiores do prisma tocam o cone. A base inferior est\xE1 no plano da base do cone.";
+        break;
+      }
+      case "prismPyramid":
+      case "cylinderPyramid": {
+        const t = s.nestedRatio, H = s.h * t;
+        inner = { shape: s.nested === "prismPyramid" ? "regularPrism" : "cilindro", n, a: (s.nested === "prismPyramid" ? R : ap) * (1 - t), h: H, centerY: -s.h / 2 + H / 2 };
+        outer = { shape: "regularPyramid", n };
+        relation2 = "O s\xF3lido apoia-se na base da pir\xE2mide e toca suas faces na se\xE7\xE3o superior, por semelhan\xE7a.";
+        break;
+      }
+      case "pyramidCone":
+        inner = { shape: "regularPyramid", n, a: 2 * R * Math.sin(Math.PI / n) };
+        outer = { shape: "cone" };
+        relation2 = "A pir\xE2mide compartilha o v\xE9rtice e a altura do cone, com os v\xE9rtices da base na circunfer\xEAncia.";
+        break;
+      case "prismSphere": {
+        const half = R * s.nestedRatio, r = Math.sqrt(R * R - half * half);
+        inner = { shape: "regularPrism", n, a: 2 * r * Math.sin(Math.PI / n), h: 2 * half };
+        outer = { shape: "esfera" };
+        relation2 = "Todos os v\xE9rtices do prisma pertencem \xE0 esfera: R\xB2 = \u03C1\xB2 + (h/2)\xB2.";
+        break;
+      }
+      case "pyramidSphere":
+      case "coneSphere": {
+        const y = -R * s.nestedRatio, r = Math.sqrt(R * R - y * y), H = R - y;
+        inner = { shape: s.nested === "pyramidSphere" ? "regularPyramid" : "cone", n, a: s.nested === "pyramidSphere" ? 2 * r * Math.sin(Math.PI / n) : r, h: H, centerY: (R + y) / 2 };
+        outer = { shape: "esfera" };
+        relation2 = "O v\xE9rtice superior e a borda da base pertencem \xE0 esfera; a altura e o raio obedecem \xE0 se\xE7\xE3o circular.";
+        break;
+      }
       case "sphereCone": {
         const g = Math.hypot(R, s.h), r = R * s.h / (R + g);
         inner = { shape: "esfera", a: r, centerY: -s.h / 2 + r };
@@ -2935,9 +2979,9 @@
     const cp = constructionPoints(s), names2 = Object.fromEntries(cp.map((p, i) => [i, pointName(s, i)]));
     let controls = s.mode === "explore" ? sel("studio-tool", "Experi\xEAncia", TOOLS, s.tool) : "";
     if (!nestedTool && !["cavalieri", "revolution"].includes(s.tool) && s.shape === "esfera") controls += sel("studio-spherePart", "Parte da esfera", SPHERE_PARTS, s.spherePart);
-    const polygonNested = nestedTool && Object.hasOwn(NESTED_HOSTS, s.nested);
+    const polygonNested = nestedTool && /prism|pyramid/i.test(s.nested), nestedPair = NESTED_PAIRS[s.nested] || { inner: "cylinder", outer: "sphere" };
     const fixedSize = !nestedTool && ["cubo", "esfera"].includes(s.shape) && s.tool !== "cavalieri";
-    if (s.tool !== "platonic") controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${fixedSize ? "" : range2("studio-a", nestedTool ? polygonNested ? "Lado da base (a)" : "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && ["wedge", "lune"].includes(s.spherePart) ? range2("studio-wedgeAngle", s.spherePart === "lune" ? "\xC2ngulo do fuso" : "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? ["coneCylinder", "sphereCone", "cylinderCone"].includes(s.nested) || polygonNested && s.nested !== "spherePrism" : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.tool !== "platonic" ? slantRange(s, "studio-g") : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${polygonNested || !nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
+    if (s.tool !== "platonic") controls += `<div class="control-section dimension-controls"><h2>Dimens\xF5es</h2>${fixedSize ? "" : range2("studio-a", nestedTool ? ["prism", "pyramid"].includes(nestedPair.outer) ? "Lado da base (a)" : "Raio de refer\xEAncia (R)" : s.shape === "esfera" && s.spherePart !== "whole" ? "Raio da esfera (R)" : isRound(s) ? "Raio (r)" : s.shape === "cubo" || isPlatonic(s) ? "Aresta (a)" : "Lado da base (a)", s.a, 0.5, 20, 0.1)}${!nestedTool && s.shape === "esfera" && s.spherePart === "cap" ? range2("studio-capHeight", "Altura da calota (h)", s.capHeight, 0.05, 2 * s.a, 0.05) : ""}${!nestedTool && s.shape === "esfera" && ["wedge", "lune"].includes(s.spherePart) ? range2("studio-wedgeAngle", s.spherePart === "lune" ? "\xC2ngulo do fuso" : "\xC2ngulo da cunha", s.wedgeAngle, 1, 360, 1, "\xB0") : ""}${(nestedTool ? !s.nested.endsWith("Sphere") && !["sphereCylinder", "spherePrism", "sphereCube", "cubeCylinder", "cylinderCube"].includes(s.nested) : !isPlatonic(s) && !["cubo", "esfera"].includes(s.shape)) ? range2("studio-h", "Altura (h)", s.h, 0.5, 20, 0.1) : ""}${!nestedTool && s.tool !== "platonic" ? slantRange(s, "studio-g") : ""}${!nestedTool && s.shape === "prisma" ? range2("studio-b", "Largura (b)", s.b, 0.5, 20, 0.1) : ""}${polygonNested || !nestedTool && s.shape.startsWith("regular") ? sel("studio-n", "Base", { 3: "Triangular", 4: "Quadrada", 5: "Pentagonal", 6: "Hexagonal" }, s.n) : ""}${!nestedTool && isPyramid(s) ? check2("studio-frustum", "Tronco", s.frustum) : ""}${!nestedTool && s.frustum && isPyramid(s) ? range2("studio-top", s.shape === "cone" ? "Raio menor (r)" : "Lado menor (b)", s.top, 0.1, s.a, 0.1) : ""}</div>`;
     if (s.mode === "explore" && s.shape === "regularPyramid" && s.n === 4 && !s.frustum && !["nested", "cavalieri", "platonic"].includes(s.tool)) controls += `<div class="control-section task-adjustments pyramid-triangle-controls"><h2>Tri\xE2ngulos not\xE1veis</h2>${check2("studio-triangleApothem", "Tri\xE2ngulo 1", s.triangleApothem)}${check2("studio-triangleVertex", "Tri\xE2ngulo 2", s.triangleVertex)}${check2("studio-triangleFace", "Tri\xE2ngulo 3", s.triangleFace)}</div>`;
     if (s.tool === "platonic") {
       const m = platonicModel(s.shape, s.a);
@@ -2949,7 +2993,7 @@
       if (s.tool === "decompose") controls += sel("studio-highlight", "Destacar regi\xE3o", { all: "S\xF3lido completo", base: "Bases", lateral: "Superf\xEDcie lateral", volume: "Volume" }, s.highlight);
       if (s.tool === "slice") controls += `<div class="control-section task-adjustments"><h2>Posi\xE7\xE3o do plano</h2>${range2("studio-tilt", "Inclina\xE7\xE3o", s.tilt, -90, 90, 1, "\xB0")}${range2("studio-azimuth", "Dire\xE7\xE3o", s.azimuth, -180, 180, 1, "\xB0")}${range2("studio-offset", "Deslocamento relativo", s.offset, -1, 1, 0.01)}<p class="small">0 atravessa o centro; \u22121 e 1 s\xE3o planos de apoio. A se\xE7\xE3o aparece isolada ao lado.</p></div>`;
       if (s.tool === "scale") controls += `<div class="control-section"><h2>Fator de semelhan\xE7a</h2>${range2("studio-k", "Fator k", s.k, 0.25, 3, 0.05)}<p class="small">Todos os comprimentos, inclusive as bases de um tronco, s\xE3o multiplicados por k.</p></div>`;
-      if (s.tool === "nested") controls += `<div class="control-section task-adjustments"><h2>Rela\xE7\xE3o entre s\xF3lidos</h2>${sel("studio-nested", "Constru\xE7\xE3o", NESTED_TYPES, s.nested)}${["cylinderSphere", "cylinderCone"].includes(s.nested) ? range2("studio-nestedRatio", s.nested === "cylinderCone" ? "Altura do cilindro / altura do cone" : "Meia altura / raio da esfera", s.nestedRatio, 0.1, 0.95, 0.01) : ""}<p class="small">${esc(nestedSolids(s).relation)}</p></div>`;
+      if (s.tool === "nested") controls += `<div class="control-section task-adjustments"><h2>Rela\xE7\xE3o entre s\xF3lidos</h2>${sel("nested-inner", "S\xF3lido inscrito", NESTED_SOLIDS, nestedPair.inner)}${sel("nested-outer", "S\xF3lido externo", Object.fromEntries(Object.entries(NESTED_SOLIDS).filter(([key]) => key !== nestedPair.inner)), nestedPair.outer)}${["cylinderSphere", "cylinderCone", "cylinderPyramid", "prismPyramid", "prismCone", "prismSphere", "pyramidSphere", "coneSphere"].includes(s.nested) ? range2("studio-nestedRatio", "Propor\xE7\xE3o do s\xF3lido inscrito", s.nestedRatio, 0.1, 0.95, 0.01) : ""}<p class="small">${esc(nestedSolids(s).relation)}</p></div>`;
       if (s.tool === "cavalieri") controls += `<div class="control-section task-adjustments"><h2>Se\xE7\xF5es correspondentes</h2>${sel("studio-cavalieri", "Experimento", { shear: "Prisma reto e prisma obl\xEDquo", cone: "Cilindro e cone: \xE1reas diferentes" }, s.cavalieri)}${range2("studio-level", "Altura do corte (t/h)", s.level, 0, 1, 0.01)}${s.cavalieri === "shear" ? range2("studio-shear", "Deslocamento do topo", s.shear, -8, 8, 0.1) : ""}</div>`;
     }
     if (s.mode === "build") controls += `<section class="control-section build-construction"><h2>Construir</h2><div class="build-tool-buttons" role="group" aria-label="Ferramentas de constru\xE7\xE3o">${[["segment", "Segmento"], ["plane", "Plano"], ["angle", "\xC2ngulo"]].map(([key, name]) => `<button data-build-tool="${key}" aria-pressed="${s.construction === key}">${name}</button>`).join("")}${button("open-coordinate-point", "Coordenadas")}</div><div hidden>${sel("studio-construction", "Ferramenta", { segment: "Segmento", plane: "Plano", angle: "\xC2ngulo" }, s.construction)}</div><p class="small" id="selection-hint"></p><div class="build-action-row">${sel("point-a", "Primeiro ponto", names2, 0)}${sel("point-b", s.construction === "angle" ? "V\xE9rtice do \xE2ngulo" : "Segundo ponto", names2, 1)}${s.construction !== "segment" ? sel("point-c", "Terceiro ponto", names2, 2) : ""}${button("create-construction", { segment: "Criar segmento", plane: "Criar plano", angle: "Criar \xE2ngulo" }[s.construction], 'class="primary"')}${button("clear-selection", "Limpar sele\xE7\xE3o")}</div></section><details id="coordinate-point-row" class="control-section build-row"><summary>Ponto por coordenadas</summary><div class="build-action-row">${field("point-x", "x", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-y", "y", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-z", "z", 0, "number", 'min="-100" max="100" step=".1"')}${field("point-name", "Nome do ponto", "P")}${button("add-point", "Adicionar ponto")}</div></details>`;
@@ -3075,6 +3119,14 @@
         s.showLabels = true;
       }
       s.selected = [];
+      remount();
+    });
+    for (const id of ["nested-inner", "nested-outer"]) on(id, "change", (e) => {
+      const current2 = NESTED_PAIRS[s.nested] || { inner: "cylinder", outer: "sphere" }, inner = id === "nested-inner" ? e.target.value : current2.inner;
+      let outer = id === "nested-outer" ? e.target.value : current2.outer;
+      if (inner === outer) outer = Object.keys(NESTED_SOLIDS).find((k) => k !== inner);
+      s.nested = inner + outer[0].toUpperCase() + outer.slice(1);
+      s.face = "";
       remount();
     });
     for (const key of ["tool", "shape", "n", "secondN", "frustum", "second", "nested", "cavalieri", "construction", "highlight", "palette", "revolutionAxis", "spherePart"]) on("studio-" + key, key === "frustum" ? "change" : "change", (e) => {
