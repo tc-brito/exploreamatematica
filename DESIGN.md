@@ -273,3 +273,5 @@ Por partes compacta expressão e limites ao lado dos rótulos; Composição e In
 Função de origem coloca coeficiente, descrição, valor e animação na mesma linha, com slider abaixo. Comparar funções aproxima expressão, visibilidade e remoção. Regras apenas no desktop com ponteiro preciso.
 
 Janela do gráfico usa limites em linhas com valor à direita; posições dos eixos mantêm rótulo e setas na mesma linha; pontos especiais alinham tipo e seleção. Divisórias e espaçamentos seguem os demais controles. Exclusivo do desktop com ponteiro preciso.
+
+Gráfico para avaliações usa rótulos e campos lado a lado no desktop: domínio, espessura, eixos, coordenadas e tamanho físico. Campos numéricos compactos e alinhados; opções e botões mantêm função e acessibilidade. Celular preservado.

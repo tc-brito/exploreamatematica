@@ -3525,3 +3525,22 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-controls :is(.text-positions,#special-panel)>p.small { margin:8px 0 0; line-height:1.5; }
  .function-controls #special-results .special-result { min-height:32px; padding:6px 8px; margin-top:6px; }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ .function-controls:has(#points-panel) .field-grid { grid-template-columns:1fr; gap:8px; }
+ .function-controls:has(#points-panel) .field { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0; }
+ .function-controls:has(#points-panel) .field>span { flex:1; min-width:0; margin:0; line-height:1.4; }
+ .function-controls:has(#points-panel) .field :is(input,select) { flex:none; width:56%; min-width:0; min-height:32px; padding:4px 6px; }
+ .function-controls:has(#points-panel) .field input[type=number] { width:88px; text-align:center; font-variant-numeric:tabular-nums; }
+ .function-controls:has(#points-panel) .field-grid .field { margin:0; }
+ .function-controls:has(#points-panel) .expression-row { padding:10px 0; margin:0; }
+ .function-controls:has(#points-panel) .expression-field input { min-height:32px; padding:5px 6px; }
+ .function-controls:has(#points-panel) .expression-switches { flex-wrap:wrap; gap:6px 10px; padding:4px 0; }
+ .function-controls:has(#points-panel) .equation-domain { grid-template-columns:1fr 1fr; gap:4px 8px; }
+ .function-controls:has(#points-panel) .equation-domain>span { grid-column:1 / -1; }
+ .function-controls:has(#points-panel) .equation-domain .field { gap:4px; margin:0; }
+ .function-controls:has(#points-panel) .equation-domain .field input { flex:1; width:0; }
+ .function-controls:has(#points-panel) .wide-button { min-height:32px; padding:5px 8px; }
+ .function-controls:has(#points-panel) .check { gap:6px; margin:6px 0; line-height:1.4; }
+ .function-controls:has(#points-panel) .small { margin:8px 0; line-height:1.5; }
+}
