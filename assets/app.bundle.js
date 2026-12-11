@@ -1,5 +1,5 @@
 (() => {
-  // outputs/exploracao-matematica/assets/view-tools.js
+  // assets/view-tools.js
   var expandIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>`;
   var collapseIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></svg>`;
   var expandButton = () => `<button id="expand-stage" title="Expandir visualiza\xE7\xE3o" aria-label="Expandir visualiza\xE7\xE3o" aria-pressed="false">${expandIcon}</button>`;
@@ -53,7 +53,7 @@
       if (active && !document.fullscreenElement) finish();
     };
     const key = (e) => {
-      if (!active) return;
+      if (!active || target.querySelector("dialog[open]")) return;
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -103,7 +103,7 @@
     button2.onclick = () => set(!document.documentElement.classList.contains("high-contrast"));
   }
 
-  // outputs/exploracao-matematica/assets/math.js
+  // assets/math.js
   var choose = (n, k) => {
     if (k < 0 || k > n) return 0;
     let r = 1;
@@ -301,7 +301,7 @@
     return { vertices: vertices2, faces, poly: false };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-model.js
+  // assets/geometry-model.js
   var SOLID_NAMES = {
     cubo: "Cubo",
     prisma: "Prisma retangular",
@@ -837,7 +837,7 @@
     );
   }
 
-  // outputs/exploracao-matematica/assets/function-math.js
+  // assets/function-math.js
   var PALETTE = [
     ["#111111", "Preto"],
     ["#2563eb", "Azul"],
@@ -1395,7 +1395,7 @@
     return { min: Math.min(...values), max: Math.max(...values) };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-appearance.js
+  // assets/geometry-appearance.js
   var SOLID_PALETTES = { didactic: "Bases e faces", green: "Verde", blue: "Azul", amber: "\xC2mbar", purple: "Violeta", teal: "Turquesa", custom: "Personalizada" };
   var colors = { green: "#70a58a", blue: "#619bc6", amber: "#e3a24a", purple: "#a68ac7", teal: "#54a8a1" };
   var lateral = ["#619bc6", "#e3a24a", "#a68ac7", "#54a8a1", "#b0bd6f", "#c78264"];
@@ -1432,7 +1432,7 @@
     return [...edges.values()].filter((e) => e.normals.length === 1 || e.normals.some((n) => Math.abs(dot(n, e.normals[0])) < Math.cos(0.25))).map(({ p, q }) => [p, q]);
   }
 
-  // outputs/exploracao-matematica/assets/geometry-nested.js
+  // assets/geometry-nested.js
   var NESTED_SOLIDS = { prism: "Prisma", cylinder: "Cilindro", pyramid: "Pir\xE2mide", cone: "Cone", sphere: "Esfera" };
   var NESTED_PAIRS = Object.fromEntries(Object.keys(NESTED_SOLIDS).flatMap((inner) => Object.keys(NESTED_SOLIDS).filter((outer) => outer !== inner).map((outer) => [inner + outer[0].toUpperCase() + outer.slice(1), { inner, outer }])));
   var NESTED_HOSTS = { cylinderPrism: "prism", conePrism: "prism", pyramidPrism: "prism", spherePrism: "prism", conePyramid: "pyramid", spherePyramid: "pyramid", cylinderPyramid: "pyramid", prismPyramid: "pyramid" };
@@ -1571,7 +1571,7 @@
     return { inner: { ...clean, ...inner }, outer: { ...clean, ...outer }, name: NESTED_TYPES[s.nested] || NESTED_TYPES.sphereCube, relation: relation2 };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-platonic.js
+  // assets/geometry-platonic.js
   var PLATONIC_NAMES = { tetraedro: "Tetraedro", cubo: "Cubo \xB7 Hexaedro", octaedro: "Octaedro", dodecaedro: "Dodecaedro", icosaedro: "Icosaedro" };
   var sub2 = (a, b) => a.map((x, i) => x - b[i]);
   var dot2 = (a, b) => a.reduce((v2, x, i) => v2 + x * b[i], 0);
@@ -1653,7 +1653,7 @@
     return { base: 0, topBase: 0, perimeter: 0, apothem: 0, g: 0, lateral: area, area, volume: Math.abs(volume), height: Math.max(...m.vertices.map((p) => p[1])) - Math.min(...m.vertices.map((p) => p[1])) };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-workbench-model.js
+  // assets/geometry-workbench-model.js
   var sub3 = (a, b) => a.map((x, i) => x - b[i]);
   var dot3 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0);
   var unit2 = (v2) => scale(v2, 1 / (norm(v2) || 1));
@@ -2039,7 +2039,7 @@
     return true;
   }
 
-  // outputs/exploracao-matematica/assets/geometry-pyramid-triangles.js
+  // assets/geometry-pyramid-triangles.js
   function notableTriangles(s) {
     if (s.mode !== "explore" || s.shape !== "regularPyramid" || s.n !== 4 || s.frustum || ["nested", "cavalieri", "platonic"].includes(s.tool)) return [];
     const base = regularBase(s.a, 4, -s.h / 2), O = [0, -s.h / 2, 0], E = [0, s.h / 2, 0];
@@ -2055,7 +2055,7 @@
     ].filter((t) => s[t.key]);
   }
 
-  // outputs/exploracao-matematica/assets/geometry-reference.js
+  // assets/geometry-reference.js
   function referenceOrigin(s) {
     if (s.mode !== "build") return [0, 0, 0];
     if (s.axisOrigin === "center" || s.shape === "esfera") return [0, 0, 0];
@@ -2089,7 +2089,7 @@
     return { extent, grid, axes, origin };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-workbench-render.js
+  // assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var radicalSVG = (label) => esc(label).replace(/√([0-9]+)/g, (_, n) => `\u221A<tspan text-decoration="overline" style="text-decoration:overline;text-decoration-skip-ink:none">${n}</tspan>`);
   function faceName(f) {
@@ -2422,7 +2422,7 @@
     return out;
   }
 
-  // outputs/exploracao-matematica/assets/geometry-motion.js
+  // assets/geometry-motion.js
   var revolutionShape = (s) => ["cilindro", "cone", "esfera"].includes(s.shape) ? s.shape : "cilindro";
   function revolutionModel(s) {
     const faces = revolutionMesh(revolutionShape(s), s.a, s.h, s.revolutionAngle, s.revolutionAxis, s.frustum && s.shape === "cone" ? s.top : 0).map((f, i) => ({ ...f, points: f.points.map((p) => p.map((v2) => Math.abs(v2) < 1e-9 ? 0 : v2)), id: "revolution" + i, group: f.cut ? "cut" : "lateral" }));
@@ -2474,7 +2474,7 @@
     return html;
   }
 
-  // outputs/exploracao-matematica/assets/geometry-ar-model.js
+  // assets/geometry-ar-model.js
   var AR_UNIT_METERS = 0.05;
   function arSolid(geometry2) {
     const studio = geometry2.studio;
@@ -2639,7 +2639,7 @@
     return out;
   }
 
-  // outputs/exploracao-matematica/assets/geometry-ar.js
+  // assets/geometry-ar.js
   var viewerPromise;
   function loadViewer() {
     if (customElements.get("model-viewer")) return Promise.resolve();
@@ -2847,7 +2847,7 @@
     };
   }
 
-  // outputs/exploracao-matematica/assets/geometry-platonic-net.js
+  // assets/geometry-platonic-net.js
   var sub5 = (a, b) => a.map((v2, i) => v2 - b[i]);
   var dot5 = (a, b) => a.reduce((s, v2, i) => s + v2 * b[i], 0);
   var cross5 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -2935,7 +2935,7 @@
     return { value: p <= 100 ? p : 200 - p, direction: p < 100 ? 1 : -1 };
   }
 
-  // outputs/exploracao-matematica/assets/plot-utils.js
+  // assets/plot-utils.js
   function cmToPixels(cm, dpi = 96) {
     return Math.round(cm * dpi / 2.54);
   }
@@ -3029,7 +3029,7 @@
     );
   }
 
-  // outputs/exploracao-matematica/assets/geometry-workbench.js
+  // assets/geometry-workbench.js
   var TOOLS = EXPERIENCES;
   var expandedTransfer = null;
   var MODES = { explore: "Explorar", build: "Construir" };
@@ -4094,11 +4094,11 @@
     };
   }
 
-  // outputs/exploracao-matematica/assets/solid-formulas.js
+  // assets/solid-formulas.js
   var v = (x) => `<mi>${x}</mi>`;
   var pi = v("\u03C0");
 
-  // outputs/exploracao-matematica/assets/geometry-lab.js
+  // assets/geometry-lab.js
   function mountGeometry(ctx) {
     const cleanup = mountWorkbench(ctx), removeAR = bindGeometryAR(ctx);
     return () => {
@@ -4107,7 +4107,7 @@
     };
   }
 
-  // outputs/exploracao-matematica/assets/graph-analysis.js
+  // assets/graph-analysis.js
   function findIntersections(curves, view) {
     const points = [], n = 600, span = view.xmax - view.xmin;
     const tolerance = Math.max(1e-10, (view.ymax - view.ymin) * 1e-9);
@@ -4230,7 +4230,7 @@
     return result.sort((a, b) => a.x - b.x);
   }
 
-  // outputs/exploracao-matematica/assets/plot.js
+  // assets/plot.js
   var xml = (s) => String(s).replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
@@ -4725,7 +4725,267 @@
     };
   }
 
-  // outputs/exploracao-matematica/assets/functions-lab.js
+  // assets/functions-ar-model.js
+  function graphARScene(options) {
+    const { xmin, xmax, ymin, ymax } = options;
+    if (![xmin, xmax, ymin, ymax].every(Number.isFinite) || xmin >= xmax || ymin >= ymax)
+      throw Error("A janela do gr\xE1fico n\xE3o \xE9 v\xE1lida para AR.");
+    const g = graphGeometry(options), scale2 = 0.8 / Math.max(g.W, g.H), groups = [];
+    const point = (x, y, z = 0) => [(x - g.left - g.W / 2) * scale2, (g.top + g.H - y) * scale2, z];
+    function group(name, color) {
+      const lines = [];
+      groups.push({ name, color, lines });
+      return (a, b, radius = 8e-4) => {
+        if (Math.hypot(...a.map((v2, i) => v2 - b[i])) > 1e-8) lines.push({ a, b, radius });
+      };
+    }
+    function clip(a, b) {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      let lo = 0, hi = 1;
+      const ps = [-dx, dx, -dy, dy], qs = [a[0] - g.left, g.left + g.W - a[0], a[1] - g.top, g.top + g.H - a[1]];
+      for (let i = 0; i < 4; i++) {
+        if (Math.abs(ps[i]) < 1e-12) {
+          if (qs[i] < 0) return null;
+        } else {
+          const t = qs[i] / ps[i];
+          if (ps[i] < 0) lo = Math.max(lo, t);
+          else hi = Math.min(hi, t);
+          if (lo > hi) return null;
+        }
+      }
+      return [[a[0] + lo * dx, a[1] + lo * dy], [a[0] + hi * dx, a[1] + hi * dy]];
+    }
+    let visible = 0;
+    for (const curve of options.curves || []) {
+      const line = group(curve.label || curve.name || "Fun\xE7\xE3o", curve.color);
+      const fn = (x) => x < (curve.domainMin ?? -Infinity) || x > (curve.domainMax ?? Infinity) ? NaN : curve.fn(x);
+      const path = curvePath(fn, options, curve.breaks || []);
+      let last = null;
+      for (const match of path.matchAll(/([ML])(-?[\d.]+),(-?[\d.]+)/g)) {
+        const next = [+match[2], +match[3]];
+        if (match[1] === "L" && last) {
+          const segment = clip(last, next);
+          if (segment) line(point(...segment[0], 2e-3), point(...segment[1], 2e-3), 14e-4);
+        }
+        last = next;
+      }
+      if (groups.at(-1).lines.length) visible++;
+    }
+    if (!visible) throw Error("Nenhuma curva vis\xEDvel nesta janela. Ative uma fun\xE7\xE3o ou ajuste o zoom e tente novamente.");
+    const grid = group("Malha", "#c7d1ca"), axis = group("Eixos e valores", "#344c43");
+    const step = (span) => {
+      const p = 10 ** Math.floor(Math.log10(span / 8));
+      return [1, 2, 2.5, 5, 10].map((v2) => v2 * p).find((v2) => v2 >= span / 8);
+    };
+    const ticks = (min, max) => {
+      const d = step(max - min), out = [];
+      for (let n = Math.ceil(min / d); n * d <= max + d * 1e-7 && out.length < 20; n++) out.push(Math.abs(n * d) < d * 1e-8 ? 0 : n * d);
+      return out;
+    };
+    const axisX = g.X(Math.max(xmin, Math.min(xmax, 0))), axisY = g.Y(Math.max(ymin, Math.min(ymax, 0)));
+    const glyphs = { 0: [[[0, 0], [1, 0], [1, 2], [0, 2], [0, 0]]], 1: [[[0.2, 1.6], [0.6, 2], [0.6, 0]]], 2: [[[0, 2], [1, 2], [1, 1], [0, 1], [0, 0], [1, 0]]], 3: [[[0, 2], [1, 2], [1, 0], [0, 0]], [[0, 1], [1, 1]]], 4: [[[0, 2], [0, 1], [1, 1]], [[1, 2], [1, 0]]], 5: [[[1, 2], [0, 2], [0, 1], [1, 1], [1, 0], [0, 0]]], 6: [[[1, 2], [0, 2], [0, 0], [1, 0], [1, 1], [0, 1]]], 7: [[[0, 2], [1, 2], [0.2, 0]]], 8: [[[0, 1], [0, 2], [1, 2], [1, 0], [0, 0], [0, 1], [1, 1]]], 9: [[[1, 1], [0, 1], [0, 2], [1, 2], [1, 0], [0, 0]]], "-": [[[0, 1], [1, 1]]], ".": [[[0.4, 0], [0.5, 0]]], x: [[[0, 0], [1, 2]], [[0, 2], [1, 0]]], y: [[[0, 2], [0.5, 1], [1, 2]], [[0.5, 1], [0.5, 0]]], e: [[[1, 2], [0, 2], [0, 0], [1, 0]], [[0, 1], [0.8, 1]]], "+": [[[0, 1], [1, 1]], [[0.5, 0.4], [0.5, 1.6]]] };
+    function label(text, x, y) {
+      const unit4 = 3.6, origin = x - text.length * unit4 * 0.8;
+      for (const [i, char] of [...text].entries()) for (const path of glyphs[char] || []) for (let j = 1; j < path.length; j++) {
+        const at = (p) => point(origin + (i * 1.6 + p[0]) * unit4, y - p[1] * unit4, 1e-3);
+        axis(at(path[j - 1]), at(path[j]), 45e-5);
+      }
+    }
+    const number2 = (n) => Math.abs(n) >= 1e4 || n !== 0 && Math.abs(n) < 1e-3 ? n.toExponential(0) : String(+n.toFixed(4));
+    for (const x of ticks(xmin, xmax)) {
+      const px = g.X(x);
+      if (options.grid !== false && x !== 0) grid(point(px, g.top, -1e-3), point(px, g.top + g.H, -1e-3), 35e-5);
+      axis(point(px, axisY - 3), point(px, axisY + 3), 6e-4);
+      if (x !== 0) label(number2(x), px, axisY + 16);
+    }
+    for (const y of ticks(ymin, ymax)) {
+      const py = g.Y(y);
+      if (options.grid !== false && y !== 0) grid(point(g.left, py, -1e-3), point(g.left + g.W, py, -1e-3), 35e-5);
+      axis(point(axisX - 3, py), point(axisX + 3, py), 6e-4);
+      if (y !== 0) label(number2(y), axisX - 18, py + 4);
+    }
+    axis(point(g.left, axisY), point(g.left + g.W, axisY));
+    axis(point(axisX, g.top), point(axisX, g.top + g.H));
+    for (const dy of [-4, 4]) axis(point(g.left + g.W - 8, axisY + dy), point(g.left + g.W, axisY));
+    for (const dx of [-4, 4]) axis(point(axisX + dx, g.top + 8), point(axisX, g.top));
+    label("x", g.left + g.W + 12, axisY + 4);
+    label("y", axisX, g.top - 8);
+    return { name: "Gr\xE1fico de fun\xE7\xF5es", groups: groups.filter((g2) => g2.lines.length) };
+  }
+  function graphGLB(options) {
+    const scene = graphARScene(options), buffers = [], json = { asset: { version: "2.0", generator: "Explore a Matem\xE1tica" }, extensionsUsed: ["KHR_materials_unlit"], scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: scene.name }], meshes: [{ primitives: [] }], materials: [], buffers: [{ byteLength: 0 }], bufferViews: [], accessors: [] };
+    let offset = 0;
+    for (const group of scene.groups) {
+      const positions = [], normals = [], min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+      for (const { a, b, radius } of group.lines) {
+        const dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy), u = [-dy / length, dx / length, 0];
+        const radial = (i) => [u[0] * Math.cos(i * Math.PI / 3), u[1] * Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)];
+        for (let i = 0; i < 6; i++) {
+          const n = radial(i), m = radial(i + 1);
+          for (const [p, normal] of [[a, n], [b, n], [b, m], [a, n], [b, m], [a, m]]) {
+            const q = p.map((v2, k) => v2 + normal[k] * radius);
+            positions.push(...q);
+            normals.push(...normal);
+            q.forEach((v2, k) => {
+              min[k] = Math.min(min[k], v2);
+              max[k] = Math.max(max[k], v2);
+            });
+          }
+        }
+      }
+      const view2 = json.bufferViews.length, accessor = json.accessors.length;
+      for (const data of [positions, normals]) {
+        const bytes = new Float32Array(data);
+        buffers.push(bytes);
+        json.bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: bytes.byteLength, target: 34962 });
+        offset += bytes.byteLength;
+      }
+      json.accessors.push({ bufferView: view2, componentType: 5126, count: positions.length / 3, type: "VEC3", min, max }, { bufferView: view2 + 1, componentType: 5126, count: normals.length / 3, type: "VEC3" });
+      const color = /^#[\da-f]{6}$/i.test(group.color) ? group.color : "#2463eb", linear = (v2) => v2 <= 0.04045 ? v2 / 12.92 : ((v2 + 0.055) / 1.055) ** 2.4;
+      json.materials.push({ name: group.name, doubleSided: true, extensions: { KHR_materials_unlit: {} }, pbrMetallicRoughness: { baseColorFactor: [...[1, 3, 5].map((i) => linear(parseInt(color.slice(i, i + 2), 16) / 255)), 1], metallicFactor: 0, roughnessFactor: 1 } });
+      json.meshes[0].primitives.push({ attributes: { POSITION: accessor, NORMAL: accessor + 1 }, material: json.materials.length - 1, mode: 4 });
+    }
+    json.buffers[0].byteLength = offset;
+    const text = new TextEncoder().encode(JSON.stringify(json)), size = Math.ceil(text.length / 4) * 4, out = new Uint8Array(28 + size + offset), view = new DataView(out.buffer);
+    view.setUint32(0, 1179937895, true);
+    view.setUint32(4, 2, true);
+    view.setUint32(8, out.length, true);
+    view.setUint32(12, size, true);
+    view.setUint32(16, 1313821514, true);
+    out.fill(32, 20, 20 + size);
+    out.set(text, 20);
+    let at = 20 + size;
+    view.setUint32(at, offset, true);
+    view.setUint32(at + 4, 5130562, true);
+    at += 8;
+    for (const data of buffers) {
+      out.set(new Uint8Array(data.buffer), at);
+      at += data.byteLength;
+    }
+    return out;
+  }
+
+  // assets/functions-ar.js
+  function bindFunctionsAR({ getOptions, state: state2, beforeOpen }) {
+    const button2 = document.querySelector("#functions-ar");
+    let dialog = null, blobURL = null, disposed = false, supportTimer = 0;
+    function close() {
+      clearInterval(supportTimer);
+      if (dialog) {
+        const d = dialog;
+        dialog = null;
+        if (d.open) d.close();
+        d.remove();
+      }
+      if (blobURL) {
+        URL.revokeObjectURL(blobURL);
+        blobURL = null;
+      }
+      if (!disposed && button2.isConnected) button2.focus({ preventScroll: true });
+    }
+    button2.onclick = async () => {
+      if (dialog) return;
+      beforeOpen?.();
+      const options = getOptions(), snapshot = JSON.stringify(state2);
+      const d = document.createElement("dialog");
+      dialog = d;
+      d.className = "geometry-ar-dialog functions-ar-dialog";
+      d.setAttribute("aria-labelledby", "functions-ar-title");
+      d.innerHTML = '<div class="ar-heading"><h2 id="functions-ar-title">AR \xB7 Fun\xE7\xF5es</h2><button type="button" class="ar-close" aria-label="Fechar AR">Fechar</button></div><p class="ar-status" role="status">Preparando o gr\xE1fico atual\u2026</p><div class="ar-preview"></div><div class="functions-ar-legend" aria-label="Fun\xE7\xF5es no gr\xE1fico"></div><p class="ar-scale-note">O plano cartesiano fica em p\xE9 sobre a superf\xEDcie, com as curvas e a janela atuais. Largura ou altura inicial: 80 cm. Amplie ou reduza com dois dedos.</p><div class="ar-actions"><button type="button" class="ar-launch primary" disabled>AR</button><button type="button" class="ar-copy">Copiar link para celular</button></div>';
+      document.querySelector(".function-lab .stage-column").append(d);
+      d.showModal();
+      d.querySelector(".ar-close").onclick = close;
+      d.addEventListener("cancel", (e) => {
+        e.preventDefault();
+        close();
+      });
+      const status = d.querySelector(".ar-status"), launch = d.querySelector(".ar-launch");
+      const legend = d.querySelector(".functions-ar-legend");
+      for (const curve of options.curves) {
+        const item = document.createElement("span"), dot6 = document.createElement("i");
+        dot6.style.setProperty("--curve-color", curve.color);
+        item.append(dot6, document.createTextNode(curve.label));
+        legend.append(item);
+      }
+      d.querySelector(".ar-copy").onclick = async () => {
+        const url = new URL(location.href);
+        url.hash = "funcoes?s=" + encodeURIComponent(snapshot);
+        try {
+          await navigator.clipboard.writeText(url.href);
+          status.textContent = "Link copiado. Abra no celular e toque em AR.";
+        } catch {
+          let input = d.querySelector(".ar-link");
+          if (!input) {
+            input = document.createElement("input");
+            input.className = "ar-link";
+            input.readOnly = true;
+            input.setAttribute("aria-label", "Link para abrir no celular");
+            d.append(input);
+          }
+          input.value = url.href;
+          input.focus();
+          input.select();
+          status.textContent = "Copie o link abaixo e abra no celular.";
+        }
+      };
+      try {
+        const bytes = graphGLB(options);
+        await loadViewer();
+        if (disposed || dialog !== d) return;
+        blobURL = URL.createObjectURL(new Blob([bytes], { type: "model/gltf-binary" }));
+        const viewer = document.createElement("model-viewer");
+        for (const [key, value] of Object.entries({ ar: "", "ar-modes": "webxr quick-look", "camera-controls": "", "camera-orbit": "0deg 80deg auto", "shadow-intensity": ".3", "ar-placement": "floor", alt: "Gr\xE1fico das fun\xE7\xF5es atuais no plano cartesiano", loading: "eager" })) viewer.setAttribute(key, value);
+        const hidden = document.createElement("span");
+        hidden.slot = "ar-button";
+        viewer.append(hidden);
+        const support = () => {
+          if (dialog !== d) return;
+          launch.disabled = !viewer.canActivateAR;
+          status.textContent = viewer.canActivateAR ? "Toque em AR e aponte para uma mesa ou para o ch\xE3o. Permita o acesso \xE0 c\xE2mera quando solicitado." : "AR indispon\xEDvel neste navegador. Abra o link no Safari do iPhone/iPad ou no Chrome de um Android compat\xEDvel com ARCore. Voc\xEA pode girar o gr\xE1fico nesta pr\xE9via.";
+        };
+        viewer.addEventListener("load", () => {
+          support();
+          let attempts = 0;
+          supportTimer = setInterval(() => {
+            if (dialog !== d || ++attempts > 30) {
+              clearInterval(supportTimer);
+              return;
+            }
+            if (viewer.canActivateAR) {
+              support();
+              clearInterval(supportTimer);
+            }
+          }, 100);
+        });
+        viewer.addEventListener("error", () => {
+          launch.disabled = true;
+          status.textContent = "N\xE3o foi poss\xEDvel mostrar o gr\xE1fico. Feche e toque em AR para tentar novamente.";
+        });
+        viewer.addEventListener("ar-status", (e) => {
+          if (e.detail.status === "failed") status.textContent = "N\xE3o foi poss\xEDvel iniciar AR. Confira a permiss\xE3o da c\xE2mera e use um celular compat\xEDvel.";
+          else if (e.detail.status === "session-started") status.textContent = "Mova o celular devagar para reconhecer uma superf\xEDcie.";
+          else if (e.detail.status === "object-placed") status.textContent = "Gr\xE1fico posicionado. Caminhe ao redor para observar as curvas.";
+          else if (e.detail.status === "not-presenting") support();
+        });
+        launch.onclick = () => {
+          if (viewer.canActivateAR) viewer.activateAR().catch(() => {
+            status.textContent = "AR n\xE3o iniciou. Verifique as permiss\xF5es e tente novamente.";
+          });
+        };
+        d.querySelector(".ar-preview").append(viewer);
+        viewer.src = blobURL;
+      } catch (error) {
+        if (dialog === d) status.textContent = error.message;
+      }
+    };
+    return () => {
+      disposed = true;
+      close();
+      button2.onclick = null;
+    };
+  }
+
+  // assets/functions-lab.js
   var names = ["f", "g", "h", "p", "q", "r"];
   var field2 = (id, label, value, extra = "") => `<label class="field compact-field" for="${id}"><span>${label}</span><input id="${id}" value="${xml(value)}" ${extra}></label>`;
   var numeric = (id, label, value, extra = "") => field2(id, label, value, 'type="number" step="any" ' + extra);
@@ -4761,8 +5021,8 @@
         (q, i) => `<button class="plot-curve-chip" data-color="${i}" aria-label="Escolher cor de ${names[i]}" aria-expanded="false"><i style="background:${q.color}"></i><span id="chip-label-${i}">${names[i]}(x)</span></button>`
       ).join(
         ""
-      )}</div><div class="plot-zoom">${expandButton()}<button id="graph-minus" aria-label="Reduzir zoom do gr\xE1fico">\u2212</button><button id="graph-reset" aria-label="Restaurar janela do gr\xE1fico">\u21BA</button><button id="graph-plus" aria-label="Ampliar zoom do gr\xE1fico">+</button></div><div id="color-palette" class="plot-palette" hidden role="group" aria-label="Escolha uma cor">${PALETTE.map(([color, label]) => `<button data-palette-color="${color}" style="--swatch:${color}" aria-label="${label}" title="${label}"><i></i></button>`).join("")}<button id="close-palette" aria-label="Fechar cores">\xD7</button></div></div>
- <div class="graph-summary" id="graph-summary"></div><div class="stage graph-stage ${free ? "exam-stage" : ""}"><svg id="function-graph" role="img" tabindex="0" aria-label="Gr\xE1fico de fun\xE7\xF5es"></svg><span class="graph-gesture">Arraste para mover \xB7 Role ou fa\xE7a pin\xE7a para dar zoom \xB7 \xCDm\xE3 nas interse\xE7\xF5es</span></div><div class="export-toolbar"><button id="export-svg">\u2193 SVG vetorial</button><button id="export-png">\u2193 PNG</button></div>`,
+      )}</div><div id="color-palette" class="plot-palette" hidden role="group" aria-label="Escolha uma cor">${PALETTE.map(([color, label]) => `<button data-palette-color="${color}" style="--swatch:${color}" aria-label="${label}" title="${label}"><i></i></button>`).join("")}<button id="close-palette" aria-label="Fechar cores">\xD7</button></div></div>
+ <div class="graph-summary" id="graph-summary"></div><div class="stage graph-stage ${free ? "exam-stage" : ""}"><svg id="function-graph" role="img" tabindex="0" aria-label="Gr\xE1fico de fun\xE7\xF5es"></svg></div><div class="studio-toolbar function-view-toolbar"><span>Arraste para mover \xB7 Role ou fa\xE7a pin\xE7a para dar zoom \xB7 \xCDm\xE3 nas interse\xE7\xF5es</span><div role="group" aria-label="Controles da visualiza\xE7\xE3o"><button id="graph-minus" title="Reduzir zoom" aria-label="Reduzir zoom do gr\xE1fico">\u2212</button><button id="graph-reset" title="Restaurar janela" aria-label="Restaurar janela do gr\xE1fico">\u21BA</button><button id="graph-plus" title="Ampliar zoom" aria-label="Ampliar zoom do gr\xE1fico">+</button>${expandButton()}<button id="functions-ar" title="Ver gr\xE1fico em realidade aumentada" aria-label="Ver gr\xE1fico em realidade aumentada" aria-haspopup="dialog">AR</button></div></div><div class="export-toolbar"><button id="export-svg">\u2193 SVG vetorial</button><button id="export-png">\u2193 PNG</button></div>`,
       nav
     );
     $2(".lab").classList.add("function-lab");
@@ -5364,6 +5624,7 @@
         }
       };
     const removeExpanded = bindExpandedView($2(".stage-column"), $2("#expand-stage"));
+    const removeAR = bindFunctionsAR({ getOptions: () => options, state: s, beforeOpen: stopAll });
     refreshPoints();
     $2("#find-special").onclick = () => {
       const found = findSpecialPoints(
@@ -5403,12 +5664,13 @@
       stopAll();
       removeZoom();
       removePan();
+      removeAR();
       removeExpanded();
       document.removeEventListener("visibilitychange", visibility);
     };
   }
 
-  // outputs/exploracao-matematica/assets/app.js
+  // assets/app.js
   var $ = (s) => document.querySelector(s);
   var fmt = (n, d = 2) => n === null || !Number.isFinite(n) ? "\u2014" : n.toLocaleString("pt-BR", { maximumFractionDigits: d });
   var pct = (n) => n === null ? "indefinida" : fmt(n * 100, 1) + "%";

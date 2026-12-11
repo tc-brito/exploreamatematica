@@ -1,3 +1,4 @@
+import { bindFunctionsAR } from "./functions-ar.js";
 import { expandButton, bindExpandedView } from "./view-tools.js";
 import { findSpecialPoints } from "./graph-analysis.js";
 import {
@@ -88,8 +89,8 @@ export function mountFunctions(ctx) {
       )
       .join(
         "",
-      )}</div><div class="plot-zoom">${expandButton()}<button id="graph-minus" aria-label="Reduzir zoom do gráfico">−</button><button id="graph-reset" aria-label="Restaurar janela do gráfico">↺</button><button id="graph-plus" aria-label="Ampliar zoom do gráfico">+</button></div><div id="color-palette" class="plot-palette" hidden role="group" aria-label="Escolha uma cor">${PALETTE.map(([color, label]) => `<button data-palette-color="${color}" style="--swatch:${color}" aria-label="${label}" title="${label}"><i></i></button>`).join("")}<button id="close-palette" aria-label="Fechar cores">×</button></div></div>
- <div class="graph-summary" id="graph-summary"></div><div class="stage graph-stage ${free ? "exam-stage" : ""}"><svg id="function-graph" role="img" tabindex="0" aria-label="Gráfico de funções"></svg><span class="graph-gesture">Arraste para mover · Role ou faça pinça para dar zoom · Ímã nas interseções</span></div><div class="export-toolbar"><button id="export-svg">↓ SVG vetorial</button><button id="export-png">↓ PNG</button></div>`,
+      )}</div><div id="color-palette" class="plot-palette" hidden role="group" aria-label="Escolha uma cor">${PALETTE.map(([color, label]) => `<button data-palette-color="${color}" style="--swatch:${color}" aria-label="${label}" title="${label}"><i></i></button>`).join("")}<button id="close-palette" aria-label="Fechar cores">×</button></div></div>
+ <div class="graph-summary" id="graph-summary"></div><div class="stage graph-stage ${free ? "exam-stage" : ""}"><svg id="function-graph" role="img" tabindex="0" aria-label="Gráfico de funções"></svg></div><div class="studio-toolbar function-view-toolbar"><span>Arraste para mover · Role ou faça pinça para dar zoom · Ímã nas interseções</span><div role="group" aria-label="Controles da visualização"><button id="graph-minus" title="Reduzir zoom" aria-label="Reduzir zoom do gráfico">−</button><button id="graph-reset" title="Restaurar janela" aria-label="Restaurar janela do gráfico">↺</button><button id="graph-plus" title="Ampliar zoom" aria-label="Ampliar zoom do gráfico">+</button>${expandButton()}<button id="functions-ar" title="Ver gráfico em realidade aumentada" aria-label="Ver gráfico em realidade aumentada" aria-haspopup="dialog">AR</button></div></div><div class="export-toolbar"><button id="export-svg">↓ SVG vetorial</button><button id="export-png">↓ PNG</button></div>`,
     nav,
   );
   $(".lab").classList.add("function-lab");
@@ -732,6 +733,7 @@ export function mountFunctions(ctx) {
       }
     };
   const removeExpanded = bindExpandedView($(".stage-column"), $("#expand-stage"));
+  const removeAR = bindFunctionsAR({ getOptions: () => options, state: s, beforeOpen: stopAll });
   refreshPoints();
   $("#find-special").onclick = () => {
     const found = findSpecialPoints(
@@ -781,6 +783,7 @@ export function mountFunctions(ctx) {
     stopAll();
     removeZoom();
     removePan();
+    removeAR();
     removeExpanded();
     document.removeEventListener("visibilitychange", visibility);
   };

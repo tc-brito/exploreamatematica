@@ -2248,18 +2248,6 @@ body.presenting .controls {
 .plot-curve-chip[aria-expanded="true"] {
   background: #edf3e9;
 }
-.plot-zoom {
-  display: flex;
-  gap: 3px;
-  flex-shrink: 0;
-}
-.plot-zoom button {
-  width: 30px;
-  min-height: 29px;
-  padding: 2px;
-  font-size: 16px;
-  font-weight: 400;
-}
 .plot-palette {
   position: absolute;
   top: 43px;
@@ -3284,3 +3272,25 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .geometry-workbench #fullscreen-control-content.nested-adjustments .radical-options{grid-column:3;grid-row:2;margin:0;gap:2px!important}
 @media(max-width:850px){.geometry-workbench #fullscreen-control-content.nested-adjustments{flex-wrap:wrap}.geometry-workbench #fullscreen-control-content.nested-adjustments .field{flex-grow:1}}
 @media(pointer:coarse){.geometry-workbench #fullscreen-control-content.nested-adjustments select,.geometry-workbench #fullscreen-control-content.nested-adjustments .dimension-number{min-height:44px;height:44px}.geometry-workbench #fullscreen-control-content.nested-adjustments .field{grid-template-rows:18px 44px}}
+
+/* Functions use the same lower viewport toolbar as Geometry. */
+.function-lab .stage.graph-stage { padding-bottom:0; }
+.function-view-toolbar { flex-shrink:0; padding:10px 16px; border-top:1px solid var(--line); border-bottom:0; }
+.function-view-toolbar >span { font-size:12px; line-height:1.5; max-width:52ch; }
+.function-view-toolbar >div { margin-left:auto; flex-shrink:0; }
+.function-view-toolbar button { min-width:44px; min-height:44px; }
+.function-lab .stage.graph-stage #function-graph { display:block; }
+.expanded-visual .function-view-toolbar { background:var(--surface,#fff); }
+.high-contrast .expanded-visual .function-view-toolbar { background:var(--dark-surface,#191b1f); }
+.functions-ar-legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin:12px 0; font-size:14px; }
+.functions-ar-legend span { display:inline-flex; align-items:center; gap:8px; overflow-wrap:anywhere; }
+.functions-ar-legend i { width:10px; height:10px; border-radius:50%; flex-shrink:0; background:var(--curve-color); }
+@media(max-width:640px) {
+  .function-view-toolbar { flex-wrap:wrap; align-items:center; gap:8px; padding:10px 12px; }
+  .function-view-toolbar >span { max-width:none; width:100%; font-size:11px; }
+  .function-view-toolbar >div { gap:6px; }
+}
+
+/* Keep mathematical ink readable without changing the exported curve colors. */
+.high-contrast .functions-ar-dialog .ar-preview { background:#f4f6f2; }
+.functions-ar-legend i { border:1px solid var(--muted); }

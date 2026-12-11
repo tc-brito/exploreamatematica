@@ -48,7 +48,7 @@ export function bindExpandedView(target, button, options = {}) {
     if (active && !document.fullscreenElement) finish();
   };
   const key = (e) => {
-    if (!active) return;
+    if (!active || target.querySelector("dialog[open]")) return;
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopImmediatePropagation();

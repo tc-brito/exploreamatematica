@@ -1,7 +1,7 @@
 import { appearance, SOLID_PALETTES } from './geometry-appearance.js';
 import { arSolid, solidGLB } from './geometry-ar-model.js';
 let viewerPromise;
-function loadViewer() {
+export function loadViewer() {
   if(customElements.get('model-viewer'))return Promise.resolve();
   if(!viewerPromise)viewerPromise=new Promise((resolve,reject)=>{
     const script=document.createElement('script');script.type='module';script.src=new URL('./assets/vendor/model-viewer-4.2.0.min.js',document.baseURI).href;

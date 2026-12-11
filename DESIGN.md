@@ -237,3 +237,10 @@ O frontmatter usa somente os grupos canônicos. Temas são expressos por nomes d
 - Don't usar os tons da interface escura como cores fixas de exportação.
 - Don't sobrepor r, h/2 e R no triângulo auxiliar do cilindro inscrito na esfera.
 - Don't mostrar respostas numéricas na seção quando a ocultação estiver ativa.
+
+
+### Visor de Funções
+
+Funções compartilha a barra inferior de Geometria (`studio-toolbar`): instruções à esquerda e reduzir zoom, restaurar janela, ampliar zoom, expandir e AR à direita. No celular, as instruções ocupam uma linha própria e os botões mantêm alvos de 44px. As cores das curvas permanecem na barra superior e as exportações abaixo da barra de visualização.
+
+AR apresenta as curvas válidas da janela atual como tubos sobre o plano cartesiano, com eixos e valores; a malha acompanha a configuração do gráfico. Usa o mesmo model-viewer local e os modos WebXR/Quick Look de Geometria. A prévia mantém fundo claro nos dois temas para preservar a leitura de curvas pretas sem alterar suas cores. O link para celular conserva a configuração de Funções. A projeção no ambiente depende de aparelho compatível; a prévia permanece disponível no desktop.
