@@ -38,7 +38,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const slider=(key,label,min,max,step=.1)=>`<label>${label} <output data-value="${key}">${values[key]}</output><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"></label>`;
  const transformControl=(key,label,min,max)=>`<div class="transform-control"><div class="transform-control-heading"><label for="transform-${key}"><b>${key}</b><span>${label}</span></label><input id="transform-${key}" data-key="${key}" type="number" step="any" min="${min}" max="${max}" value="${values[key]}" aria-label="Valor de ${key} · ${label}"></div><input data-key="${key}" type="range" min="${min}" max="${max}" step="0.1" value="${values[key]}" aria-label="Ajustar ${key} · ${label}"></div>`;
  function form(){
-  panel.classList.toggle('derivative-exploration',mode==='tangent');panel.classList.toggle('transform-exploration',mode==='transform');panel.classList.toggle('piecewise-exploration',mode==='pieces');
+  panel.classList.toggle('derivative-exploration',mode==='tangent');panel.classList.toggle('transform-exploration',mode==='transform');panel.classList.toggle('piecewise-exploration',mode==='pieces');panel.classList.toggle('integral-exploration',mode==='integral');
   nav.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   fields.innerHTML=mode==='transform'?`${transformControl('a','Escala vertical',-4,4)}${transformControl('b','Escala horizontal',-4,4)}${transformControl('h','Deslocamento horizontal',-10,10)}${transformControl('k','Deslocamento vertical',-10,10)}<button type="button" data-reset>Restaurar transformação</button>`:
   mode==='tangent'?`${numeric('x','Ponto x')}${numeric('delta','Δx da secante')}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative?'checked':''}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>`:
@@ -61,7 +61,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   const el=e.target;if(e.key!=='Enter'||el.tagName!=='INPUT'||['range','checkbox'].includes(el.type))return;
   e.preventDefault();
   if(el.type==='number'&&(el.value===''||!el.checkValidity())){el.reportValidity();return;}
-  if(el.type==='number'&&['x','delta'].includes(el.dataset.key))el.value=Number(el.value).toFixed(4);
+  if(el.type==='number'&&(['x','delta'].includes(el.dataset.key)||mode==='integral'&&['lo','hi'].includes(el.dataset.key)))el.value=Number(el.value).toFixed(4);
   el.dispatchEvent(new Event('input',{bubbles:true}));
   el.blur();
  });
@@ -92,7 +92,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
    }else if(mode==='integral'){
     const {lo,hi,n}=values,{signed,area}=integrate(fn,lo,hi);const count=Math.max(2,Math.min(100,Math.round(n))),a=Math.min(lo,hi),b=Math.max(lo,hi),dx=(b-a)/count;
     let midpoint=0;for(let i=0;i<count;i++){const x=a+i*dx,y=fn(x+dx/2);midpoint+=y*dx;o.shading.push({points:[[x,0],[x,y],[x+dx,y],[x+dx,0]],color:y>=0?'#3e7495':'#b76330'});}
-    o.guides=[...(o.guides||[]),{axis:'x',value:lo},{axis:'x',value:hi}];result.textContent=`Integral com sinal ≈ ${decimal(signed,6)} · Área geométrica ≈ ${decimal(area,6)} · Soma dos ${count} retângulos ≈ ${decimal(lo>hi?-midpoint:midpoint,6)}. Aproximações numéricas.`;
+    o.guides=[...(o.guides||[]),{axis:'x',value:lo},{axis:'x',value:hi}];result.innerHTML=`<span class="integral-label">Integral com sinal</span><strong class="integral-value">≈ ${fourDecimals(signed)}</strong><span class="integral-label">Área geométrica</span><strong class="integral-value">≈ ${fourDecimals(area)}</strong><span class="integral-label">Soma dos ${count} retângulos</span><strong class="integral-value">≈ ${fourDecimals(lo>hi?-midpoint:midpoint)}</strong><span class="integral-note">Aproximações numéricas · ponto médio</span>`;
    }else if(mode==='pieces'){
     const p=piecewise(parts);for(const row of p.rows){add(x=>(x>row.lo||row.left&&x===row.lo)&&(x<row.hi||row.right&&x===row.hi)?row.fn(x):NaN,`P(x): ${row.expression}`);mark(row.lo,row.fn(row.lo),!row.left);mark(row.hi,row.fn(row.hi),!row.right);}
     result.textContent='P(x) reúne os trechos. Círculo vazio: extremidade excluída; preenchido: incluída.';

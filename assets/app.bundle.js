@@ -4933,6 +4933,7 @@
       panel.classList.toggle("derivative-exploration", mode === "tangent");
       panel.classList.toggle("transform-exploration", mode === "transform");
       panel.classList.toggle("piecewise-exploration", mode === "pieces");
+      panel.classList.toggle("integral-exploration", mode === "integral");
       nav.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
       fields.innerHTML = mode === "transform" ? `${transformControl("a", "Escala vertical", -4, 4)}${transformControl("b", "Escala horizontal", -4, 4)}${transformControl("h", "Deslocamento horizontal", -10, 10)}${transformControl("k", "Deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}<span>Arraste as linhas dos limites no gr\xE1fico.</span>` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i + 1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i + 1}" ${parts.length === 1 ? "disabled" : ""}>Remover</button></div><label class="piece-expression">Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="In\xEDcio do trecho ${i + 1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i + 1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composi\xE7\xE3o<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}<span>A linha y = x relaciona a fun\xE7\xE3o \xE0 inversa num\xE9rica.</span>` : "";
     }
@@ -4995,7 +4996,7 @@
         el.reportValidity();
         return;
       }
-      if (el.type === "number" && ["x", "delta"].includes(el.dataset.key)) el.value = Number(el.value).toFixed(4);
+      if (el.type === "number" && (["x", "delta"].includes(el.dataset.key) || mode === "integral" && ["lo", "hi"].includes(el.dataset.key))) el.value = Number(el.value).toFixed(4);
       el.dispatchEvent(new Event("input", { bubbles: true }));
       el.blur();
     });
@@ -5087,7 +5088,7 @@
             o.shading.push({ points: [[x, 0], [x, y], [x + dx, y], [x + dx, 0]], color: y >= 0 ? "#3e7495" : "#b76330" });
           }
           o.guides = [...o.guides || [], { axis: "x", value: lo }, { axis: "x", value: hi }];
-          result.textContent = `Integral com sinal \u2248 ${decimal(signed, 6)} \xB7 \xC1rea geom\xE9trica \u2248 ${decimal(area, 6)} \xB7 Soma dos ${count} ret\xE2ngulos \u2248 ${decimal(lo > hi ? -midpoint : midpoint, 6)}. Aproxima\xE7\xF5es num\xE9ricas.`;
+          result.innerHTML = `<span class="integral-label">Integral com sinal</span><strong class="integral-value">\u2248 ${fourDecimals(signed)}</strong><span class="integral-label">\xC1rea geom\xE9trica</span><strong class="integral-value">\u2248 ${fourDecimals(area)}</strong><span class="integral-label">Soma dos ${count} ret\xE2ngulos</span><strong class="integral-value">\u2248 ${fourDecimals(lo > hi ? -midpoint : midpoint)}</strong><span class="integral-note">Aproxima\xE7\xF5es num\xE9ricas \xB7 ponto m\xE9dio</span>`;
         } else if (mode === "pieces") {
           const p = piecewise(parts);
           for (const row of p.rows) {

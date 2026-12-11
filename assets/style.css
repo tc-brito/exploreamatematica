@@ -3429,3 +3429,24 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .piece-editor .check input { width:16px; height:16px; min-height:0; flex:none; }
  .function-experiments input:not([type=range]):not([type=checkbox]) { border-radius:6px; padding:8px; border:1px solid var(--line); min-height:38px; }
 }
+@media(min-width:901px) and (pointer:fine) {
+ .integral-exploration .exploration-fields>label { text-align:center; }
+ .integral-exploration .exploration-fields>label:has(input[type=range]) { grid-column:1 / -1; max-width:none; }
+ .integral-exploration .exploration-fields input[type=number] { text-align:center; font-variant-numeric:tabular-nums; }
+ .integral-exploration .exploration-fields>span { text-align:center; }
+ .integral-exploration .exploration-result { text-align:center; line-height:1.6; margin-top:12px; }
+ .integral-label { display:block; color:var(--muted); margin-top:10px; }
+ .integral-value { display:block; font-weight:700; font-variant-numeric:tabular-nums; }
+ .integral-note { display:block; color:var(--muted); margin-top:10px; }
+ .transform-exploration .exploration-fields { gap:8px; }
+ .transform-control { border-bottom:0; padding:0; }
+ .function-experiments .transform-control-heading input[type=number] { width:68px; min-height:32px; padding:4px 6px; }
+ .transform-control>input[type=range] { margin:0; min-height:24px; }
+ .function-controls>.function-experiments { border-bottom:0; margin-bottom:0; padding-bottom:12px; }
+ .function-controls>:is(.origin-disclosure,.comparison-disclosure,details.control-section) { margin:0; padding:0; border:0; border-top:1px solid var(--line); }
+ .function-controls>:is(.origin-disclosure,.comparison-disclosure,details.control-section)>summary { display:list-item; font-size:13px; font-weight:700; padding:10px 0; margin:0; line-height:1.45; }
+ .function-controls>.origin-disclosure[open]>summary { margin-bottom:6px; }
+ .function-controls .comparison-disclosure .comparisons { padding-top:2px; margin-top:0; border-top:0; }
+ .function-controls .comparison-disclosure .comparisons>p { margin-top:0; }
+ .function-controls>.origin-disclosure[open],.function-controls>.comparison-disclosure[open],.function-controls>details.control-section[open] { padding-bottom:10px; }
+}
