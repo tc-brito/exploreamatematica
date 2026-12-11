@@ -1,3 +1,4 @@
+import { latexExpression } from "./function-latex.js";
 import { mountExplorations } from "./function-explorations.js";
 import { bindFunctionsAR } from "./functions-ar.js";
 import { expandButton, bindExpandedView } from "./view-tools.js";
@@ -414,13 +415,13 @@ export function mountFunctions(ctx) {
   $("#graph-reset").onclick = resetWindow;
   rows.forEach((q, i) => {
     $("#expression-" + i).oninput = (e) => {
-      q.expression = e.target.value;
+      q.expression = free && matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
       draw();
     };
     $("#expression-" + i).onkeydown = (e) => {
       if (e.key !== "Enter") return;
       e.preventDefault();
-      q.expression = e.target.value;
+      q.expression = free && matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
       draw();
       if (!$("#expression-error-" + i).textContent && q.expression.trim())
         toast("Função aplicada ao gráfico.");
@@ -582,6 +583,13 @@ export function mountFunctions(ctx) {
           $("#apply-size").click();
         }
       };
+    $("#lab-controls").addEventListener("keydown", e => {
+      if(e.key!=="Enter"||e.isComposing||e.defaultPrevented||!matchMedia("(min-width:901px) and (pointer:fine)").matches)return;
+      const el=e.target;if(el.tagName!=="INPUT"||["checkbox","range"].includes(el.type))return;
+      e.preventDefault();if(!el.checkValidity()){el.reportValidity();return;}
+      if(["point-x","point-y","point-label"].includes(el.id)){$("#add-point").click();return;}
+      el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));
+    });
     $("#add-point").onclick = () => {
       try {
         if (f.points.length >= 12) return;

@@ -4162,6 +4162,45 @@
     };
   }
 
+  // outputs/exploracao-matematica/assets/function-latex.js
+  function latexExpression(source) {
+    if (source.length > 240) return source;
+    let s = source.trim().replace(/^\$+|\$+$/g, "").replace(/\\(?:left|right)/g, "").replace(/\\[,;! ]/g, " ");
+    function group(at) {
+      while (/\s/.test(s[at] || "") && at < s.length) at++;
+      if (s[at] !== "{") return null;
+      let depth = 1, end = at + 1;
+      while (end < s.length && depth) {
+        if (s[end] === "{") depth++;
+        if (s[end] === "}") depth--;
+        end++;
+      }
+      return depth ? null : { text: s.slice(at + 1, end - 1), end };
+    }
+    let out = "";
+    for (let i = 0; i < s.length; ) {
+      const cmd = s.slice(i).match(/^\\(dfrac|tfrac|frac|sqrt)\b/);
+      if (cmd) {
+        let start = i + cmd[0].length, index = null;
+        if (cmd[1] === "sqrt" && s[start] === "[") {
+          const end = s.indexOf("]", start);
+          if (end >= 0) {
+            index = s.slice(start + 1, end);
+            start = end + 1;
+          }
+        }
+        const a = group(start), b = a && cmd[1] !== "sqrt" ? group(a.end) : null;
+        if (a && (cmd[1] === "sqrt" || b)) {
+          out += cmd[1] === "sqrt" ? index ? `((${latexExpression(a.text)})^(1/(${latexExpression(index)})))` : `sqrt(${latexExpression(a.text)})` : `((${latexExpression(a.text)})/(${latexExpression(b.text)}))`;
+          i = b ? b.end : a.end;
+          continue;
+        }
+      }
+      out += s[i++];
+    }
+    return out.replace(/\\(sin|cos|tan|sen|ln|log|exp|abs|pi)\b/g, "$1").replace(/\\(?:cdot|times)/g, "*").replace(/\\div/g, "/").replace(/\\(?:lvert|rvert|vert)/g, "|").replaceAll("{", "(").replaceAll("}", ")");
+  }
+
   // outputs/exploracao-matematica/assets/graph-analysis.js
   function findIntersections(curves, view) {
     const points = [], n = 600, span = view.xmax - view.xmin;
@@ -4876,8 +4915,14 @@
       toggle.setAttribute("aria-expanded", String(!collapsed));
     }
     function compact() {
+      var _a;
       const familyLabel = controls.querySelector('label[for="family"]>span');
       if (familyLabel) familyLabel.textContent = desktop.matches ? "Fam\xEDlia" : "Fam\xEDlia da fun\xE7\xE3o";
+      const syntax = controls.querySelector(".syntax-help p");
+      if (syntax) {
+        (_a = syntax.dataset).originalText ?? (_a.originalText = syntax.textContent);
+        syntax.textContent = desktop.matches ? "Use x^2 ou LaTeX: \\frac{x}{2}, \\sqrt{x}, x^{2}, \\sin(x) e \\pi. Confirme com Enter. Dom\xEDnio vazio mant\xE9m o dom\xEDnio natural." : syntax.dataset.originalText;
+      }
       if (!desktop.matches) {
         for (const box of [origin, comparison2]) if (box) box.replaceWith(...Array.from(box.children).slice(1));
         origin = comparison2 = null;
@@ -5868,13 +5913,13 @@
     $2("#graph-reset").onclick = resetWindow;
     rows.forEach((q, i) => {
       $2("#expression-" + i).oninput = (e) => {
-        q.expression = e.target.value;
+        q.expression = free && matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
         draw();
       };
       $2("#expression-" + i).onkeydown = (e) => {
         if (e.key !== "Enter") return;
         e.preventDefault();
-        q.expression = e.target.value;
+        q.expression = free && matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
         draw();
         if (!$2("#expression-error-" + i).textContent && q.expression.trim())
           toast2("Fun\xE7\xE3o aplicada ao gr\xE1fico.");
@@ -6021,6 +6066,22 @@
             $2("#apply-size").click();
           }
         };
+      $2("#lab-controls").addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || e.isComposing || e.defaultPrevented || !matchMedia("(min-width:901px) and (pointer:fine)").matches) return;
+        const el = e.target;
+        if (el.tagName !== "INPUT" || ["checkbox", "range"].includes(el.type)) return;
+        e.preventDefault();
+        if (!el.checkValidity()) {
+          el.reportValidity();
+          return;
+        }
+        if (["point-x", "point-y", "point-label"].includes(el.id)) {
+          $2("#add-point").click();
+          return;
+        }
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      });
       $2("#add-point").onclick = () => {
         try {
           if (f.points.length >= 12) return;

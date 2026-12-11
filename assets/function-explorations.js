@@ -16,7 +16,9 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  function sidebar(){lab.classList.toggle('sidebar-collapsed',desktop.matches&&collapsed);toggle.textContent=collapsed?'Mostrar painel':'Recolher painel';toggle.setAttribute('aria-expanded',String(!collapsed));}
  function compact(){
   const familyLabel=controls.querySelector('label[for="family"]>span');if(familyLabel)familyLabel.textContent=desktop.matches?'Família':'Família da função';
+  const syntax=controls.querySelector('.syntax-help p');if(syntax){syntax.dataset.originalText??=syntax.textContent;syntax.textContent=desktop.matches?'Use x^2 ou LaTeX: \\frac{x}{2}, \\sqrt{x}, x^{2}, \\sin(x) e \\pi. Confirme com Enter. Domínio vazio mantém o domínio natural.':syntax.dataset.originalText;}
   if(!desktop.matches){for(const box of [origin,comparison])if(box)box.replaceWith(...Array.from(box.children).slice(1));origin=comparison=null;return;}
+
   if(free||origin)return;
   const end=controls.querySelector('.comparisons'),items=[];
   for(const el of Array.from(controls.children)){if(el===end)break;if(el!==panel)items.push(el);}

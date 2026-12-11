@@ -277,3 +277,5 @@ Janela do gráfico usa limites em linhas com valor à direita; posições dos ei
 Gráfico para avaliações usa rótulos e campos lado a lado no desktop: domínio, espessura, eixos, coordenadas e tamanho físico. Campos numéricos compactos e alinhados; opções e botões mantêm função e acessibilidade. Celular preservado.
 
 No desktop, avaliações usa divisória única no topo das seções, títulos com 10px de respiro e conteúdo aberto com 10px ao final. O rótulo da seleção de família é “Família”; o celular mantém o rótulo e os espaçamentos originais.
+
+Avaliações confirma campos com Enter no desktop; coordenadas usam a ação Inserir ponto. Expressões aceitam o subconjunto LaTeX de frações, raízes, potências e comandos matemáticos comuns, convertido para o parser aritmético seguro. Mobile mantém entrada e eventos anteriores.
