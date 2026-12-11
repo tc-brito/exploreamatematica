@@ -3544,3 +3544,16 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-controls:has(#points-panel) .check { gap:6px; margin:6px 0; line-height:1.4; }
  .function-controls:has(#points-panel) .small { margin:8px 0; line-height:1.5; }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ .function-controls:has(#points-panel)>:is(details.control-section,details.syntax-help) { margin:0; padding:0; border:0; border-top:1px solid var(--line); }
+ .function-controls:has(#points-panel)>:is(details.control-section,details.syntax-help)>summary { display:list-item; margin:0; padding:10px 0; font-size:13px; font-weight:700; line-height:1.45; }
+ .function-controls:has(#points-panel)>:is(details.control-section,details.syntax-help)[open] { padding-bottom:10px; }
+ .function-controls:has(#points-panel)>.expression-row { padding:10px 0; border:0; border-top:1px solid var(--line); }
+ .function-controls:has(#points-panel)>.expression-row:first-of-type { border-top:0; }
+ .function-controls:has(#points-panel)>#add-expression { margin:0 0 10px; }
+ .function-controls:has(#points-panel) .text-positions { margin:8px 0; padding:0; border:0; }
+ .function-controls:has(#points-panel) .text-positions>summary { margin:0; padding:6px 0; font-weight:700; }
+ .function-controls:has(#points-panel) .field-grid { margin:0 0 8px; }
+ .function-controls:has(#points-panel) p.error:empty { display:none; }
+}

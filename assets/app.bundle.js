@@ -4876,6 +4876,8 @@
       toggle.setAttribute("aria-expanded", String(!collapsed));
     }
     function compact() {
+      const familyLabel = controls.querySelector('label[for="family"]>span');
+      if (familyLabel) familyLabel.textContent = desktop.matches ? "Fam\xEDlia" : "Fam\xEDlia da fun\xE7\xE3o";
       if (!desktop.matches) {
         for (const box of [origin, comparison2]) if (box) box.replaceWith(...Array.from(box.children).slice(1));
         origin = comparison2 = null;

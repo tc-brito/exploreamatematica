@@ -15,6 +15,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const toggle=nav.querySelector('.sidebar-toggle');
  function sidebar(){lab.classList.toggle('sidebar-collapsed',desktop.matches&&collapsed);toggle.textContent=collapsed?'Mostrar painel':'Recolher painel';toggle.setAttribute('aria-expanded',String(!collapsed));}
  function compact(){
+  const familyLabel=controls.querySelector('label[for="family"]>span');if(familyLabel)familyLabel.textContent=desktop.matches?'Família':'Família da função';
   if(!desktop.matches){for(const box of [origin,comparison])if(box)box.replaceWith(...Array.from(box.children).slice(1));origin=comparison=null;return;}
   if(free||origin)return;
   const end=controls.querySelector('.comparisons'),items=[];
