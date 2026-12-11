@@ -3294,3 +3294,13 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 /* Keep mathematical ink readable without changing the exported curve colors. */
 .high-contrast .functions-ar-dialog .ar-preview { background:#f4f6f2; }
 .functions-ar-legend i { border:1px solid var(--muted); }
+
+.ar-pose-controls { border:0; padding:0; margin:16px 0; min-width:0; }
+.ar-pose-controls legend { font-size:14px; font-weight:700; margin-bottom:8px; }
+.ar-pose-presets { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.ar-pose-presets button { font-size:13px; min-height:44px; }
+.ar-pose-presets button[aria-pressed=true] { background:var(--forest); color:#fff; border-color:var(--forest); }
+.high-contrast .ar-pose-presets button[aria-pressed=true] { background:var(--dark-action,#ffad33); color:#101113; border-color:var(--dark-action,#ffad33); }
+.ar-pose-controls label { display:flex; justify-content:space-between; gap:12px; font-size:14px; }
+.ar-pose-controls output { font-variant-numeric:tabular-nums; }
+.ar-pose-controls input[type=range] { display:block; width:100%; min-height:32px; margin:4px 0 10px; accent-color:var(--forest); }

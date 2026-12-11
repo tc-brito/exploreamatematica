@@ -47,3 +47,25 @@ test('tube faces point outward and agree with their vertex normals for native AR
     for(let i=0;i<p.length;i+=9){const a=[0,1,2].map(k=>p[i+3+k]-p[i+k]),b=[0,1,2].map(k=>p[i+6+k]-p[i+k]),cross=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];assert.ok(cross.reduce((sum,value,k)=>sum+value*n[i+k],0)>0);}
   }
 });
+
+test('AR pose keeps horizontal and vertical graphs at the requested height with a surface reference',()=>{
+  const decode=pose=>{const bytes=graphGLB(options,pose),v=new DataView(bytes.buffer);return JSON.parse(new TextDecoder().decode(bytes.slice(20,20+v.getUint32(12,true))));};
+  for(const tilt of [0,45,90]) {
+    const json=decode({tilt,height:.75}),primitives=json.meshes[0].primitives;
+    const graph=primitives.filter(p=>json.materials[p.material].name!=='Referência da superfície').map(p=>json.accessors[p.attributes.POSITION]);
+    const low=[0,1,2].map(k=>Math.min(...graph.map(a=>a.min[k]))),high=[0,1,2].map(k=>Math.max(...graph.map(a=>a.max[k])));
+    assert.ok(Math.abs(low[1]-.75)<1e-6);
+    const anchor=primitives.find(p=>json.materials[p.material].name==='Referência da superfície');assert.ok(anchor);
+    assert.equal(json.accessors[anchor.attributes.POSITION].min[1],0);
+    if(tilt===0){assert.ok(high[1]-low[1]<.01);assert.ok(high[2]-low[2]>.2);}
+    if(tilt===90){assert.ok(high[2]-low[2]<.01);assert.ok(high[1]-low[1]>.2);}
+  }
+});
+
+test('AR pose sanitizes shared values without losing the horizontal preset',async()=>{
+  const {graphARPose}=await import('../assets/functions-ar-model.js');
+  assert.deepEqual(graphARPose({tilt:0,height:1.2}),{tilt:0,height:1.2});
+  assert.deepEqual(graphARPose({tilt:null,height:null}),{tilt:90,height:0});
+  assert.deepEqual(graphARPose({tilt:Infinity,height:-1}),{tilt:90,height:0});
+  assert.deepEqual(graphARPose({tilt:120,height:10}),{tilt:90,height:2});
+});

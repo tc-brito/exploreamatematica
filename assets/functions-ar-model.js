@@ -63,26 +63,47 @@ export function graphARScene(options) {
   return {name:'Gráfico de funções',groups:groups.filter(g=>g.lines.length)};
 }
 
-export function graphGLB(options) {
-  const scene=graphARScene(options),buffers=[],json={asset:{version:'2.0',generator:'Explore a Matemática'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:scene.name}],meshes:[{primitives:[]}],materials:[],buffers:[{byteLength:0}],bufferViews:[],accessors:[]};
-  let offset=0;
+export function graphARPose(pose = {}) {
+  const finite=(value,fallback)=>value!==null&&value!==''&&Number.isFinite(Number(value))?Number(value):fallback;
+  return {tilt:Math.max(0,Math.min(90,finite(pose.tilt,90))),height:Math.max(0,Math.min(2,finite(pose.height,0)))};
+}
+
+export function graphGLB(options, requestedPose = {}) {
+  const scene=graphARScene(options),pose=graphARPose(requestedPose),angle=(pose.tilt-90)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+  const rotate=p=>[p[0],p[1]*c-p[2]*s,p[1]*s+p[2]*c];
+  const meshes=[];let floor=Infinity;
   for(const group of scene.groups) {
-    const positions=[],normals=[],min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    const positions=[],normals=[];
     for(const {a,b,radius} of group.lines) {
       const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy),u=[-dy/length,dx/length,0];
       const radial=i=>[u[0]*Math.cos(i*Math.PI/3),u[1]*Math.cos(i*Math.PI/3),Math.sin(i*Math.PI/3)];
       for(let i=0;i<6;i++) {
         const n=radial(i),m=radial(i+1);
         for(const [p,normal] of [[a,n],[b,m],[b,n],[a,n],[a,m],[b,m]]) {
-          const q=p.map((v,k)=>v+normal[k]*radius);positions.push(...q);normals.push(...normal);q.forEach((v,k)=>{min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v);});
+          const q=rotate(p.map((v,k)=>v+normal[k]*radius));positions.push(...q);normals.push(...rotate(normal));floor=Math.min(floor,q[1]);
         }
       }
     }
+    meshes.push({...group,positions,normals});
+  }
+  for(const mesh of meshes)for(let i=1;i<mesh.positions.length;i+=3)mesh.positions[i]+=pose.height-floor;
+  // A small ground marker keeps the height meaningful when native AR places the
+  // model's lowest point on a surface. Without it Quick Look recenters the graph.
+  if(pose.height>0) {
+    const positions=[],normals=[];
+    for(const [x,z] of [[.015,.002],[.002,.015]])for(const p of [[-x,0,-z],[x,0,z],[x,0,-z],[-x,0,-z],[-x,0,z],[x,0,z]]){positions.push(...p);normals.push(0,1,0);}
+    meshes.push({name:'Referência da superfície',color:'#65716b',positions,normals});
+  }
+  const buffers=[],json={asset:{version:'2.0',generator:'Explore a Matemática'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:scene.name}],meshes:[{primitives:[]}],materials:[],buffers:[{byteLength:0}],bufferViews:[],accessors:[]};
+  let offset=0;
+  for(const mesh of meshes) {
+    const {positions,normals}=mesh,min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    positions.forEach((v,i)=>{const k=i%3;min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v);});
     const view=json.bufferViews.length,accessor=json.accessors.length;
     for(const data of [positions,normals]){const bytes=new Float32Array(data);buffers.push(bytes);json.bufferViews.push({buffer:0,byteOffset:offset,byteLength:bytes.byteLength,target:34962});offset+=bytes.byteLength;}
     json.accessors.push({bufferView:view,componentType:5126,count:positions.length/3,type:'VEC3',min,max},{bufferView:view+1,componentType:5126,count:normals.length/3,type:'VEC3'});
-    const color=/^#[\da-f]{6}$/i.test(group.color)?group.color:'#2463eb',linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
-    json.materials.push({name:group.name,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...[1,3,5].map(i=>linear(parseInt(color.slice(i,i+2),16)/255)),1],metallicFactor:0,roughnessFactor:1}});
+    const color=/^#[\da-f]{6}$/i.test(mesh.color)?mesh.color:'#2463eb',linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+    json.materials.push({name:mesh.name,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...[1,3,5].map(i=>linear(parseInt(color.slice(i,i+2),16)/255)),1],metallicFactor:0,roughnessFactor:1}});
     json.meshes[0].primitives.push({attributes:{POSITION:accessor,NORMAL:accessor+1},material:json.materials.length-1,mode:4});
   }
   json.buffers[0].byteLength=offset;

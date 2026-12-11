@@ -4812,27 +4812,50 @@
     label("y", axisX, g.top - 8);
     return { name: "Gr\xE1fico de fun\xE7\xF5es", groups: groups.filter((g2) => g2.lines.length) };
   }
-  function graphGLB(options) {
-    const scene = graphARScene(options), buffers = [], json = { asset: { version: "2.0", generator: "Explore a Matem\xE1tica" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: scene.name }], meshes: [{ primitives: [] }], materials: [], buffers: [{ byteLength: 0 }], bufferViews: [], accessors: [] };
-    let offset = 0;
+  function graphARPose(pose = {}) {
+    const finite = (value, fallback) => value !== null && value !== "" && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    return { tilt: Math.max(0, Math.min(90, finite(pose.tilt, 90))), height: Math.max(0, Math.min(2, finite(pose.height, 0))) };
+  }
+  function graphGLB(options, requestedPose = {}) {
+    const scene = graphARScene(options), pose = graphARPose(requestedPose), angle = (pose.tilt - 90) * Math.PI / 180, c = Math.cos(angle), s = Math.sin(angle);
+    const rotate = (p) => [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+    const meshes = [];
+    let floor = Infinity;
     for (const group of scene.groups) {
-      const positions = [], normals = [], min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+      const positions = [], normals = [];
       for (const { a, b, radius } of group.lines) {
         const dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy), u = [-dy / length, dx / length, 0];
         const radial = (i) => [u[0] * Math.cos(i * Math.PI / 3), u[1] * Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)];
         for (let i = 0; i < 6; i++) {
           const n = radial(i), m = radial(i + 1);
           for (const [p, normal] of [[a, n], [b, m], [b, n], [a, n], [a, m], [b, m]]) {
-            const q = p.map((v2, k) => v2 + normal[k] * radius);
+            const q = rotate(p.map((v2, k) => v2 + normal[k] * radius));
             positions.push(...q);
-            normals.push(...normal);
-            q.forEach((v2, k) => {
-              min[k] = Math.min(min[k], v2);
-              max[k] = Math.max(max[k], v2);
-            });
+            normals.push(...rotate(normal));
+            floor = Math.min(floor, q[1]);
           }
         }
       }
+      meshes.push({ ...group, positions, normals });
+    }
+    for (const mesh2 of meshes) for (let i = 1; i < mesh2.positions.length; i += 3) mesh2.positions[i] += pose.height - floor;
+    if (pose.height > 0) {
+      const positions = [], normals = [];
+      for (const [x, z] of [[0.015, 2e-3], [2e-3, 0.015]]) for (const p of [[-x, 0, -z], [x, 0, z], [x, 0, -z], [-x, 0, -z], [-x, 0, z], [x, 0, z]]) {
+        positions.push(...p);
+        normals.push(0, 1, 0);
+      }
+      meshes.push({ name: "Refer\xEAncia da superf\xEDcie", color: "#65716b", positions, normals });
+    }
+    const buffers = [], json = { asset: { version: "2.0", generator: "Explore a Matem\xE1tica" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: scene.name }], meshes: [{ primitives: [] }], materials: [], buffers: [{ byteLength: 0 }], bufferViews: [], accessors: [] };
+    let offset = 0;
+    for (const mesh2 of meshes) {
+      const { positions, normals } = mesh2, min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+      positions.forEach((v2, i) => {
+        const k = i % 3;
+        min[k] = Math.min(min[k], v2);
+        max[k] = Math.max(max[k], v2);
+      });
       const view2 = json.bufferViews.length, accessor = json.accessors.length;
       for (const data of [positions, normals]) {
         const bytes = new Float32Array(data);
@@ -4841,8 +4864,8 @@
         offset += bytes.byteLength;
       }
       json.accessors.push({ bufferView: view2, componentType: 5126, count: positions.length / 3, type: "VEC3", min, max }, { bufferView: view2 + 1, componentType: 5126, count: normals.length / 3, type: "VEC3" });
-      const color = /^#[\da-f]{6}$/i.test(group.color) ? group.color : "#2463eb", linear = (v2) => v2 <= 0.04045 ? v2 / 12.92 : ((v2 + 0.055) / 1.055) ** 2.4;
-      json.materials.push({ name: group.name, doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [...[1, 3, 5].map((i) => linear(parseInt(color.slice(i, i + 2), 16) / 255)), 1], metallicFactor: 0, roughnessFactor: 1 } });
+      const color = /^#[\da-f]{6}$/i.test(mesh2.color) ? mesh2.color : "#2463eb", linear = (v2) => v2 <= 0.04045 ? v2 / 12.92 : ((v2 + 0.055) / 1.055) ** 2.4;
+      json.materials.push({ name: mesh2.name, doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [...[1, 3, 5].map((i) => linear(parseInt(color.slice(i, i + 2), 16) / 255)), 1], metallicFactor: 0, roughnessFactor: 1 } });
       json.meshes[0].primitives.push({ attributes: { POSITION: accessor, NORMAL: accessor + 1 }, material: json.materials.length - 1, mode: 4 });
     }
     json.buffers[0].byteLength = offset;
@@ -4868,9 +4891,12 @@
   // assets/functions-ar.js
   function bindFunctionsAR({ getOptions, state: state2, beforeOpen }) {
     const button2 = document.querySelector("#functions-ar");
-    let dialog = null, blobURL = null, disposed = false, supportTimer = 0;
+    const query = new URLSearchParams(location.hash.split("?")[1] || "");
+    const pose = graphARPose({ tilt: query.get("arTilt"), height: query.get("arHeight") });
+    let dialog = null, blobURL = null, disposed = false, supportTimer = 0, poseTimer = 0;
     function close() {
       clearInterval(supportTimer);
+      clearTimeout(poseTimer);
       if (dialog) {
         const d = dialog;
         dialog = null;
@@ -4891,7 +4917,7 @@
       dialog = d;
       d.className = "geometry-ar-dialog functions-ar-dialog";
       d.setAttribute("aria-labelledby", "functions-ar-title");
-      d.innerHTML = '<div class="ar-heading"><h2 id="functions-ar-title">AR \xB7 Fun\xE7\xF5es</h2><button type="button" class="ar-close" aria-label="Fechar AR">Fechar</button></div><p class="ar-status" role="status">Preparando o gr\xE1fico atual\u2026</p><div class="ar-preview"></div><div class="functions-ar-legend" aria-label="Fun\xE7\xF5es no gr\xE1fico"></div><p class="ar-scale-note">O plano cartesiano fica em p\xE9 sobre a superf\xEDcie, com as curvas e a janela atuais. Largura ou altura inicial: 80 cm. Amplie ou reduza com dois dedos.</p><div class="ar-actions"><button type="button" class="ar-launch primary" disabled>AR</button><button type="button" class="ar-copy">Copiar link para celular</button></div>';
+      d.innerHTML = '<div class="ar-heading"><h2 id="functions-ar-title">AR \xB7 Fun\xE7\xF5es</h2><button type="button" class="ar-close" aria-label="Fechar AR">Fechar</button></div><p class="ar-status" role="status">Preparando o gr\xE1fico atual\u2026</p><fieldset class="ar-pose-controls" disabled><legend>Posi\xE7\xE3o do gr\xE1fico</legend><div class="ar-pose-presets" role="group" aria-label="Orienta\xE7\xE3o do gr\xE1fico"><button type="button" data-tilt="0">Paralelo ao ch\xE3o</button><button type="button" data-tilt="90">Perpendicular ao ch\xE3o</button></div><label for="ar-tilt">Inclina\xE7\xE3o <output id="ar-tilt-value"></output></label><input id="ar-tilt" type="range" min="0" max="90" step="5"><label for="ar-height">Altura acima da superf\xEDcie <output id="ar-height-value"></output></label><input id="ar-height" type="range" min="0" max="200" step="5"></fieldset><div class="ar-preview"></div><div class="functions-ar-legend" aria-label="Fun\xE7\xF5es no gr\xE1fico"></div><p class="ar-scale-note">Escolha a inclina\xE7\xE3o e a altura antes de abrir AR. Na c\xE2mera, arraste para mover sobre a superf\xEDcie, gire com dois dedos e fa\xE7a pin\xE7a para ampliar. No iPhone, volte a esta pr\xE9via para mudar a inclina\xE7\xE3o ou a altura. A pequena marca na superf\xEDcie serve de refer\xEAncia para a altura.</p><div class="ar-actions"><button type="button" class="ar-launch primary" disabled>AR</button><button type="button" class="ar-copy">Copiar link para celular</button></div>';
       document.querySelector(".function-lab .stage-column").append(d);
       d.showModal();
       d.querySelector(".ar-close").onclick = close;
@@ -4900,6 +4926,15 @@
         close();
       });
       const status = d.querySelector(".ar-status"), launch = d.querySelector(".ar-launch");
+      const poseControls = d.querySelector(".ar-pose-controls"), tilt = d.querySelector("#ar-tilt"), height2 = d.querySelector("#ar-height");
+      function showPose() {
+        tilt.value = pose.tilt;
+        height2.value = Math.round(pose.height * 100);
+        d.querySelector("#ar-tilt-value").textContent = pose.tilt + "\xB0";
+        d.querySelector("#ar-height-value").textContent = Math.round(pose.height * 100) + " cm";
+        poseControls.querySelectorAll("[data-tilt]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.tilt === pose.tilt)));
+      }
+      showPose();
       const legend = d.querySelector(".functions-ar-legend");
       for (const curve of options.curves) {
         const item = document.createElement("span"), dot6 = document.createElement("i");
@@ -4909,7 +4944,7 @@
       }
       d.querySelector(".ar-copy").onclick = async () => {
         const url = new URL(location.href);
-        url.hash = "funcoes?s=" + encodeURIComponent(snapshot);
+        url.hash = "funcoes?s=" + encodeURIComponent(snapshot) + "&arTilt=" + pose.tilt + "&arHeight=" + pose.height;
         try {
           await navigator.clipboard.writeText(url.href);
           status.textContent = "Link copiado. Abra no celular e toque em AR.";
@@ -4929,22 +4964,29 @@
         }
       };
       try {
-        const bytes = graphGLB(options);
+        const bytes = graphGLB(options, pose);
         await loadViewer();
         if (disposed || dialog !== d) return;
         blobURL = URL.createObjectURL(new Blob([bytes], { type: "model/gltf-binary" }));
         const viewer = document.createElement("model-viewer");
-        for (const [key, value] of Object.entries({ ar: "", "ar-modes": "webxr quick-look", "camera-controls": "", "camera-orbit": "0deg 80deg auto", "shadow-intensity": ".3", "ar-placement": "floor", alt: "Gr\xE1fico das fun\xE7\xF5es atuais no plano cartesiano", loading: "eager" })) viewer.setAttribute(key, value);
+        for (const [key, value] of Object.entries({ ar: "", "ar-modes": "webxr quick-look", "camera-controls": "", "camera-orbit": `0deg ${20 + pose.tilt * 2 / 3}deg auto`, "shadow-intensity": ".3", "ar-placement": "floor", alt: "Gr\xE1fico das fun\xE7\xF5es atuais no plano cartesiano", loading: "eager" })) viewer.setAttribute(key, value);
         const hidden = document.createElement("span");
         hidden.slot = "ar-button";
         viewer.append(hidden);
+        let rebuilding = false;
         const support = () => {
           if (dialog !== d) return;
-          launch.disabled = !viewer.canActivateAR;
-          status.textContent = viewer.canActivateAR ? "Toque em AR e aponte para uma mesa ou para o ch\xE3o. Permita o acesso \xE0 c\xE2mera quando solicitado." : "AR indispon\xEDvel neste navegador. Abra o link no Safari do iPhone/iPad ou no Chrome de um Android compat\xEDvel com ARCore. Voc\xEA pode girar o gr\xE1fico nesta pr\xE9via.";
+          launch.disabled = rebuilding || !viewer.canActivateAR;
+          status.textContent = viewer.canActivateAR ? "Toque em AR e reconhe\xE7a uma mesa ou o ch\xE3o. Depois, arraste o gr\xE1fico para posicion\xE1-lo na superf\xEDcie." : "AR indispon\xEDvel neste navegador. Abra o link no Safari do iPhone/iPad ou no Chrome de um Android compat\xEDvel com ARCore. Voc\xEA pode girar o gr\xE1fico nesta pr\xE9via.";
         };
         viewer.addEventListener("load", () => {
+          if (poseTimer) return;
+          viewer.updateFraming();
+          viewer.cameraOrbit = `0deg ${20 + pose.tilt * 2 / 3}deg auto`;
+          viewer.jumpCameraToGoal();
+          rebuilding = false;
           support();
+          clearInterval(supportTimer);
           let attempts = 0;
           supportTimer = setInterval(() => {
             if (dialog !== d || ++attempts > 30) {
@@ -4972,6 +5014,41 @@
             status.textContent = "AR n\xE3o iniciou. Verifique as permiss\xF5es e tente novamente.";
           });
         };
+        const updatePose = () => {
+          clearTimeout(poseTimer);
+          clearInterval(supportTimer);
+          showPose();
+          rebuilding = true;
+          launch.disabled = true;
+          status.textContent = "Atualizando a posi\xE7\xE3o do gr\xE1fico\u2026";
+          poseTimer = setTimeout(() => {
+            poseTimer = 0;
+            if (dialog !== d) return;
+            try {
+              const next = URL.createObjectURL(new Blob([graphGLB(options, pose)], { type: "model/gltf-binary" })), previous = blobURL;
+              blobURL = next;
+              viewer.setAttribute("camera-orbit", `0deg ${20 + pose.tilt * 2 / 3}deg auto`);
+              viewer.src = next;
+              if (previous) URL.revokeObjectURL(previous);
+            } catch (error) {
+              rebuilding = false;
+              status.textContent = error.message;
+            }
+          }, 120);
+        };
+        tilt.oninput = () => {
+          pose.tilt = +tilt.value;
+          updatePose();
+        };
+        height2.oninput = () => {
+          pose.height = +height2.value / 100;
+          updatePose();
+        };
+        poseControls.querySelectorAll("[data-tilt]").forEach((b) => b.onclick = () => {
+          pose.tilt = +b.dataset.tilt;
+          updatePose();
+        });
+        poseControls.disabled = false;
         d.querySelector(".ar-preview").append(viewer);
         viewer.src = blobURL;
       } catch (error) {
