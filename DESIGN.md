@@ -295,3 +295,5 @@ Avaliações inclui prévias matemáticas durante digitação. Campos de express
 Atalhos LaTeX incluem seno, cosseno, tangente, logaritmo, módulo e π. Legendas das explorações oferecem seletor de cor persistido por curva. Composta diferencia curva principal azul, auxiliar rosa vibrante e resultado roxo. Desktop somente.
 
 Atalhos LaTeX em grade de cinco colunas com abreviações sen, cos, tan, log, |x| e xⁿ; títulos e nomes acessíveis completos. Prévia centralizada em caixa de borda discreta, apenas no desktop.
+
+Por partes mantém os atalhos LaTeX em cinco colunas e duas linhas; a regra de botões de largura total vale apenas para ações diretas do trecho, sem afetar os atalhos internos.
