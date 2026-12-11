@@ -3557,3 +3557,8 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-controls:has(#points-panel) .field-grid { margin:0 0 8px; }
  .function-controls:has(#points-panel) p.error:empty { display:none; }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ .derivative-exploration .exploration-result { grid-template-columns:max-content minmax(max-content,1fr); gap:8px 6px; overflow-x:auto; }
+ .function-controls .derivative-exploration .exploration-result :is(.derivative-label,.derivative-value,.tangent-equation) { white-space:nowrap; overflow-wrap:normal; font-size:12px; }
+}

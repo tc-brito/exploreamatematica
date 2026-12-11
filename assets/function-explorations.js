@@ -91,7 +91,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
     let average='Indefinida: use Δx diferente de zero e um segundo ponto no domínio.';
     if(delta!==0&&Number.isFinite(fn(x+delta))){const sec=(fn(x+delta)-y)/delta;add(t=>y+sec*(t-x),'Secante','#65716b');mark(x+delta,fn(x+delta));average=fourDecimals(sec);}
     if(values.showDerivative)add(t=>{try{return derivativeAt(fn,t);}catch{return NaN;}},'Derivada numérica');
-    result.innerHTML=`<span class="derivative-label">Derivada no ponto</span><strong class="derivative-value">f′(${fourDecimals(x)}) ≈ ${fourDecimals(m)}</strong><span class="derivative-label">Reta tangente</span><span class="tangent-equation">T(x) = ${fourDecimals(y)} + ${fourDecimals(m)} · (x − ${fourDecimals(x)})</span><span class="derivative-label">Taxa média de variação</span><strong class="derivative-value">${average}</strong>`;
+    result.innerHTML=`<span class="derivative-label">Derivada</span><strong class="derivative-value">f′(${fourDecimals(x)}) ≈ ${fourDecimals(m)}</strong><span class="derivative-label">Tangente</span><span class="tangent-equation">T(x) = ${fourDecimals(m)}x ${y-m*x<0?'−':'+'} ${fourDecimals(Math.abs(y-m*x))}</span><span class="derivative-label">Taxa média</span><strong class="derivative-value">${average}</strong>`;
    }else if(mode==='integral'){
     const {lo,hi,n}=values,{signed,area}=integrate(fn,lo,hi);const count=Math.max(2,Math.min(100,Math.round(n))),a=Math.min(lo,hi),b=Math.max(lo,hi),dx=(b-a)/count;
     let midpoint=0;for(let i=0;i<count;i++){const x=a+i*dx,y=fn(x+dx/2);midpoint+=y*dx;o.shading.push({points:[[x,0],[x,y],[x+dx,y],[x+dx,0]],color:y>=0?'#3e7495':'#b76330'});}

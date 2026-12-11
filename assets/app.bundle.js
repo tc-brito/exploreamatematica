@@ -5126,7 +5126,7 @@
               return NaN;
             }
           }, "Derivada num\xE9rica");
-          result.innerHTML = `<span class="derivative-label">Derivada no ponto</span><strong class="derivative-value">f\u2032(${fourDecimals(x)}) \u2248 ${fourDecimals(m)}</strong><span class="derivative-label">Reta tangente</span><span class="tangent-equation">T(x) = ${fourDecimals(y)} + ${fourDecimals(m)} \xB7 (x \u2212 ${fourDecimals(x)})</span><span class="derivative-label">Taxa m\xE9dia de varia\xE7\xE3o</span><strong class="derivative-value">${average}</strong>`;
+          result.innerHTML = `<span class="derivative-label">Derivada</span><strong class="derivative-value">f\u2032(${fourDecimals(x)}) \u2248 ${fourDecimals(m)}</strong><span class="derivative-label">Tangente</span><span class="tangent-equation">T(x) = ${fourDecimals(m)}x ${y - m * x < 0 ? "\u2212" : "+"} ${fourDecimals(Math.abs(y - m * x))}</span><span class="derivative-label">Taxa m\xE9dia</span><strong class="derivative-value">${average}</strong>`;
         } else if (mode === "integral") {
           const { lo, hi, n } = values, { signed, area } = integrate(fn, lo, hi);
           const count = Math.max(2, Math.min(100, Math.round(n))), a = Math.min(lo, hi), b = Math.max(lo, hi), dx = (b - a) / count;
