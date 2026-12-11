@@ -4859,6 +4859,27 @@
     panel.className = "function-experiments";
     panel.setAttribute("aria-label", "Explora\xE7\xF5es de fun\xE7\xF5es");
     panel.innerHTML = `<div class="exploration-heading"><label for="exploration-mode">Explorar<select id="exploration-mode">${Object.entries(modes).map(([v2, t]) => `<option value="${v2}">${t}</option>`).join("")}</select></label><label for="exploration-source">Curva selecionada<select id="exploration-source"></select></label><span class="exploration-hint">Clique perto de uma curva para selecion\xE1-la.</span></div><div class="exploration-fields"></div><div class="exploration-legend" aria-label="Curvas da explora\xE7\xE3o"></div><p class="exploration-result" role="status"></p>`;
+    const nav = document.createElement("nav");
+    nav.className = "exploration-shortcuts";
+    nav.setAttribute("aria-label", "Escolher explora\xE7\xE3o");
+    nav.innerHTML = Object.entries(modes).map(([key, label]) => `<button type="button" data-mode="${key}" aria-pressed="false">${label}</button>`).join("");
+    const stage = document.querySelector(".function-lab .stage-column");
+    function place() {
+      if (!desktop.matches) {
+        panel.remove();
+        nav.remove();
+        return;
+      }
+      if (stage.classList.contains("expanded-visual")) {
+        stage.prepend(nav);
+        nav.after(panel);
+      } else {
+        document.querySelector(".function-lab .workspace").before(nav);
+        document.querySelector("#lab-controls").prepend(panel);
+      }
+    }
+    const placement = new MutationObserver(place);
+    placement.observe(stage, { attributes: true, attributeFilter: ["class"] });
     const fields = panel.querySelector(".exploration-fields"), result = panel.querySelector(".exploration-result"), source = panel.querySelector("#exploration-source");
     const config = explorationState(settings);
     let mode = config.mode, selected = config.selected, bases = [], current2 = null, start = null, drag = null, selectedByUser = selected !== null;
@@ -4869,15 +4890,25 @@
     const numeric2 = (key, label, min, max, step = 0.1) => `<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min !== void 0 ? `min="${min}" max="${max}"` : ""}></label>`;
     const slider = (key, label, min, max, step = 0.1) => `<label>${label} <output data-value="${key}">${values[key]}</output><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"></label>`;
     function form() {
+      nav.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
       fields.innerHTML = mode === "transform" ? `${slider("a", "a \xB7 escala vertical", -4, 4)}${slider("b", "b \xB7 escala horizontal", -4, 4)}${slider("h", "h \xB7 deslocamento horizontal", -10, 10)}${slider("k", "k \xB7 deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}<span>Arraste as linhas dos limites no gr\xE1fico.</span>` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><label>Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label>In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any"></label><label>Fim<input type="number" data-part="hi" value="${p.hi}" step="any"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label><button type="button" data-remove="${i}" ${parts.length === 1 ? "disabled" : ""}>Remover trecho ${i + 1}</button></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composi\xE7\xE3o<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}<span>A linha y = x relaciona a fun\xE7\xE3o \xE0 inversa num\xE9rica.</span>` : "";
     }
     function sync() {
       panel.hidden = !desktop.matches;
-      if (desktop.matches && !panel.isConnected) document.querySelector("#graph-summary").after(panel);
+      place();
       redraw();
     }
     panel.querySelector("#exploration-mode").onchange = (e) => {
       mode = e.target.value;
+      form();
+      persist();
+      redraw();
+    };
+    nav.onclick = (e) => {
+      const button2 = e.target.closest("[data-mode]");
+      if (!button2) return;
+      mode = button2.dataset.mode;
+      panel.querySelector("#exploration-mode").value = mode;
       form();
       persist();
       redraw();
@@ -5077,8 +5108,10 @@
     desktop.addEventListener("change", resize);
     for (const [type, fn] of [["pointerdown", down], ["pointermove", move], ["pointerup", up]]) svg.addEventListener(type, fn, true);
     form();
-    if (desktop.matches) document.querySelector("#graph-summary").after(panel);
+    place();
     return { decorate, cleanup() {
+      placement.disconnect();
+      nav.remove();
       svg.removeEventListener("pointercancel", cancel, true);
       desktop.removeEventListener("change", resize);
       for (const [type, fn] of [["pointerdown", down], ["pointermove", move], ["pointerup", up]]) svg.removeEventListener(type, fn, true);

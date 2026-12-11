@@ -3344,3 +3344,28 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .exploration-legend span { display:inline-flex; align-items:center; gap:6px; }
  .exploration-legend i { width:14px; height:3px; display:inline-block; }
 }
+/* Desktop shortcuts keep adjustments beside the plot. */
+@media(min-width:901px) and (pointer:fine) {
+ .exploration-shortcuts { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+ .exploration-shortcuts button { flex:1 0 auto; padding:9px 12px; min-height:42px; font-size:13px; }
+ .exploration-shortcuts button[aria-pressed=true] { background:var(--forest); color:#fff; border-color:var(--forest); }
+ .high-contrast .exploration-shortcuts button[aria-pressed=true] { background:#ffad33; color:#101113; border-color:#ffad33; }
+ .function-controls>.function-experiments { padding:0 0 16px; margin-bottom:18px; border-top:0; border-bottom:1px solid var(--line); background:transparent; }
+ .function-experiments .exploration-heading { display:block; }
+ .function-experiments .exploration-heading>label:first-child { display:none; }
+ .function-experiments .exploration-heading label { min-width:0; font-size:13px; }
+ .function-experiments .exploration-heading select { width:100%; max-width:none; }
+ .function-experiments .exploration-hint { display:block; margin:8px 0 0; font-size:11px; }
+ .function-experiments .exploration-fields { display:grid; grid-template-columns:1fr 1fr; max-height:none; overflow:visible; gap:12px; align-items:start; }
+ .function-experiments .exploration-fields>label { min-width:0; max-width:none; width:auto; }
+ .function-experiments .exploration-fields>button,.function-experiments .exploration-fields>span,.function-experiments .exploration-fields>.check,.function-experiments .piece-editor { grid-column:1 / -1; }
+ .function-experiments .piece-editor { display:grid; grid-template-columns:1fr 1fr; }
+ .function-experiments .piece-editor label { width:auto; min-width:0; }
+ .function-experiments .piece-editor label:first-child,.function-experiments .piece-editor button { grid-column:1 / -1; }
+ .function-experiments .exploration-result { line-height:1.6; font-size:12px; }
+ .high-contrast .exploration-result.error { color:#ffb4a8; }
+ .function-lab .expanded-visual .exploration-shortcuts { padding:8px 12px; margin:0; flex-shrink:0; }
+ .function-lab .expanded-visual .function-experiments { position:absolute; left:12px; top:110px; z-index:4; width:270px; max-height:calc(100dvh - 180px); overflow:auto; padding:12px; border:1px solid var(--line); background:var(--paper); border-radius:8px; }
+ .function-lab .expanded-visual .graph-stage { padding-left:300px; }
+}
+@media(max-width:900px),(pointer:coarse) { .exploration-shortcuts { display:none!important; } }

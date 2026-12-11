@@ -7,6 +7,14 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const desktop=matchMedia('(min-width: 901px) and (pointer: fine)');
  const panel=document.createElement('section');panel.className='function-experiments';panel.setAttribute('aria-label','Explorações de funções');
  panel.innerHTML=`<div class="exploration-heading"><label for="exploration-mode">Explorar<select id="exploration-mode">${Object.entries(modes).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label><label for="exploration-source">Curva selecionada<select id="exploration-source"></select></label><span class="exploration-hint">Clique perto de uma curva para selecioná-la.</span></div><div class="exploration-fields"></div><div class="exploration-legend" aria-label="Curvas da exploração"></div><p class="exploration-result" role="status"></p>`;
+ const nav=document.createElement('nav');nav.className='exploration-shortcuts';nav.setAttribute('aria-label','Escolher exploração');
+ nav.innerHTML=Object.entries(modes).map(([key,label])=>`<button type="button" data-mode="${key}" aria-pressed="false">${label}</button>`).join('');
+ const stage=document.querySelector('.function-lab .stage-column');
+ function place(){
+  if(!desktop.matches){panel.remove();nav.remove();return;}
+  if(stage.classList.contains('expanded-visual')){stage.prepend(nav);nav.after(panel);}else{document.querySelector('.function-lab .workspace').before(nav);document.querySelector('#lab-controls').prepend(panel);}
+ }
+ const placement=new MutationObserver(place);placement.observe(stage,{attributes:true,attributeFilter:['class']});
  const fields=panel.querySelector('.exploration-fields'),result=panel.querySelector('.exploration-result'),source=panel.querySelector('#exploration-source');
  const config=explorationState(settings);
  let mode=config.mode,selected=config.selected,bases=[],current=null,start=null,drag=null,selectedByUser=selected!==null;
@@ -16,6 +24,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const numeric=(key,label,min,max,step=0.1)=>`<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min!==undefined?`min="${min}" max="${max}"`:''}></label>`;
  const slider=(key,label,min,max,step=.1)=>`<label>${label} <output data-value="${key}">${values[key]}</output><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"></label>`;
  function form(){
+  nav.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   fields.innerHTML=mode==='transform'?`${slider('a','a · escala vertical',-4,4)}${slider('b','b · escala horizontal',-4,4)}${slider('h','h · deslocamento horizontal',-10,10)}${slider('k','k · deslocamento vertical',-10,10)}<button type="button" data-reset>Restaurar transformação</button>`:
   mode==='tangent'?`${numeric('x','Ponto x')}${numeric('delta','Δx da secante')}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative?'checked':''}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>`:
   mode==='integral'?`${numeric('lo','Limite inicial')}${numeric('hi','Limite final')}${slider('n','Retângulos de ponto médio',2,100,1)}<span>Arraste as linhas dos limites no gráfico.</span>`:
@@ -23,8 +32,9 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   mode==='compose'?`<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composição<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order==='gf'?'selected':''}>g(f(x))</option><option value="both" ${values.order==='both'?'selected':''}>Comparar as duas</option></select></label>`:
   mode==='inverse'?`${numeric('inverseLo','Início do domínio original')}${numeric('inverseHi','Fim do domínio original')}<span>A linha y = x relaciona a função à inversa numérica.</span>`:'';
  }
- function sync(){panel.hidden=!desktop.matches; if(desktop.matches&&!panel.isConnected)document.querySelector('#graph-summary').after(panel);redraw();}
+ function sync(){panel.hidden=!desktop.matches;place();redraw();}
  panel.querySelector('#exploration-mode').onchange=e=>{mode=e.target.value;form();persist();redraw();};
+ nav.onclick=e=>{const button=e.target.closest('[data-mode]');if(!button)return;mode=button.dataset.mode;panel.querySelector('#exploration-mode').value=mode;form();persist();redraw();};
  source.onchange=()=>choose(Number(source.value));
  panel.addEventListener('input',e=>{
   const el=e.target;if(!el.dataset.key&&!el.dataset.part&&!el.hasAttribute('data-derivative'))return;if(el.dataset.key){const key=el.dataset.key;values[key]=['expression','order'].includes(key)?el.value:Number(el.value);panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));}
@@ -87,6 +97,6 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const resize=()=>{if(!desktop.matches){drag=null;document.querySelectorAll('.selected-expression').forEach(el=>el.classList.remove('selected-expression'));}sync();};
  desktop.addEventListener('change',resize);for(const [type,fn] of [['pointerdown',down],['pointermove',move],['pointerup',up]])svg.addEventListener(type,fn,true);
  form();
- if(desktop.matches)document.querySelector('#graph-summary').after(panel);
- return {decorate,cleanup(){svg.removeEventListener('pointercancel',cancel,true);desktop.removeEventListener('change',resize);for(const [type,fn]of [['pointerdown',down],['pointermove',move],['pointerup',up]])svg.removeEventListener(type,fn,true);panel.remove();}};
+ place();
+ return {decorate,cleanup(){placement.disconnect();nav.remove();svg.removeEventListener('pointercancel',cancel,true);desktop.removeEventListener('change',resize);for(const [type,fn]of [['pointerdown',down],['pointermove',move],['pointerup',up]])svg.removeEventListener(type,fn,true);panel.remove();}};
 }
