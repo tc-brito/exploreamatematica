@@ -8,9 +8,22 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const panel=document.createElement('section');panel.className='function-experiments';panel.setAttribute('aria-label','Explorações de funções');
  panel.innerHTML=`<div class="exploration-heading"><label for="exploration-mode">Explorar<select id="exploration-mode">${Object.entries(modes).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label><label for="exploration-source">Curva selecionada<select id="exploration-source"></select></label><span class="exploration-hint">Clique perto de uma curva para selecioná-la.</span></div><div class="exploration-fields"></div><div class="exploration-legend" aria-label="Curvas da exploração"></div><p class="exploration-result" role="status"></p>`;
  const nav=document.createElement('nav');nav.className='exploration-shortcuts';nav.setAttribute('aria-label','Escolher exploração');
- nav.innerHTML=Object.entries(modes).map(([key,label])=>`<button type="button" data-mode="${key}" aria-pressed="false">${label}</button>`).join('');
+ nav.innerHTML=Object.entries(modes).map(([key,label])=>`<button type="button" data-mode="${key}" aria-pressed="false">${label}</button>`).join('')+'<button type="button" class="sidebar-toggle" aria-controls="lab-controls" aria-expanded="true">Recolher painel</button>';
  const stage=document.querySelector('.function-lab .stage-column');
+ const lab=document.querySelector('.function-lab'),controls=document.querySelector('#lab-controls');
+ let collapsed=false,origin=null,comparison=null;
+ const toggle=nav.querySelector('.sidebar-toggle');
+ function sidebar(){lab.classList.toggle('sidebar-collapsed',desktop.matches&&collapsed);toggle.textContent=collapsed?'Mostrar painel':'Recolher painel';toggle.setAttribute('aria-expanded',String(!collapsed));}
+ function compact(){
+  if(!desktop.matches){for(const box of [origin,comparison])if(box)box.replaceWith(...Array.from(box.children).slice(1));origin=comparison=null;return;}
+  if(free||origin)return;
+  const end=controls.querySelector('.comparisons'),items=[];
+  for(const el of Array.from(controls.children)){if(el===end)break;if(el!==panel)items.push(el);}
+  origin=document.createElement('details');origin.className='origin-disclosure';origin.open=mode==='none';origin.innerHTML='<summary>Função de origem</summary>';controls.prepend(origin);origin.append(...items);
+  if(end){comparison=document.createElement('details');comparison.className='comparison-disclosure';comparison.innerHTML='<summary>Comparar funções</summary>';end.before(comparison);comparison.append(end);}
+ }
  function place(){
+  compact();sidebar();
   if(!desktop.matches){panel.remove();nav.remove();return;}
   if(stage.classList.contains('expanded-visual')){stage.prepend(nav);nav.after(panel);}else{document.querySelector('.function-lab .workspace').before(nav);document.querySelector('#lab-controls').prepend(panel);}
  }
@@ -34,7 +47,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  }
  function sync(){panel.hidden=!desktop.matches;place();redraw();}
  panel.querySelector('#exploration-mode').onchange=e=>{mode=e.target.value;form();persist();redraw();};
- nav.onclick=e=>{const button=e.target.closest('[data-mode]');if(!button)return;mode=button.dataset.mode;panel.querySelector('#exploration-mode').value=mode;form();persist();redraw();};
+ nav.onclick=e=>{if(e.target.closest('.sidebar-toggle')){collapsed=!collapsed;sidebar();if(collapsed)toggle.focus();return;}const button=e.target.closest('[data-mode]');if(!button)return;mode=button.dataset.mode;if(origin)origin.open=mode==='none';panel.querySelector('#exploration-mode').value=mode;form();persist();redraw();};
  source.onchange=()=>choose(Number(source.value));
  panel.addEventListener('input',e=>{
   const el=e.target;if(!el.dataset.key&&!el.dataset.part&&!el.hasAttribute('data-derivative'))return;if(el.dataset.key){const key=el.dataset.key;values[key]=['expression','order'].includes(key)?el.value:Number(el.value);panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));}
@@ -43,7 +56,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   persist();redraw();
  });
  panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-reset'))Object.assign(values,{a:1,b:1,h:0,k:0});else if(b.hasAttribute('data-add')){const lo=Number(parts.at(-1).hi);parts.push({expression:'x',lo,hi:lo+5,left:!parts.at(-1).right,right:true});}else if(b.dataset.remove!==undefined)parts.splice(+b.dataset.remove,1);else return;form();persist();redraw();});
- function choose(id){selected=id;selectedByUser=true;persist();redraw();const input=document.querySelector(id===0&&!free?'#value-a':`#expression-${id-(free?0:1)}`);input?.focus({preventScroll:true});input?.scrollIntoView({block:'nearest'});}
+ function choose(id){selected=id;selectedByUser=true;persist();redraw();if(collapsed)return;if(origin&&id===0&&!free)origin.open=true;else if(comparison)comparison.open=true;const input=document.querySelector(id===0&&!free?'#value-a':`#expression-${id-(free?0:1)}`);input?.focus({preventScroll:true});input?.scrollIntoView({block:'nearest'});}
  function decorate(o){
   current=o;bases=o.curves.filter(c=>c.sourceIndex!==undefined);if(!desktop.matches){panel.hidden=true;return o;}
   panel.hidden=false;const selectedCurve=bases.find(c=>c.sourceIndex===selected)||bases[0];selected=selectedCurve?.sourceIndex??null;
@@ -98,5 +111,5 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  desktop.addEventListener('change',resize);for(const [type,fn] of [['pointerdown',down],['pointermove',move],['pointerup',up]])svg.addEventListener(type,fn,true);
  form();
  place();
- return {decorate,cleanup(){placement.disconnect();nav.remove();svg.removeEventListener('pointercancel',cancel,true);desktop.removeEventListener('change',resize);for(const [type,fn]of [['pointerdown',down],['pointermove',move],['pointerup',up]])svg.removeEventListener(type,fn,true);panel.remove();}};
+ return {decorate,cleanup(){lab.classList.remove('sidebar-collapsed');placement.disconnect();nav.remove();svg.removeEventListener('pointercancel',cancel,true);desktop.removeEventListener('change',resize);for(const [type,fn]of [['pointerdown',down],['pointermove',move],['pointerup',up]])svg.removeEventListener(type,fn,true);panel.remove();}};
 }

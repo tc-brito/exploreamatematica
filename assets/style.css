@@ -3369,3 +3369,25 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-lab .expanded-visual .graph-stage { padding-left:300px; }
 }
 @media(max-width:900px),(pointer:coarse) { .exploration-shortcuts { display:none!important; } }
+@media(min-width:901px) and (pointer:fine) {
+ .exploration-shortcuts .sidebar-toggle { flex:0 0 auto; margin-left:auto; border-color:var(--forest); }
+ .function-lab.sidebar-collapsed .workspace { grid-template-columns:minmax(0,1fr); }
+ .function-lab.sidebar-collapsed .workspace>.function-controls { display:none; }
+ .function-lab.sidebar-collapsed .expanded-visual .function-experiments { display:none; }
+ .function-lab.sidebar-collapsed .expanded-visual .graph-stage { padding-left:0; }
+ .function-lab .function-controls { padding:14px; }
+ .function-controls .origin-disclosure,.function-controls .comparison-disclosure { border-top:1px solid var(--line); padding:10px 0; margin:0; }
+ .function-controls :is(.origin-disclosure,.comparison-disclosure)>summary { font-size:13px; font-weight:700; cursor:pointer; padding:4px 0; }
+ .function-controls .origin-disclosure[open]>summary { margin-bottom:10px; }
+ .function-controls .control-title,.comparison-disclosure .comparisons>h2 { display:none; }
+ .function-controls .comparisons { border:0; padding-top:6px; margin-top:0; }
+ .function-controls .main-equation { margin:10px 0; padding:8px; }
+ .function-controls .parameter { margin-top:10px; }
+ .function-controls .control-section { margin-top:10px; padding-top:10px; }
+ .function-controls>.function-experiments { margin-bottom:12px; padding-bottom:12px; }
+ .function-controls .exploration-hint { display:none; }
+ .function-controls .exploration-fields { gap:8px 12px; }
+ .function-controls .exploration-fields input[type=range] { min-height:28px; }
+ .function-controls .expression-row { margin-bottom:8px; padding:8px 0; }
+ .function-controls :is(.origin-disclosure,.comparison-disclosure)>summary:hover { color:var(--forest); }
+}

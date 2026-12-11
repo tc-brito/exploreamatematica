@@ -4862,9 +4862,45 @@
     const nav = document.createElement("nav");
     nav.className = "exploration-shortcuts";
     nav.setAttribute("aria-label", "Escolher explora\xE7\xE3o");
-    nav.innerHTML = Object.entries(modes).map(([key, label]) => `<button type="button" data-mode="${key}" aria-pressed="false">${label}</button>`).join("");
+    nav.innerHTML = Object.entries(modes).map(([key, label]) => `<button type="button" data-mode="${key}" aria-pressed="false">${label}</button>`).join("") + '<button type="button" class="sidebar-toggle" aria-controls="lab-controls" aria-expanded="true">Recolher painel</button>';
     const stage = document.querySelector(".function-lab .stage-column");
+    const lab = document.querySelector(".function-lab"), controls = document.querySelector("#lab-controls");
+    let collapsed = false, origin = null, comparison2 = null;
+    const toggle = nav.querySelector(".sidebar-toggle");
+    function sidebar() {
+      lab.classList.toggle("sidebar-collapsed", desktop.matches && collapsed);
+      toggle.textContent = collapsed ? "Mostrar painel" : "Recolher painel";
+      toggle.setAttribute("aria-expanded", String(!collapsed));
+    }
+    function compact() {
+      if (!desktop.matches) {
+        for (const box of [origin, comparison2]) if (box) box.replaceWith(...Array.from(box.children).slice(1));
+        origin = comparison2 = null;
+        return;
+      }
+      if (free || origin) return;
+      const end = controls.querySelector(".comparisons"), items = [];
+      for (const el of Array.from(controls.children)) {
+        if (el === end) break;
+        if (el !== panel) items.push(el);
+      }
+      origin = document.createElement("details");
+      origin.className = "origin-disclosure";
+      origin.open = mode === "none";
+      origin.innerHTML = "<summary>Fun\xE7\xE3o de origem</summary>";
+      controls.prepend(origin);
+      origin.append(...items);
+      if (end) {
+        comparison2 = document.createElement("details");
+        comparison2.className = "comparison-disclosure";
+        comparison2.innerHTML = "<summary>Comparar fun\xE7\xF5es</summary>";
+        end.before(comparison2);
+        comparison2.append(end);
+      }
+    }
     function place() {
+      compact();
+      sidebar();
       if (!desktop.matches) {
         panel.remove();
         nav.remove();
@@ -4905,9 +4941,16 @@
       redraw();
     };
     nav.onclick = (e) => {
+      if (e.target.closest(".sidebar-toggle")) {
+        collapsed = !collapsed;
+        sidebar();
+        if (collapsed) toggle.focus();
+        return;
+      }
       const button2 = e.target.closest("[data-mode]");
       if (!button2) return;
       mode = button2.dataset.mode;
+      if (origin) origin.open = mode === "none";
       panel.querySelector("#exploration-mode").value = mode;
       form();
       persist();
@@ -4948,6 +4991,9 @@
       selectedByUser = true;
       persist();
       redraw();
+      if (collapsed) return;
+      if (origin && id === 0 && !free) origin.open = true;
+      else if (comparison2) comparison2.open = true;
       const input = document.querySelector(id === 0 && !free ? "#value-a" : `#expression-${id - (free ? 0 : 1)}`);
       input?.focus({ preventScroll: true });
       input?.scrollIntoView({ block: "nearest" });
@@ -5110,6 +5156,7 @@
     form();
     place();
     return { decorate, cleanup() {
+      lab.classList.remove("sidebar-collapsed");
       placement.disconnect();
       nav.remove();
       svg.removeEventListener("pointercancel", cancel, true);
