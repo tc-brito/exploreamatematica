@@ -1,7 +1,7 @@
 import {explorationState} from './function-exploration-state.js';
 import {compileExpression} from './function-math.js';
 import {graphGeometry,xml,decimal} from './plot.js';
-import {derivativeAt,integrate,inverseOn,piecewise} from './function-explorations-math.js';
+import {derivativeAt,integrate,inverseOn,piecewise,fourDecimals} from './function-explorations-math.js';
 const modes={none:'Só gráfico',transform:'Transformações',tangent:'Derivada e tangente',integral:'Integral e área',pieces:'Por partes',compose:'Composição',inverse:'Inversa'};
 export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const desktop=matchMedia('(min-width: 901px) and (pointer: fine)');
@@ -34,26 +34,36 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const values=config.values;let parts=config.parts;
  const persist=()=>onSettings?.({mode,selected,values:{...values},parts:parts.map(p=>({...p}))});
  panel.querySelector('#exploration-mode').value=mode;
- const numeric=(key,label,min,max,step=0.1)=>`<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min!==undefined?`min="${min}" max="${max}"`:''}></label>`;
+ const numeric=(key,label,min,max,step='any')=>`<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min!==undefined?`min="${min}" max="${max}"`:''}></label>`;
  const slider=(key,label,min,max,step=.1)=>`<label>${label} <output data-value="${key}">${values[key]}</output><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"></label>`;
+ const transformControl=(key,label,min,max)=>`<div class="transform-control"><div class="transform-control-heading"><label for="transform-${key}"><b>${key}</b><span>${label}</span></label><input id="transform-${key}" data-key="${key}" type="number" step="any" min="${min}" max="${max}" value="${values[key]}" aria-label="Valor de ${key} · ${label}"></div><input data-key="${key}" type="range" min="${min}" max="${max}" step="0.1" value="${values[key]}" aria-label="Ajustar ${key} · ${label}"></div>`;
  function form(){
+  panel.classList.toggle('derivative-exploration',mode==='tangent');panel.classList.toggle('transform-exploration',mode==='transform');panel.classList.toggle('piecewise-exploration',mode==='pieces');
   nav.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  fields.innerHTML=mode==='transform'?`${slider('a','a · escala vertical',-4,4)}${slider('b','b · escala horizontal',-4,4)}${slider('h','h · deslocamento horizontal',-10,10)}${slider('k','k · deslocamento vertical',-10,10)}<button type="button" data-reset>Restaurar transformação</button>`:
+  fields.innerHTML=mode==='transform'?`${transformControl('a','Escala vertical',-4,4)}${transformControl('b','Escala horizontal',-4,4)}${transformControl('h','Deslocamento horizontal',-10,10)}${transformControl('k','Deslocamento vertical',-10,10)}<button type="button" data-reset>Restaurar transformação</button>`:
   mode==='tangent'?`${numeric('x','Ponto x')}${numeric('delta','Δx da secante')}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative?'checked':''}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>`:
   mode==='integral'?`${numeric('lo','Limite inicial')}${numeric('hi','Limite final')}${slider('n','Retângulos de ponto médio',2,100,1)}<span>Arraste as linhas dos limites no gráfico.</span>`:
-  mode==='pieces'?`${parts.map((p,i)=>`<div class="piece-editor" data-piece="${i}"><label>Expressão ${i+1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label>Início<input type="number" data-part="lo" value="${p.lo}" step="any"></label><label>Fim<input type="number" data-part="hi" value="${p.hi}" step="any"></label><label class="check"><input type="checkbox" data-part="left" ${p.left?'checked':''}> Fechar início</label><label class="check"><input type="checkbox" data-part="right" ${p.right?'checked':''}> Fechar fim</label><button type="button" data-remove="${i}" ${parts.length===1?'disabled':''}>Remover trecho ${i+1}</button></div>`).join('')}<button type="button" data-add ${parts.length>=5?'disabled':''}>Adicionar trecho</button>`:
+  mode==='pieces'?`${parts.map((p,i)=>`<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i+1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i+1}" ${parts.length===1?'disabled':''}>Remover</button></div><label class="piece-expression">Expressão ${i+1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">Início<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="Início do trecho ${i+1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i+1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left?'checked':''}> Fechar início</label><label class="check"><input type="checkbox" data-part="right" ${p.right?'checked':''}> Fechar fim</label></div>`).join('')}<button type="button" data-add ${parts.length>=5?'disabled':''}>Adicionar trecho</button>`:
   mode==='compose'?`<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composição<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order==='gf'?'selected':''}>g(f(x))</option><option value="both" ${values.order==='both'?'selected':''}>Comparar as duas</option></select></label>`:
   mode==='inverse'?`${numeric('inverseLo','Início do domínio original')}${numeric('inverseHi','Fim do domínio original')}<span>A linha y = x relaciona a função à inversa numérica.</span>`:'';
  }
  function sync(){panel.hidden=!desktop.matches;place();redraw();}
  panel.querySelector('#exploration-mode').onchange=e=>{mode=e.target.value;form();persist();redraw();};
- nav.onclick=e=>{if(e.target.closest('.sidebar-toggle')){collapsed=!collapsed;sidebar();if(collapsed)toggle.focus();return;}const button=e.target.closest('[data-mode]');if(!button)return;mode=button.dataset.mode;if(origin)origin.open=mode==='none';panel.querySelector('#exploration-mode').value=mode;form();persist();redraw();};
+ nav.onclick=e=>{if(e.target.closest('.sidebar-toggle')){collapsed=!collapsed;sidebar();if(collapsed)toggle.focus();return;}const button=e.target.closest('[data-mode]');if(!button)return;mode=button.dataset.mode;collapsed=false;sidebar();controls.scrollTop=0;if(origin)origin.open=mode==='none';panel.querySelector('#exploration-mode').value=mode;form();persist();redraw();};
  source.onchange=()=>choose(Number(source.value));
  panel.addEventListener('input',e=>{
-  const el=e.target;if(!el.dataset.key&&!el.dataset.part&&!el.hasAttribute('data-derivative'))return;if(el.dataset.key){const key=el.dataset.key;values[key]=['expression','order'].includes(key)?el.value:Number(el.value);panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));}
+  const el=e.target;if(!el.dataset.key&&!el.dataset.part&&!el.hasAttribute('data-derivative'))return;if(el.type==='number'&&(el.value===''||el.validity.badInput))return;if(el.dataset.key){const key=el.dataset.key;values[key]=['expression','order'].includes(key)?el.value:Number(el.value);panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));panel.querySelectorAll(`input[data-key="${key}"]`).forEach(other=>{if(other!==el)other.value=el.value;});}
   if(el.dataset.part){const part=parts[+el.closest('[data-piece]').dataset.piece];part[el.dataset.part]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value;}
   if(el.hasAttribute('data-derivative'))values.showDerivative=el.checked;
   persist();redraw();
+ });
+ panel.addEventListener('keydown',e=>{
+  const el=e.target;if(e.key!=='Enter'||el.tagName!=='INPUT'||['range','checkbox'].includes(el.type))return;
+  e.preventDefault();
+  if(el.type==='number'&&(el.value===''||!el.checkValidity())){el.reportValidity();return;}
+  if(el.type==='number'&&['x','delta'].includes(el.dataset.key))el.value=Number(el.value).toFixed(4);
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.blur();
  });
  panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-reset'))Object.assign(values,{a:1,b:1,h:0,k:0});else if(b.hasAttribute('data-add')){const lo=Number(parts.at(-1).hi);parts.push({expression:'x',lo,hi:lo+5,left:!parts.at(-1).right,right:true});}else if(b.dataset.remove!==undefined)parts.splice(+b.dataset.remove,1);else return;form();persist();redraw();});
  function choose(id){selected=id;selectedByUser=true;persist();redraw();if(collapsed)return;if(origin&&id===0&&!free)origin.open=true;else if(comparison)comparison.open=true;const input=document.querySelector(id===0&&!free?'#value-a':`#expression-${id-(free?0:1)}`);input?.focus({preventScroll:true});input?.scrollIntoView({block:'nearest'});}
@@ -75,9 +85,10 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
     const {a,b,h,k}=values;add(x=>a*fn(b*(x-h))+k,'Transformada');result.textContent=`T(x) = ${decimal(a)} · ${selectedCurve.name}(${decimal(b)} · (x − ${decimal(h)})) + ${decimal(k)}. A curva original permanece para comparação.`;
    }else if(mode==='tangent'){
     const {x,delta}=values,y=fn(x),m=derivativeAt(fn,x);add(t=>y+m*(t-x),'Tangente','#b76330');mark(x,y,false,'#b76330','T');
-    let text=`f′(${decimal(x)}) ≈ ${decimal(m,5)} · T(x) = ${decimal(y)} + ${decimal(m)}(x − ${decimal(x)}).`;
-    if(delta!==0&&Number.isFinite(fn(x+delta))){const sec=(fn(x+delta)-y)/delta;add(t=>y+sec*(t-x),'Secante','#65716b');mark(x+delta,fn(x+delta));text+=` Taxa média ≈ ${decimal(sec,5)}.`;}
-    if(values.showDerivative)add(t=>{try{return derivativeAt(fn,t);}catch{return NaN;}},'Derivada numérica');result.textContent=text;
+    let average='Indefinida: use Δx diferente de zero e um segundo ponto no domínio.';
+    if(delta!==0&&Number.isFinite(fn(x+delta))){const sec=(fn(x+delta)-y)/delta;add(t=>y+sec*(t-x),'Secante','#65716b');mark(x+delta,fn(x+delta));average=fourDecimals(sec);}
+    if(values.showDerivative)add(t=>{try{return derivativeAt(fn,t);}catch{return NaN;}},'Derivada numérica');
+    result.innerHTML=`<span class="derivative-label">Derivada no ponto</span><strong class="derivative-value">f′(${fourDecimals(x)}) ≈ ${fourDecimals(m)}</strong><span class="derivative-label">Reta tangente</span><span class="tangent-equation">T(x) = ${fourDecimals(y)} + ${fourDecimals(m)} · (x − ${fourDecimals(x)})</span><span class="derivative-label">Taxa média de variação</span><strong class="derivative-value">${average}</strong>`;
    }else if(mode==='integral'){
     const {lo,hi,n}=values,{signed,area}=integrate(fn,lo,hi);const count=Math.max(2,Math.min(100,Math.round(n))),a=Math.min(lo,hi),b=Math.max(lo,hi),dx=(b-a)/count;
     let midpoint=0;for(let i=0;i<count;i++){const x=a+i*dx,y=fn(x+dx/2);midpoint+=y*dx;o.shading.push({points:[[x,0],[x,y],[x+dx,y],[x+dx,0]],color:y>=0?'#3e7495':'#b76330'});}

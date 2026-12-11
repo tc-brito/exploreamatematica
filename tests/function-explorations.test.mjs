@@ -35,3 +35,7 @@ test('shared exploration state restores bounded parameters and piece definitions
  assert.equal(s.mode,'pieces');assert.equal(s.values.n,100);assert.equal(s.parts[0].right,false);
  const invalid=sanitizeFunctions({exploration:{mode:'bad',selected:999,values:{x:Infinity}}}).exploration;assert.equal(invalid.mode,'none');assert.equal(invalid.selected,null);assert.equal(invalid.values.x,1);
 });
+test('derivative results use four fixed decimal places and suppress negative zero',async()=>{
+ const {fourDecimals}=await import('../assets/function-explorations-math.js');
+ assert.equal(fourDecimals(0),'0,0000');assert.equal(fourDecimals(2),'2,0000');assert.equal(fourDecimals(1/3),'0,3333');assert.equal(fourDecimals(-.000001),'0,0000');assert.equal(fourDecimals(-2.34567),'-2,3457');
+});

@@ -31,3 +31,7 @@ export function piecewise(parts){
  rows.forEach((p,i)=>{const prev=rows[i-1];if(prev&&(p.lo<prev.hi||(p.lo===prev.hi&&prev.right&&p.left)))throw Error('Os intervalos dos trechos não podem se sobrepor, inclusive nas extremidades fechadas.');});
  return {rows,fn:x=>{const p=rows.find(p=>(x>p.lo||p.left&&x===p.lo)&&(x<p.hi||p.right&&x===p.hi));return p?p.fn(x):NaN;}};
 }
+
+export function fourDecimals(value){
+ return (Math.abs(value)<.00005?0:value).toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4,useGrouping:false});
+}

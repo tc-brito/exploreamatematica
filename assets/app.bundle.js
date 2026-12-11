@@ -4850,6 +4850,9 @@
       return p ? p.fn(x) : NaN;
     } };
   }
+  function fourDecimals(value) {
+    return (Math.abs(value) < 5e-5 ? 0 : value).toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4, useGrouping: false });
+  }
 
   // assets/function-explorations.js
   var modes = { none: "S\xF3 gr\xE1fico", transform: "Transforma\xE7\xF5es", tangent: "Derivada e tangente", integral: "Integral e \xE1rea", pieces: "Por partes", compose: "Composi\xE7\xE3o", inverse: "Inversa" };
@@ -4923,11 +4926,15 @@
     let parts = config.parts;
     const persist = () => onSettings?.({ mode, selected, values: { ...values }, parts: parts.map((p) => ({ ...p })) });
     panel.querySelector("#exploration-mode").value = mode;
-    const numeric2 = (key, label, min, max, step = 0.1) => `<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min !== void 0 ? `min="${min}" max="${max}"` : ""}></label>`;
+    const numeric2 = (key, label, min, max, step = "any") => `<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min !== void 0 ? `min="${min}" max="${max}"` : ""}></label>`;
     const slider = (key, label, min, max, step = 0.1) => `<label>${label} <output data-value="${key}">${values[key]}</output><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"></label>`;
+    const transformControl = (key, label, min, max) => `<div class="transform-control"><div class="transform-control-heading"><label for="transform-${key}"><b>${key}</b><span>${label}</span></label><input id="transform-${key}" data-key="${key}" type="number" step="any" min="${min}" max="${max}" value="${values[key]}" aria-label="Valor de ${key} \xB7 ${label}"></div><input data-key="${key}" type="range" min="${min}" max="${max}" step="0.1" value="${values[key]}" aria-label="Ajustar ${key} \xB7 ${label}"></div>`;
     function form() {
+      panel.classList.toggle("derivative-exploration", mode === "tangent");
+      panel.classList.toggle("transform-exploration", mode === "transform");
+      panel.classList.toggle("piecewise-exploration", mode === "pieces");
       nav.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-      fields.innerHTML = mode === "transform" ? `${slider("a", "a \xB7 escala vertical", -4, 4)}${slider("b", "b \xB7 escala horizontal", -4, 4)}${slider("h", "h \xB7 deslocamento horizontal", -10, 10)}${slider("k", "k \xB7 deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}<span>Arraste as linhas dos limites no gr\xE1fico.</span>` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><label>Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label>In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any"></label><label>Fim<input type="number" data-part="hi" value="${p.hi}" step="any"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label><button type="button" data-remove="${i}" ${parts.length === 1 ? "disabled" : ""}>Remover trecho ${i + 1}</button></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composi\xE7\xE3o<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}<span>A linha y = x relaciona a fun\xE7\xE3o \xE0 inversa num\xE9rica.</span>` : "";
+      fields.innerHTML = mode === "transform" ? `${transformControl("a", "Escala vertical", -4, 4)}${transformControl("b", "Escala horizontal", -4, 4)}${transformControl("h", "Deslocamento horizontal", -10, 10)}${transformControl("k", "Deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}<span>Arraste as linhas dos limites no gr\xE1fico.</span>` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i + 1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i + 1}" ${parts.length === 1 ? "disabled" : ""}>Remover</button></div><label class="piece-expression">Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="In\xEDcio do trecho ${i + 1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i + 1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composi\xE7\xE3o<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}<span>A linha y = x relaciona a fun\xE7\xE3o \xE0 inversa num\xE9rica.</span>` : "";
     }
     function sync() {
       panel.hidden = !desktop.matches;
@@ -4950,6 +4957,9 @@
       const button2 = e.target.closest("[data-mode]");
       if (!button2) return;
       mode = button2.dataset.mode;
+      collapsed = false;
+      sidebar();
+      controls.scrollTop = 0;
       if (origin) origin.open = mode === "none";
       panel.querySelector("#exploration-mode").value = mode;
       form();
@@ -4960,10 +4970,14 @@
     panel.addEventListener("input", (e) => {
       const el = e.target;
       if (!el.dataset.key && !el.dataset.part && !el.hasAttribute("data-derivative")) return;
+      if (el.type === "number" && (el.value === "" || el.validity.badInput)) return;
       if (el.dataset.key) {
         const key = el.dataset.key;
         values[key] = ["expression", "order"].includes(key) ? el.value : Number(el.value);
         panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));
+        panel.querySelectorAll(`input[data-key="${key}"]`).forEach((other) => {
+          if (other !== el) other.value = el.value;
+        });
       }
       if (el.dataset.part) {
         const part = parts[+el.closest("[data-piece]").dataset.piece];
@@ -4972,6 +4986,18 @@
       if (el.hasAttribute("data-derivative")) values.showDerivative = el.checked;
       persist();
       redraw();
+    });
+    panel.addEventListener("keydown", (e) => {
+      const el = e.target;
+      if (e.key !== "Enter" || el.tagName !== "INPUT" || ["range", "checkbox"].includes(el.type)) return;
+      e.preventDefault();
+      if (el.type === "number" && (el.value === "" || !el.checkValidity())) {
+        el.reportValidity();
+        return;
+      }
+      if (el.type === "number" && ["x", "delta"].includes(el.dataset.key)) el.value = Number(el.value).toFixed(4);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.blur();
     });
     panel.addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -5036,12 +5062,12 @@
           const { x, delta } = values, y = fn(x), m = derivativeAt(fn, x);
           add2((t) => y + m * (t - x), "Tangente", "#b76330");
           mark(x, y, false, "#b76330", "T");
-          let text = `f\u2032(${decimal(x)}) \u2248 ${decimal(m, 5)} \xB7 T(x) = ${decimal(y)} + ${decimal(m)}(x \u2212 ${decimal(x)}).`;
+          let average = "Indefinida: use \u0394x diferente de zero e um segundo ponto no dom\xEDnio.";
           if (delta !== 0 && Number.isFinite(fn(x + delta))) {
             const sec = (fn(x + delta) - y) / delta;
             add2((t) => y + sec * (t - x), "Secante", "#65716b");
             mark(x + delta, fn(x + delta));
-            text += ` Taxa m\xE9dia \u2248 ${decimal(sec, 5)}.`;
+            average = fourDecimals(sec);
           }
           if (values.showDerivative) add2((t) => {
             try {
@@ -5050,7 +5076,7 @@
               return NaN;
             }
           }, "Derivada num\xE9rica");
-          result.textContent = text;
+          result.innerHTML = `<span class="derivative-label">Derivada no ponto</span><strong class="derivative-value">f\u2032(${fourDecimals(x)}) \u2248 ${fourDecimals(m)}</strong><span class="derivative-label">Reta tangente</span><span class="tangent-equation">T(x) = ${fourDecimals(y)} + ${fourDecimals(m)} \xB7 (x \u2212 ${fourDecimals(x)})</span><span class="derivative-label">Taxa m\xE9dia de varia\xE7\xE3o</span><strong class="derivative-value">${average}</strong>`;
         } else if (mode === "integral") {
           const { lo, hi, n } = values, { signed, area } = integrate(fn, lo, hi);
           const count = Math.max(2, Math.min(100, Math.round(n))), a = Math.min(lo, hi), b = Math.max(lo, hi), dx = (b - a) / count;
