@@ -1,4 +1,4 @@
-import { initContrast } from "./view-tools.js";
+import { initContrast, initDesktopViewportTools } from "./view-tools.js";
 import { defaultGeometry, sanitizeGeometry } from "./geometry-model.js";
 import { defaultFunctions, sanitizeFunctions } from "./function-math.js";
 import { mountGeometry } from "./geometry-lab.js";
@@ -998,5 +998,6 @@ window.addEventListener("hashchange", () => {
   $("#main").focus({ preventScroll: true });
 });
 initContrast();
+initDesktopViewportTools();
 restore();
 render();

@@ -247,3 +247,9 @@ AR apresenta as curvas válidas da janela atual como tubos sobre o plano cartesi
 
 
 O diálogo AR de Funções oferece os atalhos “Paralelo ao chão” e “Perpendicular ao chão”, inclinação contínua de 0° a 90° e altura inicial de 0 a 150 cm. A geometria e suas normais são transformadas antes da exportação; uma marca no chão preserva a referência de altura no posicionamento nativo. O link para celular guarda inclinação e altura. No iPhone, esses ajustes acontecem na prévia, antes de reabrir o Quick Look; os gestos na câmera controlam o deslocamento na superfície, o giro e a escala.
+
+### Explorações de Funções no desktop
+
+A partir de 901px e com ponteiro preciso, uma faixa no visor oferece transformações, derivada/tangente/secante, integral com sinal e área geométrica, até cinco trechos, composição e inversa numérica em domínio restrito. Resultados aproximados são identificados e casos indefinidos recebem orientação de recuperação. O clique próximo de uma curva seleciona a expressão, destaca o traço e foca seus controles; a lista de curvas oferece o mesmo caminho por teclado. Tangente e limites de integração podem ser arrastados. Trechos distinguem extremos abertos e fechados. Os ajustes acompanham o compartilhamento; áreas e extremidades são incluídas na exportação SVG/PNG.
+
+Os visores de Funções e Geometria usam no desktop a mesma barra inferior: reduzir zoom, ampliar zoom, restaurar, expandir e AR, com ícones de traço e alvos de 44px. O layout e as interações existentes no celular são preservados: a faixa nova e os gestos novos não ficam ativos, e os botões retomam o conteúdo e a ordem anteriores quando a janela deixa o tamanho de desktop.

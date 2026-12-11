@@ -3304,3 +3304,43 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 .ar-pose-controls label { display:flex; justify-content:space-between; gap:12px; font-size:14px; }
 .ar-pose-controls output { font-variant-numeric:tabular-nums; }
 .ar-pose-controls input[type=range] { display:block; width:100%; min-height:32px; margin:4px 0 10px; accent-color:var(--forest); }
+
+.function-experiments[hidden] { display:none; }
+@media(min-width:901px) and (pointer:fine) {
+ .function-experiments { flex-shrink:0; padding:12px 16px; border-block:1px solid var(--line); background:var(--paper); }
+ .exploration-heading { display:flex; align-items:end; gap:16px; }
+ .exploration-heading label { display:grid; gap:4px; font-size:12px; min-width:170px; }
+ .exploration-heading select { max-width:280px; min-height:40px; font-size:13px; }
+ .exploration-hint { font-size:12px; color:var(--muted); margin-bottom:10px; }
+ .exploration-fields { display:flex; flex-wrap:wrap; align-items:end; gap:10px 16px; max-height:200px; overflow:auto; }
+ .exploration-fields:empty { display:none; }
+ .exploration-fields:not(:empty) { margin-top:12px; }
+ .exploration-fields>label { display:grid; gap:4px; flex:1; min-width:120px; max-width:220px; font-size:12px; }
+ .exploration-fields input:not([type=checkbox]),.exploration-fields select { width:100%; min-width:0; min-height:36px; }
+ .exploration-fields input[type=range] { accent-color:var(--forest); }
+ .exploration-fields .check { display:flex; align-items:center; }
+ .exploration-fields span { font-size:12px; color:var(--muted); }
+ .exploration-fields output { font-variant-numeric:tabular-nums; }
+ .exploration-result { margin:10px 0 0; font-size:13px; color:var(--ink); min-height:0; }
+ .exploration-result:empty { display:none; }
+ .exploration-result.error { color:var(--error,#a52b23); }
+ .piece-editor { display:flex; width:100%; align-items:end; gap:8px; flex-wrap:wrap; padding-bottom:8px; border-bottom:1px solid var(--line); }
+ .piece-editor label { font-size:12px; display:grid; gap:4px; width:100px; }
+ .piece-editor label:first-child { flex:1; min-width:120px; }
+ .piece-editor button { font-size:12px; }
+ .selected-expression { outline:2px solid var(--forest); outline-offset:3px; border-radius:6px; }
+ .function-lab .stage-column { min-height:700px; }
+ :is(.geometry-workbench,.function-lab) .studio-toolbar { padding:10px 16px; border-top:1px solid var(--line); border-bottom:0; }
+ :is(.geometry-workbench,.function-lab) .studio-toolbar >div { gap:6px; margin-left:auto; }
+ :is(.geometry-workbench,.function-lab) .studio-toolbar button { min-width:44px; min-height:44px; display:grid; place-items:center; padding:8px; }
+ :is(.geometry-workbench,.function-lab) .studio-toolbar >span { font-size:12px; }
+ .viewport-icon { width:20px; height:20px; display:block; pointer-events:none; }
+}
+@media(max-width:900px),(pointer:coarse) { .function-experiments { display:none!important; } }
+
+@media(min-width:901px) and (pointer:fine) {
+ .exploration-legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:8px; font-size:12px; }
+ .exploration-legend:empty { display:none; }
+ .exploration-legend span { display:inline-flex; align-items:center; gap:6px; }
+ .exploration-legend i { width:14px; height:3px; display:inline-block; }
+}

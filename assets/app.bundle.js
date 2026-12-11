@@ -102,6 +102,43 @@
     set(saved);
     button2.onclick = () => set(!document.documentElement.classList.contains("high-contrast"));
   }
+  function initDesktopViewportTools() {
+    const media = matchMedia("(min-width: 901px) and (pointer: fine)"), original = /* @__PURE__ */ new Map();
+    const paths = { minus: "M5 12h14", plus: "M5 12h14M12 5v14", reset: "M4 5v6h6M4 11a8 8 0 1 1 1 7" };
+    const update = () => {
+      for (const [button2, html] of original) if (!button2.isConnected) original.delete(button2);
+      else if (!media.matches) {
+        button2.innerHTML = html;
+        original.delete(button2);
+      }
+      const reset = document.querySelector("#graph-reset"), plus = document.querySelector("#graph-plus"), expand = document.querySelector(".function-lab #expand-stage");
+      if (!media.matches) {
+        document.querySelector("#desktop-camera-reset")?.remove();
+        if (reset && plus && reset.nextElementSibling !== plus) plus.before(reset);
+        return;
+      }
+      if (reset && expand && reset.nextElementSibling !== expand) expand.before(reset);
+      const geometryTools = document.querySelector(".geometry-workbench .studio-toolbar>div");
+      if (geometryTools && !geometryTools.querySelector("#desktop-camera-reset")) {
+        const button2 = document.createElement("button");
+        button2.id = "desktop-camera-reset";
+        button2.title = "Restaurar visualiza\xE7\xE3o";
+        button2.setAttribute("aria-label", button2.title);
+        button2.textContent = "Restaurar";
+        button2.onclick = () => document.querySelector("#restore-view")?.click();
+        geometryTools.querySelector("#expand-stage")?.before(button2);
+      }
+      for (const button2 of document.querySelectorAll(".studio-toolbar button")) {
+        const kind = /zoom-out|graph-minus/.test(button2.id) ? "minus" : /zoom-in|graph-plus/.test(button2.id) ? "plus" : ["graph-reset", "desktop-camera-reset"].includes(button2.id) ? "reset" : null;
+        if (!kind || original.has(button2)) continue;
+        original.set(button2, button2.innerHTML);
+        button2.innerHTML = `<svg class="viewport-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[kind]}"/></svg>`;
+      }
+    };
+    media.addEventListener("change", update);
+    new MutationObserver(update).observe(document.querySelector("#main"), { childList: true, subtree: true });
+    update();
+  }
 
   // assets/math.js
   var choose = (n, k) => {
@@ -837,6 +874,23 @@
     );
   }
 
+  // assets/function-exploration-state.js
+  function explorationState(raw = {}) {
+    const defaults2 = { a: 1, b: 1, h: 0, k: 0, x: 1, delta: 1, lo: -1, hi: 1, n: 12, expression: "x+1", order: "fg", inverseLo: 0, inverseHi: 5, showDerivative: false };
+    const values = { ...defaults2 };
+    for (const k of Object.keys(defaults2)) {
+      const v2 = raw?.values?.[k];
+      if (typeof defaults2[k] === "number" && Number.isFinite(v2)) values[k] = Math.max(-1e4, Math.min(1e4, v2));
+    }
+    values.n = Math.max(2, Math.min(100, Math.round(values.n)));
+    if (typeof raw?.values?.expression === "string") values.expression = raw.values.expression.slice(0, 240);
+    if (["fg", "gf", "both"].includes(raw?.values?.order)) values.order = raw.values.order;
+    values.showDerivative = raw?.values?.showDerivative === true;
+    const fallback = [{ expression: "-x", lo: -5, hi: 0, left: true, right: false }, { expression: "x", lo: 0, hi: 5, left: true, right: true }];
+    const parts = Array.isArray(raw?.parts) && raw.parts.length ? raw.parts.slice(0, 5).map((p) => ({ expression: String(p.expression ?? "x").slice(0, 240), lo: Number.isFinite(p.lo) ? p.lo : 0, hi: Number.isFinite(p.hi) ? p.hi : 5, left: p.left === true, right: p.right === true })) : fallback;
+    return { mode: ["none", "transform", "tangent", "integral", "pieces", "compose", "inverse"].includes(raw?.mode) ? raw.mode : "none", selected: Number.isInteger(raw?.selected) && raw.selected >= 0 && raw.selected <= 5 ? raw.selected : null, values, parts };
+  }
+
   // assets/function-math.js
   var PALETTE = [
     ["#111111", "Preto"],
@@ -1255,6 +1309,7 @@
   }
   function sanitizeFunctions(raw) {
     let out = defaultFunctions();
+    if (raw?.exploration) out.exploration = explorationState(raw.exploration);
     if (!raw || typeof raw !== "object") return out;
     const finite = (n, f2, min, max) => typeof n === "number" && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : f2;
     if (Array.isArray(raw.curves) && raw.curves.length) {
@@ -4466,9 +4521,14 @@
         html += `<path d="M${left} ${y}H${w - right}" stroke="${guide2.color || "#857294"}" stroke-dasharray="7 6" stroke-width="1.2"/><text x="${w - right - 7}" y="${y - 7}" text-anchor="end" font-size="13">${xml(guide2.label || decimal(guide2.value))}</text>`;
       }
     }
+    for (const area of o.shading || []) {
+      const path = area.points.map(([x, y], i) => `${i ? "L" : "M"}${X(x)},${Y(y)}`).join("") + "Z";
+      html += `<path d="${path}" fill="${xml(area.color)}" fill-opacity=".18" stroke="${xml(area.color)}" stroke-width=".5"/>`;
+    }
     for (const c of o.curves)
       if (c.fn)
-        html += `<path d="${curvePath(c.fn, o, c.breaks || [])}" fill="none" stroke="${c.color}" stroke-width="${o.professional ? c.strokeWidth || 1.3333 : 1.8}" stroke-linejoin="round" stroke-linecap="round"><title>${xml(c.label)}</title></path>`;
+        html += `<path d="${curvePath(c.fn, o, c.breaks || [])}" fill="none" stroke="${c.color}" stroke-width="${o.professional ? c.selected ? Math.max(2.5, c.strokeWidth || 1.3333) : c.strokeWidth || 1.3333 : c.selected ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"><title>${xml(c.label)}</title></path>`;
+    for (const p of o.graphMarks || []) if (Number.isFinite(p.x) && Number.isFinite(p.y)) html += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${p.open ? "#fff" : xml(p.color)}" stroke="${xml(p.color)}" stroke-width="1.8"/>${p.label ? `<text x="${X(p.x) + 8}" y="${Y(p.y) - 8}" fill="${xml(p.color)}">${xml(p.label)}</text>` : ""}`;
     html += "</g>";
     const occupied = [];
     for (const p of visiblePoints) {
@@ -4723,6 +4783,307 @@
       ])
         element.removeEventListener(type, fn);
     };
+  }
+
+  // assets/function-explorations-math.js
+  function derivativeAt(fn, x) {
+    const h = 1e-4 * Math.max(1, Math.abs(x)), y = fn(x), left = (y - fn(x - h)) / h, right = (fn(x + h) - y) / h;
+    if (![y, left, right].every(Number.isFinite) || Math.abs(left - right) > 0.01 * Math.max(1, Math.abs(left), Math.abs(right))) throw Error("Derivada indefinida ou n\xE3o confi\xE1vel neste ponto. Escolha outro x.");
+    return (fn(x + h / 2) - fn(x - h / 2)) / h;
+  }
+  function integrate(fn, a, b) {
+    if (![a, b].every(Number.isFinite)) throw Error("Informe limites finitos.");
+    if (a === b) return { signed: 0, area: 0 };
+    const sign = a > b ? -1 : 1, lo = Math.min(a, b), hi = Math.max(a, b);
+    const quadrature = (absolute) => {
+      const f = (x) => {
+        const y = fn(x);
+        if (!Number.isFinite(y)) throw Error("A fun\xE7\xE3o n\xE3o est\xE1 definida em todo o intervalo. Divida o intervalo.");
+        return absolute ? Math.abs(y) : y;
+      };
+      const sim = (a2, b2, fa, fm, fb) => (b2 - a2) * (fa + 4 * fm + fb) / 6;
+      const step = (a2, b2, fa, fm, fb, whole, tol, depth) => {
+        const m = (a2 + b2) / 2, l = f((a2 + m) / 2), r = f((m + b2) / 2), L = sim(a2, m, fa, l, fm), R = sim(m, b2, fm, r, fb), error = L + R - whole;
+        if (Math.abs(error) <= 15 * tol) return L + R + error / 15;
+        if (!depth) throw Error("A integral n\xE3o convergiu. Verifique singularidades ou reduza o intervalo.");
+        return step(a2, m, fa, l, fm, L, tol / 2, depth - 1) + step(m, b2, fm, r, fb, R, tol / 2, depth - 1);
+      };
+      let sum = 0;
+      for (let i = 0; i < 32; i++) {
+        const x = lo + (hi - lo) * i / 32, y = lo + (hi - lo) * (i + 1) / 32, fa = f(x), fm = f((x + y) / 2), fb = f(y);
+        sum += step(x, y, fa, fm, fb, sim(x, y, fa, fm, fb), 1e-7 / 32, 14);
+      }
+      return sum;
+    };
+    return { signed: sign * quadrature(false), area: quadrature(true) };
+  }
+  function inverseOn(fn, a, b) {
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a >= b) throw Error("Use um intervalo da fun\xE7\xE3o original com in\xEDcio menor que o fim.");
+    const ys = Array.from({ length: 513 }, (_, i) => fn(a + (b - a) * i / 512));
+    if (!ys.every(Number.isFinite)) throw Error("A fun\xE7\xE3o precisa estar definida em todo o intervalo da inversa.");
+    const increasing = ys.at(-1) > ys[0];
+    if (ys.some((y, i) => i && (increasing ? y <= ys[i - 1] : y >= ys[i - 1]))) throw Error("A fun\xE7\xE3o n\xE3o \xE9 estritamente mon\xF3tona neste intervalo. Restrinja o dom\xEDnio, por exemplo x \u2265 0 para x\xB2.");
+    const fnInverse = (y) => {
+      if (y < Math.min(ys[0], ys.at(-1)) || y > Math.max(ys[0], ys.at(-1))) return NaN;
+      let lo = a, hi = b;
+      for (let i = 0; i < 60; i++) {
+        const m = (lo + hi) / 2;
+        if (fn(m) < y === increasing) lo = m;
+        else hi = m;
+      }
+      return (lo + hi) / 2;
+    };
+    return { fn: fnInverse, min: Math.min(ys[0], ys.at(-1)), max: Math.max(ys[0], ys.at(-1)) };
+  }
+  function piecewise(parts) {
+    const rows = parts.map((p) => {
+      const lo = finiteInput(p.lo), hi = finiteInput(p.hi);
+      if (lo >= hi) throw Error("Cada trecho precisa ter in\xEDcio menor que o fim.");
+      return { ...p, lo, hi, fn: compileExpression(p.expression) };
+    }).sort((a, b) => a.lo - b.lo);
+    rows.forEach((p, i) => {
+      const prev = rows[i - 1];
+      if (prev && (p.lo < prev.hi || p.lo === prev.hi && prev.right && p.left)) throw Error("Os intervalos dos trechos n\xE3o podem se sobrepor, inclusive nas extremidades fechadas.");
+    });
+    return { rows, fn: (x) => {
+      const p = rows.find((p2) => (x > p2.lo || p2.left && x === p2.lo) && (x < p2.hi || p2.right && x === p2.hi));
+      return p ? p.fn(x) : NaN;
+    } };
+  }
+
+  // assets/function-explorations.js
+  var modes = { none: "S\xF3 gr\xE1fico", transform: "Transforma\xE7\xF5es", tangent: "Derivada e tangente", integral: "Integral e \xE1rea", pieces: "Por partes", compose: "Composi\xE7\xE3o", inverse: "Inversa" };
+  function mountExplorations({ svg, redraw, free, settings, onSettings }) {
+    const desktop = matchMedia("(min-width: 901px) and (pointer: fine)");
+    const panel = document.createElement("section");
+    panel.className = "function-experiments";
+    panel.setAttribute("aria-label", "Explora\xE7\xF5es de fun\xE7\xF5es");
+    panel.innerHTML = `<div class="exploration-heading"><label for="exploration-mode">Explorar<select id="exploration-mode">${Object.entries(modes).map(([v2, t]) => `<option value="${v2}">${t}</option>`).join("")}</select></label><label for="exploration-source">Curva selecionada<select id="exploration-source"></select></label><span class="exploration-hint">Clique perto de uma curva para selecion\xE1-la.</span></div><div class="exploration-fields"></div><div class="exploration-legend" aria-label="Curvas da explora\xE7\xE3o"></div><p class="exploration-result" role="status"></p>`;
+    const fields = panel.querySelector(".exploration-fields"), result = panel.querySelector(".exploration-result"), source = panel.querySelector("#exploration-source");
+    const config = explorationState(settings);
+    let mode = config.mode, selected = config.selected, bases = [], current2 = null, start = null, drag = null, selectedByUser = selected !== null;
+    const values = config.values;
+    let parts = config.parts;
+    const persist = () => onSettings?.({ mode, selected, values: { ...values }, parts: parts.map((p) => ({ ...p })) });
+    panel.querySelector("#exploration-mode").value = mode;
+    const numeric2 = (key, label, min, max, step = 0.1) => `<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min !== void 0 ? `min="${min}" max="${max}"` : ""}></label>`;
+    const slider = (key, label, min, max, step = 0.1) => `<label>${label} <output data-value="${key}">${values[key]}</output><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"></label>`;
+    function form() {
+      fields.innerHTML = mode === "transform" ? `${slider("a", "a \xB7 escala vertical", -4, 4)}${slider("b", "b \xB7 escala horizontal", -4, 4)}${slider("h", "h \xB7 deslocamento horizontal", -10, 10)}${slider("k", "k \xB7 deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}<span>Arraste as linhas dos limites no gr\xE1fico.</span>` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><label>Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label>In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any"></label><label>Fim<input type="number" data-part="hi" value="${p.hi}" step="any"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label><button type="button" data-remove="${i}" ${parts.length === 1 ? "disabled" : ""}>Remover trecho ${i + 1}</button></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composi\xE7\xE3o<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}<span>A linha y = x relaciona a fun\xE7\xE3o \xE0 inversa num\xE9rica.</span>` : "";
+    }
+    function sync() {
+      panel.hidden = !desktop.matches;
+      if (desktop.matches && !panel.isConnected) document.querySelector("#graph-summary").after(panel);
+      redraw();
+    }
+    panel.querySelector("#exploration-mode").onchange = (e) => {
+      mode = e.target.value;
+      form();
+      persist();
+      redraw();
+    };
+    source.onchange = () => choose2(Number(source.value));
+    panel.addEventListener("input", (e) => {
+      const el = e.target;
+      if (!el.dataset.key && !el.dataset.part && !el.hasAttribute("data-derivative")) return;
+      if (el.dataset.key) {
+        const key = el.dataset.key;
+        values[key] = ["expression", "order"].includes(key) ? el.value : Number(el.value);
+        panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));
+      }
+      if (el.dataset.part) {
+        const part = parts[+el.closest("[data-piece]").dataset.piece];
+        part[el.dataset.part] = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
+      }
+      if (el.hasAttribute("data-derivative")) values.showDerivative = el.checked;
+      persist();
+      redraw();
+    });
+    panel.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.hasAttribute("data-reset")) Object.assign(values, { a: 1, b: 1, h: 0, k: 0 });
+      else if (b.hasAttribute("data-add")) {
+        const lo = Number(parts.at(-1).hi);
+        parts.push({ expression: "x", lo, hi: lo + 5, left: !parts.at(-1).right, right: true });
+      } else if (b.dataset.remove !== void 0) parts.splice(+b.dataset.remove, 1);
+      else return;
+      form();
+      persist();
+      redraw();
+    });
+    function choose2(id) {
+      selected = id;
+      selectedByUser = true;
+      persist();
+      redraw();
+      const input = document.querySelector(id === 0 && !free ? "#value-a" : `#expression-${id - (free ? 0 : 1)}`);
+      input?.focus({ preventScroll: true });
+      input?.scrollIntoView({ block: "nearest" });
+    }
+    function decorate(o) {
+      current2 = o;
+      bases = o.curves.filter((c) => c.sourceIndex !== void 0);
+      if (!desktop.matches) {
+        panel.hidden = true;
+        return o;
+      }
+      panel.hidden = false;
+      const selectedCurve = bases.find((c) => c.sourceIndex === selected) || bases[0];
+      selected = selectedCurve?.sourceIndex ?? null;
+      const choice2 = bases.map((c) => `<option value="${c.sourceIndex}" ${c === selectedCurve ? "selected" : ""}>${xml(c.label)}</option>`).join("");
+      if (source.innerHTML !== choice2) source.innerHTML = choice2;
+      source.disabled = !bases.length;
+      document.querySelectorAll(".expression-row,.main-equation").forEach((el) => el.classList.remove("selected-expression"));
+      if (selectedByUser) {
+        const input = document.querySelector(selected === 0 && !free ? ".main-equation" : `#expression-${selected - (free ? 0 : 1)}`);
+        (input?.closest(".expression-row") || input)?.classList.add("selected-expression");
+      }
+      o = { ...o, curves: o.curves.map((c) => ({ ...c, selected: selectedByUser && c === selectedCurve })), points: [...o.points || []], graphMarks: [], shading: [] };
+      result.classList.remove("error");
+      result.textContent = "";
+      panel.querySelector(".exploration-legend").innerHTML = "";
+      if (mode === "none") return o;
+      try {
+        if (!selectedCurve && mode !== "pieces") throw Error("Mostre uma fun\xE7\xE3o v\xE1lida para iniciar a explora\xE7\xE3o.");
+        const fn = (x) => x < (selectedCurve?.domainMin ?? -Infinity) || x > (selectedCurve?.domainMax ?? Infinity) ? NaN : selectedCurve.fn(x);
+        const add2 = (fn2, name, color = "#9554b2", extra = {}) => o.curves.push({ fn: fn2, name, label: name, color, ...extra });
+        const mark = (x, y, open = false, color = "#9554b2", label = "") => {
+          if (Number.isFinite(y)) o.graphMarks.push({ x, y, open, color, label });
+        };
+        if (mode === "transform") {
+          const { a, b, h, k } = values;
+          add2((x) => a * fn(b * (x - h)) + k, "Transformada");
+          result.textContent = `T(x) = ${decimal(a)} \xB7 ${selectedCurve.name}(${decimal(b)} \xB7 (x \u2212 ${decimal(h)})) + ${decimal(k)}. A curva original permanece para compara\xE7\xE3o.`;
+        } else if (mode === "tangent") {
+          const { x, delta } = values, y = fn(x), m = derivativeAt(fn, x);
+          add2((t) => y + m * (t - x), "Tangente", "#b76330");
+          mark(x, y, false, "#b76330", "T");
+          let text = `f\u2032(${decimal(x)}) \u2248 ${decimal(m, 5)} \xB7 T(x) = ${decimal(y)} + ${decimal(m)}(x \u2212 ${decimal(x)}).`;
+          if (delta !== 0 && Number.isFinite(fn(x + delta))) {
+            const sec = (fn(x + delta) - y) / delta;
+            add2((t) => y + sec * (t - x), "Secante", "#65716b");
+            mark(x + delta, fn(x + delta));
+            text += ` Taxa m\xE9dia \u2248 ${decimal(sec, 5)}.`;
+          }
+          if (values.showDerivative) add2((t) => {
+            try {
+              return derivativeAt(fn, t);
+            } catch {
+              return NaN;
+            }
+          }, "Derivada num\xE9rica");
+          result.textContent = text;
+        } else if (mode === "integral") {
+          const { lo, hi, n } = values, { signed, area } = integrate(fn, lo, hi);
+          const count = Math.max(2, Math.min(100, Math.round(n))), a = Math.min(lo, hi), b = Math.max(lo, hi), dx = (b - a) / count;
+          let midpoint = 0;
+          for (let i = 0; i < count; i++) {
+            const x = a + i * dx, y = fn(x + dx / 2);
+            midpoint += y * dx;
+            o.shading.push({ points: [[x, 0], [x, y], [x + dx, y], [x + dx, 0]], color: y >= 0 ? "#3e7495" : "#b76330" });
+          }
+          o.guides = [...o.guides || [], { axis: "x", value: lo }, { axis: "x", value: hi }];
+          result.textContent = `Integral com sinal \u2248 ${decimal(signed, 6)} \xB7 \xC1rea geom\xE9trica \u2248 ${decimal(area, 6)} \xB7 Soma dos ${count} ret\xE2ngulos \u2248 ${decimal(lo > hi ? -midpoint : midpoint, 6)}. Aproxima\xE7\xF5es num\xE9ricas.`;
+        } else if (mode === "pieces") {
+          const p = piecewise(parts);
+          for (const row of p.rows) {
+            add2((x) => (x > row.lo || row.left && x === row.lo) && (x < row.hi || row.right && x === row.hi) ? row.fn(x) : NaN, `P(x): ${row.expression}`);
+            mark(row.lo, row.fn(row.lo), !row.left);
+            mark(row.hi, row.fn(row.hi), !row.right);
+          }
+          result.textContent = "P(x) re\xFAne os trechos. C\xEDrculo vazio: extremidade exclu\xEDda; preenchido: inclu\xEDda.";
+        } else if (mode === "compose") {
+          const g = compileExpression(values.expression);
+          add2(g, "g(x) auxiliar", "#65716b");
+          if (values.order !== "gf") add2((x) => fn(g(x)), "f(g(x))");
+          if (values.order !== "fg") add2((x) => g(fn(x)), "g(f(x))", "#b76330");
+          result.textContent = "f \xE9 a curva selecionada. Compare a ordem das opera\xE7\xF5es; ela pode alterar dom\xEDnio e resultado.";
+        } else if (mode === "inverse") {
+          const inv = inverseOn(fn, values.inverseLo, values.inverseHi);
+          o.curves = o.curves.map((c) => c.sourceIndex === selected ? { ...c, fn: (x) => x < values.inverseLo || x > values.inverseHi ? NaN : fn(x) } : c);
+          add2(inv.fn, "Inversa num\xE9rica");
+          add2((x) => x, "y = x", "#65716b");
+          result.textContent = `Inversa aproximada no dom\xEDnio original [${decimal(values.inverseLo)}; ${decimal(values.inverseHi)}]. Dom\xEDnio da inversa: [${decimal(inv.min)}; ${decimal(inv.max)}]. Monotonicidade verificada por amostragem.`;
+        }
+      } catch (e) {
+        result.textContent = e.message;
+        result.classList.add("error");
+      }
+      panel.querySelector(".exploration-legend").innerHTML = o.curves.filter((c) => c.sourceIndex === void 0).map((c) => `<span><i style="background:${xml(c.color)}"></i>${xml(c.label)}</span>`).join("");
+      return o;
+    }
+    function point(e) {
+      const m = svg.getScreenCTM();
+      return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : null;
+    }
+    function down(e) {
+      if (!desktop.matches || e.button !== 0) return;
+      start = { x: e.clientX, y: e.clientY };
+      const p = point(e);
+      if (!p || !current2) return;
+      const g = graphGeometry(current2);
+      if (mode === "tangent" && Math.hypot(p.x - g.X(values.x), p.y - g.Y(bases.find((c) => c.sourceIndex === selected)?.fn(values.x))) < 12) drag = "x";
+      if (mode === "integral") {
+        if (Math.abs(p.x - g.X(values.lo)) < 10) drag = "lo";
+        else if (Math.abs(p.x - g.X(values.hi)) < 10) drag = "hi";
+      }
+      if (drag) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        svg.setPointerCapture(e.pointerId);
+        svg.dataset.dragging = "true";
+      }
+    }
+    function move(e) {
+      if (!drag) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      const p = point(e), g = graphGeometry(current2);
+      values[drag] = current2.xmin + (p.x - g.left) / g.W * (current2.xmax - current2.xmin);
+      const el = fields.querySelector(`[data-key="${drag}"]`);
+      if (el) el.value = Number(values[drag].toFixed(4));
+      persist();
+      redraw();
+    }
+    function up(e) {
+      if (drag) {
+        drag = null;
+        svg.dataset.dragging = "false";
+        if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (!desktop.matches || !start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) return;
+      start = null;
+      const p = point(e), g = graphGeometry(current2), x = current2.xmin + (p.x - g.left) / g.W * (current2.xmax - current2.xmin);
+      if (x < current2.xmin || x > current2.xmax) return;
+      const nearest = bases.map((c) => ({ c, d: Math.abs(g.Y(c.fn(x)) - p.y) })).filter((v2) => Number.isFinite(v2.d)).sort((a, b) => a.d - b.d)[0];
+      if (nearest && nearest.d < 14) choose2(nearest.c.sourceIndex);
+    }
+    const cancel = () => {
+      drag = null;
+      start = null;
+      svg.dataset.dragging = "false";
+    };
+    svg.addEventListener("pointercancel", cancel, true);
+    const resize = () => {
+      if (!desktop.matches) {
+        drag = null;
+        document.querySelectorAll(".selected-expression").forEach((el) => el.classList.remove("selected-expression"));
+      }
+      sync();
+    };
+    desktop.addEventListener("change", resize);
+    for (const [type, fn] of [["pointerdown", down], ["pointermove", move], ["pointerup", up]]) svg.addEventListener(type, fn, true);
+    form();
+    if (desktop.matches) document.querySelector("#graph-summary").after(panel);
+    return { decorate, cleanup() {
+      svg.removeEventListener("pointercancel", cancel, true);
+      desktop.removeEventListener("change", resize);
+      for (const [type, fn] of [["pointerdown", down], ["pointermove", move], ["pointerup", up]]) svg.removeEventListener(type, fn, true);
+      panel.remove();
+    } };
   }
 
   // assets/functions-ar-model.js
@@ -5086,6 +5447,7 @@
     const { $: $2, select: select2, check: check2, shell: shell2, common: common2, render: render2, state: state2, toast: toast2 } = ctx, s = state2.functions, free = s.mode === "free";
     s.active = 0;
     const c = s.curves[0], f = s.free, rows = free ? f.equations : s.comparisons, windowState = free ? f : s, pinned = free ? f.points : s.points || (s.points = []);
+    let experiments;
     let options, raf = 0, previous = 0, paletteTarget = null;
     const playing = /* @__PURE__ */ new Map();
     const nav = `<div class="function-tabs" role="group" aria-label="Modo do laborat\xF3rio"><button id="mode-families" class="${!free ? "selected" : ""}" aria-pressed="${!free}">Fam\xEDlias de fun\xE7\xF5es</button><button id="mode-free" class="${free ? "selected" : ""}" aria-pressed="${free}">Gr\xE1fico para avalia\xE7\xF5es</button></div>`;
@@ -5234,6 +5596,7 @@
           if (q.visible)
             curves.push({
               fn,
+              sourceIndex: i + (free ? 0 : 1),
               domainMin: q.min.trim() ? finiteInput(q.min) : -Infinity,
               domainMax: q.max.trim() ? finiteInput(q.max) : Infinity,
               color: q.color,
@@ -5274,6 +5637,7 @@
         if (c.visible && !error) {
           curves.unshift({
             fn: (x) => familyValue(c, x),
+            sourceIndex: 0,
             domainMin: c.domain ? c.min : -Infinity,
             domainMax: c.domain ? c.max : Infinity,
             color: c.color,
@@ -5328,6 +5692,7 @@
           summary += ` \xB7 Amplitude = |b| = ${decimal(Math.abs(c.b))}`;
         $2("#graph-summary").innerHTML = c.type === "trigonometrica" ? trigSummaryMathML(c) : xml(summary);
       }
+      if (experiments) options = experiments.decorate(options);
       drawGraph($2("#function-graph"), options);
       $2("#function-graph").setAttribute(
         "aria-label",
@@ -5669,6 +6034,9 @@
       if (document.hidden) stopAll();
     };
     document.addEventListener("visibilitychange", visibility);
+    experiments = mountExplorations({ svg: $2("#function-graph"), redraw: draw, free, settings: s.exploration, onSettings: (value) => {
+      s.exploration = value;
+    } });
     draw();
     attachTrace($2("#function-graph"), () => options);
     const removeZoom = attachGraphZoom(
@@ -5741,6 +6109,7 @@
       stopAll();
       removeZoom();
       removePan();
+      experiments.cleanup();
       removeAR();
       removeExpanded();
       document.removeEventListener("visibilitychange", visibility);
@@ -6555,6 +6924,7 @@
     $("#main").focus({ preventScroll: true });
   });
   initContrast();
+  initDesktopViewportTools();
   restore();
   render();
 })();

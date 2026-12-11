@@ -1,3 +1,4 @@
+import { mountExplorations } from "./function-explorations.js";
 import { bindFunctionsAR } from "./functions-ar.js";
 import { expandButton, bindExpandedView } from "./view-tools.js";
 import { findSpecialPoints } from "./graph-analysis.js";
@@ -65,6 +66,7 @@ export function mountFunctions(ctx) {
     rows = free ? f.equations : s.comparisons,
     windowState = free ? f : s,
     pinned = free ? f.points : (s.points ||= []);
+  let experiments;
   let options,
     raf = 0,
     previous = 0,
@@ -236,6 +238,7 @@ export function mountFunctions(ctx) {
         if (q.visible)
           curves.push({
             fn,
+            sourceIndex: i + (free ? 0 : 1),
             domainMin: q.min.trim() ? finiteInput(q.min) : -Infinity,
             domainMax: q.max.trim() ? finiteInput(q.max) : Infinity,
             color: q.color,
@@ -279,6 +282,7 @@ export function mountFunctions(ctx) {
       if (c.visible && !error) {
         curves.unshift({
           fn: (x) => familyValue(c, x),
+          sourceIndex: 0,
           domainMin: c.domain ? c.min : -Infinity,
           domainMax: c.domain ? c.max : Infinity,
           color: c.color,
@@ -338,6 +342,7 @@ export function mountFunctions(ctx) {
       $("#graph-summary").innerHTML =
         c.type === "trigonometrica" ? trigSummaryMathML(c) : xml(summary);
     }
+    if (experiments) options = experiments.decorate(options);
     drawGraph($("#function-graph"), options);
     $("#function-graph").setAttribute(
       "aria-label",
@@ -701,6 +706,7 @@ export function mountFunctions(ctx) {
     if (document.hidden) stopAll();
   };
   document.addEventListener("visibilitychange", visibility);
+  experiments = mountExplorations({svg: $("#function-graph"), redraw: draw, free, settings: s.exploration, onSettings: value => {s.exploration=value;}});
   draw();
   attachTrace($("#function-graph"), () => options);
   const removeZoom = attachGraphZoom(
@@ -783,6 +789,7 @@ export function mountFunctions(ctx) {
     stopAll();
     removeZoom();
     removePan();
+    experiments.cleanup();
     removeAR();
     removeExpanded();
     document.removeEventListener("visibilitychange", visibility);

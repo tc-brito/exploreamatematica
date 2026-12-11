@@ -1,0 +1,92 @@
+import {explorationState} from './function-exploration-state.js';
+import {compileExpression} from './function-math.js';
+import {graphGeometry,xml,decimal} from './plot.js';
+import {derivativeAt,integrate,inverseOn,piecewise} from './function-explorations-math.js';
+const modes={none:'Só gráfico',transform:'Transformações',tangent:'Derivada e tangente',integral:'Integral e área',pieces:'Por partes',compose:'Composição',inverse:'Inversa'};
+export function mountExplorations({svg,redraw,free,settings,onSettings}){
+ const desktop=matchMedia('(min-width: 901px) and (pointer: fine)');
+ const panel=document.createElement('section');panel.className='function-experiments';panel.setAttribute('aria-label','Explorações de funções');
+ panel.innerHTML=`<div class="exploration-heading"><label for="exploration-mode">Explorar<select id="exploration-mode">${Object.entries(modes).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label><label for="exploration-source">Curva selecionada<select id="exploration-source"></select></label><span class="exploration-hint">Clique perto de uma curva para selecioná-la.</span></div><div class="exploration-fields"></div><div class="exploration-legend" aria-label="Curvas da exploração"></div><p class="exploration-result" role="status"></p>`;
+ const fields=panel.querySelector('.exploration-fields'),result=panel.querySelector('.exploration-result'),source=panel.querySelector('#exploration-source');
+ const config=explorationState(settings);
+ let mode=config.mode,selected=config.selected,bases=[],current=null,start=null,drag=null,selectedByUser=selected!==null;
+ const values=config.values;let parts=config.parts;
+ const persist=()=>onSettings?.({mode,selected,values:{...values},parts:parts.map(p=>({...p}))});
+ panel.querySelector('#exploration-mode').value=mode;
+ const numeric=(key,label,min,max,step=0.1)=>`<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min!==undefined?`min="${min}" max="${max}"`:''}></label>`;
+ const slider=(key,label,min,max,step=.1)=>`<label>${label} <output data-value="${key}">${values[key]}</output><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"></label>`;
+ function form(){
+  fields.innerHTML=mode==='transform'?`${slider('a','a · escala vertical',-4,4)}${slider('b','b · escala horizontal',-4,4)}${slider('h','h · deslocamento horizontal',-10,10)}${slider('k','k · deslocamento vertical',-10,10)}<button type="button" data-reset>Restaurar transformação</button>`:
+  mode==='tangent'?`${numeric('x','Ponto x')}${numeric('delta','Δx da secante')}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative?'checked':''}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>`:
+  mode==='integral'?`${numeric('lo','Limite inicial')}${numeric('hi','Limite final')}${slider('n','Retângulos de ponto médio',2,100,1)}<span>Arraste as linhas dos limites no gráfico.</span>`:
+  mode==='pieces'?`${parts.map((p,i)=>`<div class="piece-editor" data-piece="${i}"><label>Expressão ${i+1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label>Início<input type="number" data-part="lo" value="${p.lo}" step="any"></label><label>Fim<input type="number" data-part="hi" value="${p.hi}" step="any"></label><label class="check"><input type="checkbox" data-part="left" ${p.left?'checked':''}> Fechar início</label><label class="check"><input type="checkbox" data-part="right" ${p.right?'checked':''}> Fechar fim</label><button type="button" data-remove="${i}" ${parts.length===1?'disabled':''}>Remover trecho ${i+1}</button></div>`).join('')}<button type="button" data-add ${parts.length>=5?'disabled':''}>Adicionar trecho</button>`:
+  mode==='compose'?`<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composição<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order==='gf'?'selected':''}>g(f(x))</option><option value="both" ${values.order==='both'?'selected':''}>Comparar as duas</option></select></label>`:
+  mode==='inverse'?`${numeric('inverseLo','Início do domínio original')}${numeric('inverseHi','Fim do domínio original')}<span>A linha y = x relaciona a função à inversa numérica.</span>`:'';
+ }
+ function sync(){panel.hidden=!desktop.matches; if(desktop.matches&&!panel.isConnected)document.querySelector('#graph-summary').after(panel);redraw();}
+ panel.querySelector('#exploration-mode').onchange=e=>{mode=e.target.value;form();persist();redraw();};
+ source.onchange=()=>choose(Number(source.value));
+ panel.addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset.key&&!el.dataset.part&&!el.hasAttribute('data-derivative'))return;if(el.dataset.key){const key=el.dataset.key;values[key]=['expression','order'].includes(key)?el.value:Number(el.value);panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));}
+  if(el.dataset.part){const part=parts[+el.closest('[data-piece]').dataset.piece];part[el.dataset.part]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value;}
+  if(el.hasAttribute('data-derivative'))values.showDerivative=el.checked;
+  persist();redraw();
+ });
+ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-reset'))Object.assign(values,{a:1,b:1,h:0,k:0});else if(b.hasAttribute('data-add')){const lo=Number(parts.at(-1).hi);parts.push({expression:'x',lo,hi:lo+5,left:!parts.at(-1).right,right:true});}else if(b.dataset.remove!==undefined)parts.splice(+b.dataset.remove,1);else return;form();persist();redraw();});
+ function choose(id){selected=id;selectedByUser=true;persist();redraw();const input=document.querySelector(id===0&&!free?'#value-a':`#expression-${id-(free?0:1)}`);input?.focus({preventScroll:true});input?.scrollIntoView({block:'nearest'});}
+ function decorate(o){
+  current=o;bases=o.curves.filter(c=>c.sourceIndex!==undefined);if(!desktop.matches){panel.hidden=true;return o;}
+  panel.hidden=false;const selectedCurve=bases.find(c=>c.sourceIndex===selected)||bases[0];selected=selectedCurve?.sourceIndex??null;
+  const choice=bases.map(c=>`<option value="${c.sourceIndex}" ${c===selectedCurve?'selected':''}>${xml(c.label)}</option>`).join('');if(source.innerHTML!==choice)source.innerHTML=choice;source.disabled=!bases.length;
+  document.querySelectorAll('.expression-row,.main-equation').forEach(el=>el.classList.remove('selected-expression'));
+  if(selectedByUser){const input=document.querySelector(selected===0&&!free?'.main-equation':`#expression-${selected-(free?0:1)}`);(input?.closest('.expression-row')||input)?.classList.add('selected-expression');}
+  o={...o,curves:o.curves.map(c=>({...c,selected:selectedByUser&&c===selectedCurve})),points:[...(o.points||[])],graphMarks:[],shading:[]};
+  result.classList.remove('error');result.textContent='';panel.querySelector('.exploration-legend').innerHTML='';
+  if(mode==='none')return o;
+  try{
+   if(!selectedCurve&&mode!=='pieces')throw Error('Mostre uma função válida para iniciar a exploração.');
+   const fn=x=>x<(selectedCurve?.domainMin??-Infinity)||x>(selectedCurve?.domainMax??Infinity)?NaN:selectedCurve.fn(x);
+   const add=(fn,name,color='#9554b2',extra={})=>o.curves.push({fn,name,label:name,color,...extra});
+   const mark=(x,y,open=false,color='#9554b2',label='')=>{if(Number.isFinite(y))o.graphMarks.push({x,y,open,color,label});};
+   if(mode==='transform'){
+    const {a,b,h,k}=values;add(x=>a*fn(b*(x-h))+k,'Transformada');result.textContent=`T(x) = ${decimal(a)} · ${selectedCurve.name}(${decimal(b)} · (x − ${decimal(h)})) + ${decimal(k)}. A curva original permanece para comparação.`;
+   }else if(mode==='tangent'){
+    const {x,delta}=values,y=fn(x),m=derivativeAt(fn,x);add(t=>y+m*(t-x),'Tangente','#b76330');mark(x,y,false,'#b76330','T');
+    let text=`f′(${decimal(x)}) ≈ ${decimal(m,5)} · T(x) = ${decimal(y)} + ${decimal(m)}(x − ${decimal(x)}).`;
+    if(delta!==0&&Number.isFinite(fn(x+delta))){const sec=(fn(x+delta)-y)/delta;add(t=>y+sec*(t-x),'Secante','#65716b');mark(x+delta,fn(x+delta));text+=` Taxa média ≈ ${decimal(sec,5)}.`;}
+    if(values.showDerivative)add(t=>{try{return derivativeAt(fn,t);}catch{return NaN;}},'Derivada numérica');result.textContent=text;
+   }else if(mode==='integral'){
+    const {lo,hi,n}=values,{signed,area}=integrate(fn,lo,hi);const count=Math.max(2,Math.min(100,Math.round(n))),a=Math.min(lo,hi),b=Math.max(lo,hi),dx=(b-a)/count;
+    let midpoint=0;for(let i=0;i<count;i++){const x=a+i*dx,y=fn(x+dx/2);midpoint+=y*dx;o.shading.push({points:[[x,0],[x,y],[x+dx,y],[x+dx,0]],color:y>=0?'#3e7495':'#b76330'});}
+    o.guides=[...(o.guides||[]),{axis:'x',value:lo},{axis:'x',value:hi}];result.textContent=`Integral com sinal ≈ ${decimal(signed,6)} · Área geométrica ≈ ${decimal(area,6)} · Soma dos ${count} retângulos ≈ ${decimal(lo>hi?-midpoint:midpoint,6)}. Aproximações numéricas.`;
+   }else if(mode==='pieces'){
+    const p=piecewise(parts);for(const row of p.rows){add(x=>(x>row.lo||row.left&&x===row.lo)&&(x<row.hi||row.right&&x===row.hi)?row.fn(x):NaN,`P(x): ${row.expression}`);mark(row.lo,row.fn(row.lo),!row.left);mark(row.hi,row.fn(row.hi),!row.right);}
+    result.textContent='P(x) reúne os trechos. Círculo vazio: extremidade excluída; preenchido: incluída.';
+   }else if(mode==='compose'){
+    const g=compileExpression(values.expression);add(g,'g(x) auxiliar','#65716b');if(values.order!=='gf')add(x=>fn(g(x)),'f(g(x))');if(values.order!=='fg')add(x=>g(fn(x)),'g(f(x))','#b76330');result.textContent='f é a curva selecionada. Compare a ordem das operações; ela pode alterar domínio e resultado.';
+   }else if(mode==='inverse'){
+    const inv=inverseOn(fn,values.inverseLo,values.inverseHi);o.curves=o.curves.map(c=>c.sourceIndex===selected?{...c,fn:x=>x<values.inverseLo||x>values.inverseHi?NaN:fn(x)}:c);add(inv.fn,'Inversa numérica');add(x=>x,'y = x','#65716b');result.textContent=`Inversa aproximada no domínio original [${decimal(values.inverseLo)}; ${decimal(values.inverseHi)}]. Domínio da inversa: [${decimal(inv.min)}; ${decimal(inv.max)}]. Monotonicidade verificada por amostragem.`;
+   }
+  }catch(e){result.textContent=e.message;result.classList.add('error');}
+  panel.querySelector('.exploration-legend').innerHTML=o.curves.filter(c=>c.sourceIndex===undefined).map(c=>`<span><i style="background:${xml(c.color)}"></i>${xml(c.label)}</span>`).join('');
+  return o;
+ }
+ function point(e){const m=svg.getScreenCTM();return m?new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()):null;}
+ function down(e){if(!desktop.matches||e.button!==0)return;start={x:e.clientX,y:e.clientY};const p=point(e);if(!p||!current)return;const g=graphGeometry(current);
+  if(mode==='tangent'&&Math.hypot(p.x-g.X(values.x),p.y-g.Y(bases.find(c=>c.sourceIndex===selected)?.fn(values.x)))<12)drag='x';
+  if(mode==='integral'){if(Math.abs(p.x-g.X(values.lo))<10)drag='lo';else if(Math.abs(p.x-g.X(values.hi))<10)drag='hi';}
+  if(drag){e.stopImmediatePropagation();e.preventDefault();svg.setPointerCapture(e.pointerId);svg.dataset.dragging='true';}
+ }
+ function move(e){if(!drag)return;e.stopImmediatePropagation();e.preventDefault();const p=point(e),g=graphGeometry(current);values[drag]=current.xmin+(p.x-g.left)/g.W*(current.xmax-current.xmin);const el=fields.querySelector(`[data-key="${drag}"]`);if(el)el.value=Number(values[drag].toFixed(4));persist();redraw();}
+ function up(e){if(drag){drag=null;svg.dataset.dragging='false';if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId);e.stopImmediatePropagation();return;}
+  if(!desktop.matches||!start||Math.hypot(e.clientX-start.x,e.clientY-start.y)>5)return;start=null;const p=point(e),g=graphGeometry(current),x=current.xmin+(p.x-g.left)/g.W*(current.xmax-current.xmin);if(x<current.xmin||x>current.xmax)return;
+  const nearest=bases.map(c=>({c,d:Math.abs(g.Y(c.fn(x))-p.y)})).filter(v=>Number.isFinite(v.d)).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<14)choose(nearest.c.sourceIndex);
+ }
+ const cancel=()=>{drag=null;start=null;svg.dataset.dragging='false';};
+ svg.addEventListener('pointercancel',cancel,true);
+ const resize=()=>{if(!desktop.matches){drag=null;document.querySelectorAll('.selected-expression').forEach(el=>el.classList.remove('selected-expression'));}sync();};
+ desktop.addEventListener('change',resize);for(const [type,fn] of [['pointerdown',down],['pointermove',move],['pointerup',up]])svg.addEventListener(type,fn,true);
+ form();
+ if(desktop.matches)document.querySelector('#graph-summary').after(panel);
+ return {decorate,cleanup(){svg.removeEventListener('pointercancel',cancel,true);desktop.removeEventListener('change',resize);for(const [type,fn]of [['pointerdown',down],['pointermove',move],['pointerup',up]])svg.removeEventListener(type,fn,true);panel.remove();}};
+}

@@ -135,3 +135,25 @@ export async function downloadSolidPNG(svg, filename) {
     URL.revokeObjectURL(url);
   }
 }
+
+// Desktop-only icons preserve existing labels, handlers and mobile button content.
+export function initDesktopViewportTools(){
+ const media=matchMedia('(min-width: 901px) and (pointer: fine)'),original=new Map();
+ const paths={minus:'M5 12h14',plus:'M5 12h14M12 5v14',reset:'M4 5v6h6M4 11a8 8 0 1 1 1 7'};
+ const update=()=>{
+  for(const [button,html]of original)if(!button.isConnected)original.delete(button);else if(!media.matches){button.innerHTML=html;original.delete(button);}
+  const reset=document.querySelector('#graph-reset'),plus=document.querySelector('#graph-plus'),expand=document.querySelector('.function-lab #expand-stage');
+  if(!media.matches){document.querySelector('#desktop-camera-reset')?.remove();if(reset&&plus&&reset.nextElementSibling!==plus)plus.before(reset);return;}
+  if(reset&&expand&&reset.nextElementSibling!==expand)expand.before(reset);
+  const geometryTools=document.querySelector('.geometry-workbench .studio-toolbar>div');
+  if(geometryTools&&!geometryTools.querySelector('#desktop-camera-reset')){
+    const button=document.createElement('button');button.id='desktop-camera-reset';button.title='Restaurar visualização';button.setAttribute('aria-label',button.title);button.textContent='Restaurar';button.onclick=()=>document.querySelector('#restore-view')?.click();geometryTools.querySelector('#expand-stage')?.before(button);
+  }
+  for(const button of document.querySelectorAll('.studio-toolbar button')){
+   const kind=/zoom-out|graph-minus/.test(button.id)?'minus':/zoom-in|graph-plus/.test(button.id)?'plus':['graph-reset','desktop-camera-reset'].includes(button.id)?'reset':null;
+   if(!kind||original.has(button))continue;original.set(button,button.innerHTML);
+   button.innerHTML=`<svg class="viewport-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[kind]}"/></svg>`;
+  }
+ };
+ media.addEventListener('change',update);new MutationObserver(update).observe(document.querySelector('#main'),{childList:true,subtree:true});update();
+}

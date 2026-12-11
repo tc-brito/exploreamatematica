@@ -1,3 +1,4 @@
+import {explorationState} from './function-exploration-state.js';
 // All expressions are parsed into a small arithmetic AST. No eval/Function or JS access.
 export const PALETTE = [
   ["#111111", "Preto"],
@@ -520,6 +521,7 @@ export function finiteInput(text) {
 }
 export function sanitizeFunctions(raw) {
   let out = defaultFunctions();
+  if(raw?.exploration)out.exploration=explorationState(raw.exploration);
   if (!raw || typeof raw !== "object") return out;
   const finite = (n, f, min, max) =>
     typeof n === "number" && Number.isFinite(n)

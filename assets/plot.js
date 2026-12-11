@@ -355,9 +355,14 @@ export function buildGraph(o) {
       html += `<path d="M${left} ${y}H${w - right}" stroke="${guide.color || "#857294"}" stroke-dasharray="7 6" stroke-width="1.2"/><text x="${w - right - 7}" y="${y - 7}" text-anchor="end" font-size="13">${xml(guide.label || decimal(guide.value))}</text>`;
     }
   }
+  for (const area of o.shading || []) {
+    const path=area.points.map(([x,y],i)=>`${i?'L':'M'}${X(x)},${Y(y)}`).join('')+'Z';
+    html+=`<path d="${path}" fill="${xml(area.color)}" fill-opacity=".18" stroke="${xml(area.color)}" stroke-width=".5"/>`;
+  }
   for (const c of o.curves)
     if (c.fn)
-      html += `<path d="${curvePath(c.fn, o, c.breaks || [])}" fill="none" stroke="${c.color}" stroke-width="${o.professional ? c.strokeWidth || 1.3333 : 1.8}" stroke-linejoin="round" stroke-linecap="round"><title>${xml(c.label)}</title></path>`;
+      html += `<path d="${curvePath(c.fn, o, c.breaks || [])}" fill="none" stroke="${c.color}" stroke-width="${o.professional ? c.selected ? Math.max(2.5,c.strokeWidth||1.3333) : c.strokeWidth || 1.3333 : c.selected ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"><title>${xml(c.label)}</title></path>`;
+  for(const p of o.graphMarks||[])if(Number.isFinite(p.x)&&Number.isFinite(p.y))html+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${p.open?'#fff':xml(p.color)}" stroke="${xml(p.color)}" stroke-width="1.8"/>${p.label?`<text x="${X(p.x)+8}" y="${Y(p.y)-8}" fill="${xml(p.color)}">${xml(p.label)}</text>`:''}`;
   html += "</g>";
   const occupied = [];
   for (const p of visiblePoints) {
