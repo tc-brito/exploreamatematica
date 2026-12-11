@@ -283,3 +283,5 @@ Avaliações confirma campos com Enter no desktop; coordenadas usam a ação Ins
 Resultados da derivada usam rótulos curtos e tangente na forma T(x)=mx+b, preservando quatro casas decimais e uma linha por resultado no desktop. Valores extremos permitem rolagem horizontal sem quebra de equação.
 
 Integral, Composição e Inversa usam uma linha por resultado, rótulos compactos e quatro casas decimais. Notas explicativas podem quebrar normalmente; números extremos têm rolagem horizontal. Desktop somente.
+
+Comparar funções, Por partes e Composição aceitam o mesmo subconjunto de LaTeX de avaliações no desktop, com confirmação por Enter. Conversão restrita aos campos de expressão; mobile preservado.

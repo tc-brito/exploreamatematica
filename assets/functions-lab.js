@@ -415,13 +415,13 @@ export function mountFunctions(ctx) {
   $("#graph-reset").onclick = resetWindow;
   rows.forEach((q, i) => {
     $("#expression-" + i).oninput = (e) => {
-      q.expression = free && matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
+      q.expression = matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
       draw();
     };
     $("#expression-" + i).onkeydown = (e) => {
       if (e.key !== "Enter") return;
       e.preventDefault();
-      q.expression = free && matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
+      q.expression = matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
       draw();
       if (!$("#expression-error-" + i).textContent && q.expression.trim())
         toast("Função aplicada ao gráfico.");

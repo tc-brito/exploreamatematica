@@ -1,3 +1,4 @@
+import {latexExpression} from "./function-latex.js";
 import {explorationState} from './function-exploration-state.js';
 import {compileExpression} from './function-math.js';
 import {graphGeometry,xml,decimal} from './plot.js';
@@ -55,13 +56,13 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  nav.onclick=e=>{if(e.target.closest('.sidebar-toggle')){collapsed=!collapsed;sidebar();if(collapsed)toggle.focus();return;}const button=e.target.closest('[data-mode]');if(!button)return;mode=button.dataset.mode;collapsed=false;sidebar();controls.scrollTop=0;if(origin)origin.open=mode==='none';panel.querySelector('#exploration-mode').value=mode;form();persist();redraw();};
  source.onchange=()=>choose(Number(source.value));
  panel.addEventListener('input',e=>{
-  const el=e.target;if(!el.dataset.key&&!el.dataset.part&&!el.hasAttribute('data-derivative'))return;if(el.type==='number'&&(el.value===''||el.validity.badInput))return;if(el.dataset.key){const key=el.dataset.key;values[key]=['expression','order'].includes(key)?el.value:Number(el.value);panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));panel.querySelectorAll(`input[data-key="${key}"]`).forEach(other=>{if(other!==el)other.value=el.value;});}
-  if(el.dataset.part){const part=parts[+el.closest('[data-piece]').dataset.piece];part[el.dataset.part]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value;}
+  const el=e.target;if(!el.dataset.key&&!el.dataset.part&&!el.hasAttribute('data-derivative'))return;if(el.type==='number'&&(el.value===''||el.validity.badInput))return;if(el.dataset.key){const key=el.dataset.key;values[key]=key==='expression'&&desktop.matches?latexExpression(el.value):['expression','order'].includes(key)?el.value:Number(el.value);panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));panel.querySelectorAll(`input[data-key="${key}"]`).forEach(other=>{if(other!==el)other.value=el.value;});}
+  if(el.dataset.part){const part=parts[+el.closest('[data-piece]').dataset.piece];part[el.dataset.part]=el.dataset.part==='expression'&&desktop.matches?latexExpression(el.value):el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value;}
   if(el.hasAttribute('data-derivative'))values.showDerivative=el.checked;
   persist();redraw();
  });
  panel.addEventListener('keydown',e=>{
-  const el=e.target;if(e.key!=='Enter'||el.tagName!=='INPUT'||['range','checkbox'].includes(el.type))return;
+  const el=e.target;if(e.isComposing||e.key!=='Enter'||el.tagName!=='INPUT'||['range','checkbox'].includes(el.type))return;
   e.preventDefault();
   if(el.type==='number'&&(el.value===''||!el.checkValidity())){el.reportValidity();return;}
   if(el.type==='number'&&(['x','delta'].includes(el.dataset.key)||mode==='integral'&&['lo','hi'].includes(el.dataset.key)))el.value=Number(el.value).toFixed(4);

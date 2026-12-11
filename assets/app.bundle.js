@@ -5023,7 +5023,7 @@
       if (el.type === "number" && (el.value === "" || el.validity.badInput)) return;
       if (el.dataset.key) {
         const key = el.dataset.key;
-        values[key] = ["expression", "order"].includes(key) ? el.value : Number(el.value);
+        values[key] = key === "expression" && desktop.matches ? latexExpression(el.value) : ["expression", "order"].includes(key) ? el.value : Number(el.value);
         panel.querySelector(`[data-value="${key}"]`)?.replaceChildren(document.createTextNode(el.value));
         panel.querySelectorAll(`input[data-key="${key}"]`).forEach((other) => {
           if (other !== el) other.value = el.value;
@@ -5031,7 +5031,7 @@
       }
       if (el.dataset.part) {
         const part = parts[+el.closest("[data-piece]").dataset.piece];
-        part[el.dataset.part] = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
+        part[el.dataset.part] = el.dataset.part === "expression" && desktop.matches ? latexExpression(el.value) : el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
       }
       if (el.hasAttribute("data-derivative")) values.showDerivative = el.checked;
       persist();
@@ -5039,7 +5039,7 @@
     });
     panel.addEventListener("keydown", (e) => {
       const el = e.target;
-      if (e.key !== "Enter" || el.tagName !== "INPUT" || ["range", "checkbox"].includes(el.type)) return;
+      if (e.isComposing || e.key !== "Enter" || el.tagName !== "INPUT" || ["range", "checkbox"].includes(el.type)) return;
       e.preventDefault();
       if (el.type === "number" && (el.value === "" || !el.checkValidity())) {
         el.reportValidity();
@@ -5913,13 +5913,13 @@
     $2("#graph-reset").onclick = resetWindow;
     rows.forEach((q, i) => {
       $2("#expression-" + i).oninput = (e) => {
-        q.expression = free && matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
+        q.expression = matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
         draw();
       };
       $2("#expression-" + i).onkeydown = (e) => {
         if (e.key !== "Enter") return;
         e.preventDefault();
-        q.expression = free && matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
+        q.expression = matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
         draw();
         if (!$2("#expression-error-" + i).textContent && q.expression.trim())
           toast2("Fun\xE7\xE3o aplicada ao gr\xE1fico.");
