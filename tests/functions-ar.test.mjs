@@ -67,5 +67,5 @@ test('AR pose sanitizes shared values without losing the horizontal preset',asyn
   assert.deepEqual(graphARPose({tilt:0,height:1.2}),{tilt:0,height:1.2});
   assert.deepEqual(graphARPose({tilt:null,height:null}),{tilt:90,height:0});
   assert.deepEqual(graphARPose({tilt:Infinity,height:-1}),{tilt:90,height:0});
-  assert.deepEqual(graphARPose({tilt:120,height:10}),{tilt:90,height:2});
+  assert.deepEqual(graphARPose({tilt:120,height:10}),{tilt:90,height:1.5});
 });

@@ -65,7 +65,7 @@ export function graphARScene(options) {
 
 export function graphARPose(pose = {}) {
   const finite=(value,fallback)=>value!==null&&value!==''&&Number.isFinite(Number(value))?Number(value):fallback;
-  return {tilt:Math.max(0,Math.min(90,finite(pose.tilt,90))),height:Math.max(0,Math.min(2,finite(pose.height,0)))};
+  return {tilt:Math.max(0,Math.min(90,finite(pose.tilt,90))),height:Math.max(0,Math.min(1.5,finite(pose.height,0)))};
 }
 
 export function graphGLB(options, requestedPose = {}) {
