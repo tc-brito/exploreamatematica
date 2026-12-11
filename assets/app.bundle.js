@@ -1,5 +1,5 @@
 (() => {
-  // assets/view-tools.js
+  // outputs/exploracao-matematica/assets/view-tools.js
   var expandIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>`;
   var collapseIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></svg>`;
   var expandButton = () => `<button id="expand-stage" title="Expandir visualiza\xE7\xE3o" aria-label="Expandir visualiza\xE7\xE3o" aria-pressed="false">${expandIcon}</button>`;
@@ -140,7 +140,7 @@
     update();
   }
 
-  // assets/math.js
+  // outputs/exploracao-matematica/assets/math.js
   var choose = (n, k) => {
     if (k < 0 || k > n) return 0;
     let r = 1;
@@ -338,7 +338,7 @@
     return { vertices: vertices2, faces, poly: false };
   }
 
-  // assets/geometry-model.js
+  // outputs/exploracao-matematica/assets/geometry-model.js
   var SOLID_NAMES = {
     cubo: "Cubo",
     prisma: "Prisma retangular",
@@ -874,7 +874,7 @@
     );
   }
 
-  // assets/function-exploration-state.js
+  // outputs/exploracao-matematica/assets/function-exploration-state.js
   function explorationState(raw = {}) {
     const defaults2 = { a: 1, b: 1, h: 0, k: 0, x: 1, delta: 1, lo: -1, hi: 1, n: 12, expression: "x+1", order: "fg", inverseLo: 0, inverseHi: 5, showDerivative: false };
     const values = { ...defaults2 };
@@ -891,7 +891,7 @@
     return { mode: ["none", "transform", "tangent", "integral", "pieces", "compose", "inverse"].includes(raw?.mode) ? raw.mode : "none", selected: Number.isInteger(raw?.selected) && raw.selected >= 0 && raw.selected <= 5 ? raw.selected : null, values, parts };
   }
 
-  // assets/function-math.js
+  // outputs/exploracao-matematica/assets/function-math.js
   var PALETTE = [
     ["#111111", "Preto"],
     ["#2563eb", "Azul"],
@@ -1450,7 +1450,7 @@
     return { min: Math.min(...values), max: Math.max(...values) };
   }
 
-  // assets/geometry-appearance.js
+  // outputs/exploracao-matematica/assets/geometry-appearance.js
   var SOLID_PALETTES = { didactic: "Bases e faces", green: "Verde", blue: "Azul", amber: "\xC2mbar", purple: "Violeta", teal: "Turquesa", custom: "Personalizada" };
   var colors = { green: "#70a58a", blue: "#619bc6", amber: "#e3a24a", purple: "#a68ac7", teal: "#54a8a1" };
   var lateral = ["#619bc6", "#e3a24a", "#a68ac7", "#54a8a1", "#b0bd6f", "#c78264"];
@@ -1487,7 +1487,7 @@
     return [...edges.values()].filter((e) => e.normals.length === 1 || e.normals.some((n) => Math.abs(dot(n, e.normals[0])) < Math.cos(0.25))).map(({ p, q }) => [p, q]);
   }
 
-  // assets/geometry-nested.js
+  // outputs/exploracao-matematica/assets/geometry-nested.js
   var NESTED_SOLIDS = { prism: "Prisma", cylinder: "Cilindro", pyramid: "Pir\xE2mide", cone: "Cone", sphere: "Esfera" };
   var NESTED_PAIRS = Object.fromEntries(Object.keys(NESTED_SOLIDS).flatMap((inner) => Object.keys(NESTED_SOLIDS).filter((outer) => outer !== inner).map((outer) => [inner + outer[0].toUpperCase() + outer.slice(1), { inner, outer }])));
   var NESTED_HOSTS = { cylinderPrism: "prism", conePrism: "prism", pyramidPrism: "prism", spherePrism: "prism", conePyramid: "pyramid", spherePyramid: "pyramid", cylinderPyramid: "pyramid", prismPyramid: "pyramid" };
@@ -1626,7 +1626,7 @@
     return { inner: { ...clean, ...inner }, outer: { ...clean, ...outer }, name: NESTED_TYPES[s.nested] || NESTED_TYPES.sphereCube, relation: relation2 };
   }
 
-  // assets/geometry-platonic.js
+  // outputs/exploracao-matematica/assets/geometry-platonic.js
   var PLATONIC_NAMES = { tetraedro: "Tetraedro", cubo: "Cubo \xB7 Hexaedro", octaedro: "Octaedro", dodecaedro: "Dodecaedro", icosaedro: "Icosaedro" };
   var sub2 = (a, b) => a.map((x, i) => x - b[i]);
   var dot2 = (a, b) => a.reduce((v2, x, i) => v2 + x * b[i], 0);
@@ -1708,7 +1708,7 @@
     return { base: 0, topBase: 0, perimeter: 0, apothem: 0, g: 0, lateral: area, area, volume: Math.abs(volume), height: Math.max(...m.vertices.map((p) => p[1])) - Math.min(...m.vertices.map((p) => p[1])) };
   }
 
-  // assets/geometry-workbench-model.js
+  // outputs/exploracao-matematica/assets/geometry-workbench-model.js
   var sub3 = (a, b) => a.map((x, i) => x - b[i]);
   var dot3 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0);
   var unit2 = (v2) => scale(v2, 1 / (norm(v2) || 1));
@@ -2094,7 +2094,7 @@
     return true;
   }
 
-  // assets/geometry-pyramid-triangles.js
+  // outputs/exploracao-matematica/assets/geometry-pyramid-triangles.js
   function notableTriangles(s) {
     if (s.mode !== "explore" || s.shape !== "regularPyramid" || s.n !== 4 || s.frustum || ["nested", "cavalieri", "platonic"].includes(s.tool)) return [];
     const base = regularBase(s.a, 4, -s.h / 2), O = [0, -s.h / 2, 0], E = [0, s.h / 2, 0];
@@ -2110,7 +2110,7 @@
     ].filter((t) => s[t.key]);
   }
 
-  // assets/geometry-reference.js
+  // outputs/exploracao-matematica/assets/geometry-reference.js
   function referenceOrigin(s) {
     if (s.mode !== "build") return [0, 0, 0];
     if (s.axisOrigin === "center" || s.shape === "esfera") return [0, 0, 0];
@@ -2144,7 +2144,7 @@
     return { extent, grid, axes, origin };
   }
 
-  // assets/geometry-workbench-render.js
+  // outputs/exploracao-matematica/assets/geometry-workbench-render.js
   var esc = (v2) => String(v2 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var radicalSVG = (label) => esc(label).replace(/√([0-9]+)/g, (_, n) => `\u221A<tspan text-decoration="overline" style="text-decoration:overline;text-decoration-skip-ink:none">${n}</tspan>`);
   function faceName(f) {
@@ -2477,7 +2477,7 @@
     return out;
   }
 
-  // assets/geometry-motion.js
+  // outputs/exploracao-matematica/assets/geometry-motion.js
   var revolutionShape = (s) => ["cilindro", "cone", "esfera"].includes(s.shape) ? s.shape : "cilindro";
   function revolutionModel(s) {
     const faces = revolutionMesh(revolutionShape(s), s.a, s.h, s.revolutionAngle, s.revolutionAxis, s.frustum && s.shape === "cone" ? s.top : 0).map((f, i) => ({ ...f, points: f.points.map((p) => p.map((v2) => Math.abs(v2) < 1e-9 ? 0 : v2)), id: "revolution" + i, group: f.cut ? "cut" : "lateral" }));
@@ -2529,7 +2529,7 @@
     return html;
   }
 
-  // assets/geometry-ar-model.js
+  // outputs/exploracao-matematica/assets/geometry-ar-model.js
   var AR_UNIT_METERS = 0.05;
   function arSolid(geometry2) {
     const studio = geometry2.studio;
@@ -2694,7 +2694,7 @@
     return out;
   }
 
-  // assets/geometry-ar.js
+  // outputs/exploracao-matematica/assets/geometry-ar.js
   var viewerPromise;
   function loadViewer() {
     if (customElements.get("model-viewer")) return Promise.resolve();
@@ -2902,7 +2902,7 @@
     };
   }
 
-  // assets/geometry-platonic-net.js
+  // outputs/exploracao-matematica/assets/geometry-platonic-net.js
   var sub5 = (a, b) => a.map((v2, i) => v2 - b[i]);
   var dot5 = (a, b) => a.reduce((s, v2, i) => s + v2 * b[i], 0);
   var cross5 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -2990,7 +2990,7 @@
     return { value: p <= 100 ? p : 200 - p, direction: p < 100 ? 1 : -1 };
   }
 
-  // assets/plot-utils.js
+  // outputs/exploracao-matematica/assets/plot-utils.js
   function cmToPixels(cm, dpi = 96) {
     return Math.round(cm * dpi / 2.54);
   }
@@ -3084,7 +3084,7 @@
     );
   }
 
-  // assets/geometry-workbench.js
+  // outputs/exploracao-matematica/assets/geometry-workbench.js
   var TOOLS = EXPERIENCES;
   var expandedTransfer = null;
   var MODES = { explore: "Explorar", build: "Construir" };
@@ -4149,11 +4149,11 @@
     };
   }
 
-  // assets/solid-formulas.js
+  // outputs/exploracao-matematica/assets/solid-formulas.js
   var v = (x) => `<mi>${x}</mi>`;
   var pi = v("\u03C0");
 
-  // assets/geometry-lab.js
+  // outputs/exploracao-matematica/assets/geometry-lab.js
   function mountGeometry(ctx) {
     const cleanup = mountWorkbench(ctx), removeAR = bindGeometryAR(ctx);
     return () => {
@@ -4162,7 +4162,7 @@
     };
   }
 
-  // assets/graph-analysis.js
+  // outputs/exploracao-matematica/assets/graph-analysis.js
   function findIntersections(curves, view) {
     const points = [], n = 600, span = view.xmax - view.xmin;
     const tolerance = Math.max(1e-10, (view.ymax - view.ymin) * 1e-9);
@@ -4285,7 +4285,7 @@
     return result.sort((a, b) => a.x - b.x);
   }
 
-  // assets/plot.js
+  // outputs/exploracao-matematica/assets/plot.js
   var xml = (s) => String(s).replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
@@ -4785,7 +4785,7 @@
     };
   }
 
-  // assets/function-explorations-math.js
+  // outputs/exploracao-matematica/assets/function-explorations-math.js
   function derivativeAt(fn, x) {
     const h = 1e-4 * Math.max(1, Math.abs(x)), y = fn(x), left = (y - fn(x - h)) / h, right = (fn(x + h) - y) / h;
     if (![y, left, right].every(Number.isFinite) || Math.abs(left - right) > 0.01 * Math.max(1, Math.abs(left), Math.abs(right))) throw Error("Derivada indefinida ou n\xE3o confi\xE1vel neste ponto. Escolha outro x.");
@@ -4854,7 +4854,7 @@
     return (Math.abs(value) < 5e-5 ? 0 : value).toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4, useGrouping: false });
   }
 
-  // assets/function-explorations.js
+  // outputs/exploracao-matematica/assets/function-explorations.js
   var modes = { none: "S\xF3 gr\xE1fico", transform: "Transforma\xE7\xF5es", tangent: "Derivada e tangente", integral: "Integral e \xE1rea", pieces: "Por partes", compose: "Composi\xE7\xE3o", inverse: "Inversa" };
   function mountExplorations({ svg, redraw, free, settings, onSettings }) {
     const desktop = matchMedia("(min-width: 901px) and (pointer: fine)");
@@ -5104,7 +5104,7 @@
           add2(g, "g(x) auxiliar", "#65716b");
           if (values.order !== "gf") add2((x) => fn(g(x)), "f(g(x))");
           if (values.order !== "fg") add2((x) => g(fn(x)), "g(f(x))", "#b76330");
-          result.innerHTML = `<span class="relation-label">Composi\xE7\xE3o</span><strong>${values.order === "both" ? "f(g(x)) e g(f(x))" : values.order === "gf" ? "g(f(x))" : "f(g(x))"}</strong><span class="composition-reference">Em x = ${fourDecimals(0)}:<br>${values.order !== "gf" ? `f(g(x)) \u2248 ${Number.isFinite(fn(g(0))) ? fourDecimals(fn(g(0))) : "indefinida"}` : ""}${values.order === "both" ? "<br>" : ""}${values.order !== "fg" ? `g(f(x)) \u2248 ${Number.isFinite(g(fn(0))) ? fourDecimals(g(fn(0))) : "indefinida"}` : ""}</span><span class="relation-note">f \xE9 a curva selecionada. A ordem pode alterar o dom\xEDnio e o resultado.</span>`;
+          result.innerHTML = `<span class="relation-label">Composi\xE7\xE3o</span><strong>${values.order === "both" ? "f(g(x)) e g(f(x))" : values.order === "gf" ? "g(f(x))" : "f(g(x))"}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(0)}</strong>${values.order !== "gf" ? `<span class="relation-label">f(g(x))</span><strong>\u2248 ${Number.isFinite(fn(g(0))) ? fourDecimals(fn(g(0))) : "indefinida"}</strong>` : ""}${values.order !== "fg" ? `<span class="relation-label">g(f(x))</span><strong>\u2248 ${Number.isFinite(g(fn(0))) ? fourDecimals(g(fn(0))) : "indefinida"}</strong>` : ""}<span class="relation-note">f \xE9 a curva selecionada. A ordem pode alterar o dom\xEDnio e o resultado.</span>`;
         } else if (mode === "inverse") {
           const inv = inverseOn(fn, values.inverseLo, values.inverseHi);
           o.curves = o.curves.map((c) => c.sourceIndex === selected ? { ...c, fn: (x) => x < values.inverseLo || x > values.inverseHi ? NaN : fn(x) } : c);
@@ -5195,7 +5195,7 @@
     } };
   }
 
-  // assets/functions-ar-model.js
+  // outputs/exploracao-matematica/assets/functions-ar-model.js
   function graphARScene(options) {
     const { xmin, xmax, ymin, ymax } = options;
     if (![xmin, xmax, ymin, ymax].every(Number.isFinite) || xmin >= xmax || ymin >= ymax)
@@ -5358,7 +5358,7 @@
     return out;
   }
 
-  // assets/functions-ar.js
+  // outputs/exploracao-matematica/assets/functions-ar.js
   function bindFunctionsAR({ getOptions, state: state2, beforeOpen }) {
     const button2 = document.querySelector("#functions-ar");
     const query = new URLSearchParams(location.hash.split("?")[1] || "");
@@ -5532,7 +5532,7 @@
     };
   }
 
-  // assets/functions-lab.js
+  // outputs/exploracao-matematica/assets/functions-lab.js
   var names = ["f", "g", "h", "p", "q", "r"];
   var field2 = (id, label, value, extra = "") => `<label class="field compact-field" for="${id}"><span>${label}</span><input id="${id}" value="${xml(value)}" ${extra}></label>`;
   var numeric = (id, label, value, extra = "") => field2(id, label, value, 'type="number" step="any" ' + extra);
@@ -6225,7 +6225,7 @@
     };
   }
 
-  // assets/app.js
+  // outputs/exploracao-matematica/assets/app.js
   var $ = (s) => document.querySelector(s);
   var fmt = (n, d = 2) => n === null || !Number.isFinite(n) ? "\u2014" : n.toLocaleString("pt-BR", { maximumFractionDigits: d });
   var pct = (n) => n === null ? "indefinida" : fmt(n * 100, 1) + "%";

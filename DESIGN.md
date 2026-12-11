@@ -265,3 +265,7 @@ O editor por partes usa um cabeçalho por trecho com ação compacta de remoçã
 Integral e área compartilha o padrão centralizado dos resultados da derivada: integral com sinal, área geométrica e soma dos retângulos em blocos com quatro casas decimais. Os limites aceitam confirmação com Enter. No desktop, os campos de transformação são mais compactos e as linhas repetidas foram removidas; as seções recolhíveis usam um único separador superior e espaçamento uniforme. O celular continua sem essas mudanças.
 
 Composição e Inversa usam resultados centralizados no desktop, com referências numéricas em quatro casas decimais. A composição identifica a ordem escolhida e apresenta uma referência em x = 0; a inversa separa domínio original e domínio da inversa. Na Integral, rótulos ficam à esquerda e os números na mesma linha à direita, mantendo quatro casas e reduzindo a altura do bloco. O celular permanece inalterado.
+
+Derivada e tangente e Inversa também usam resultados compactos no desktop, com rótulos à esquerda e valores ou equações ao lado. Mantêm quatro casas decimais e a mesma tipografia, permitindo quebra da equação sem sobrepor o rótulo. As notas da inversa ocupam a largura completa. O celular permanece inalterado.
+
+Por partes compacta expressão e limites ao lado dos rótulos; Composição e Inversa seguem resultados em duas colunas e campos compactos. Ajustes restritos ao desktop com ponteiro preciso.

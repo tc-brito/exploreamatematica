@@ -3464,3 +3464,28 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .inverse-exploration input[type=number] { text-align:center; font-variant-numeric:tabular-nums; }
  .composition-exploration .exploration-fields>label { grid-column:1 / -1; max-width:none; }
 }
+@media(min-width:901px) and (pointer:fine) {
+ :is(.derivative-exploration,.inverse-exploration) .exploration-result { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:8px 10px; align-items:baseline; text-align:left; }
+ .derivative-exploration .derivative-label,.inverse-exploration .relation-label { margin:0; text-align:left; }
+ .derivative-exploration :is(.derivative-value,.tangent-equation),.inverse-exploration .exploration-result strong { margin:0; text-align:right; overflow-wrap:anywhere; min-width:0; }
+ .inverse-exploration .relation-note { grid-column:1 / -1; margin-top:4px; text-align:left; }
+ :is(.derivative-exploration,.inverse-exploration) .exploration-result.error { display:block; }
+}
+
+@media(min-width:901px) and (pointer:fine) {
+ .composition-exploration .exploration-result { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:8px 10px; align-items:baseline; text-align:left; }
+ .composition-exploration .relation-label { margin:0; text-align:left; }
+ .composition-exploration .exploration-result strong { margin:0; text-align:right; min-width:0; }
+ .composition-exploration .relation-note { grid-column:1 / -1; margin-top:4px; text-align:left; }
+ .composition-exploration .exploration-result.error { display:block; }
+ :is(.composition-exploration,.inverse-exploration) .exploration-fields>label { display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; }
+ .composition-exploration .exploration-fields :is(input,select) { width:60%; min-width:0; }
+ .inverse-exploration .exploration-fields { grid-template-columns:1fr; gap:8px; }
+ .inverse-exploration .exploration-fields input { width:88px; min-height:32px; padding:4px 6px; }
+ .piecewise-exploration .piece-editor { gap:8px 10px; padding:10px 0; }
+ .piecewise-exploration .piece-expression { display:flex; align-items:center; gap:10px; }
+ .piecewise-exploration .piece-expression input { flex:1; min-width:0; width:0; }
+ .piecewise-exploration .piece-bound { display:flex; align-items:center; gap:6px; text-align:left; }
+ .piecewise-exploration .piece-bound input { flex:1; min-width:0; width:0; min-height:32px; padding:4px 6px; }
+ .piecewise-exploration .exploration-result { text-align:left; margin-top:8px; line-height:1.5; }
+}
