@@ -269,3 +269,5 @@ Composição e Inversa usam resultados centralizados no desktop, com referência
 Derivada e tangente e Inversa também usam resultados compactos no desktop, com rótulos à esquerda e valores ou equações ao lado. Mantêm quatro casas decimais e a mesma tipografia, permitindo quebra da equação sem sobrepor o rótulo. As notas da inversa ocupam a largura completa. O celular permanece inalterado.
 
 Por partes compacta expressão e limites ao lado dos rótulos; Composição e Inversa seguem resultados em duas colunas e campos compactos. Ajustes restritos ao desktop com ponteiro preciso.
+
+Função de origem coloca coeficiente, descrição, valor e animação na mesma linha, com slider abaixo. Comparar funções aproxima expressão, visibilidade e remoção. Regras apenas no desktop com ponteiro preciso.

@@ -3489,3 +3489,21 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .piecewise-exploration .piece-bound input { flex:1; min-width:0; width:0; min-height:32px; padding:4px 6px; }
  .piecewise-exploration .exploration-result { text-align:left; margin-top:8px; line-height:1.5; }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ .function-controls .origin-disclosure .parameter { display:grid; grid-template-columns:minmax(0,1fr) 68px 30px; align-items:center; gap:2px 6px; margin:8px 0; }
+ .function-controls .origin-disclosure .parameter>label { margin:0; min-width:0; line-height:1.35; }
+ .function-controls .origin-disclosure .parameter-values { display:contents; }
+ .function-controls .origin-disclosure .parameter-values input[type=number] { grid-column:2; grid-row:1; min-height:32px; text-align:center; font-variant-numeric:tabular-nums; }
+ .function-controls .origin-disclosure .parameter-values button { grid-column:3; grid-row:1; min-height:32px; }
+ .function-controls .origin-disclosure .parameter-values input[type=range] { grid-column:1 / -1; grid-row:2; min-width:0; margin:0; height:22px; }
+ .function-controls .origin-disclosure>label:has(select) { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+ .function-controls .origin-disclosure>label select { width:60%; min-width:0; }
+ .function-controls .comparison-disclosure .expression-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 8px; margin:0; padding:8px 0; }
+ .function-controls .comparison-disclosure .expression-switches { margin:0; gap:6px; }
+ .function-controls .comparison-disclosure .expression-switches .check { gap:4px; white-space:nowrap; }
+ .function-controls .comparison-disclosure .expression-switches button { min-height:32px; min-width:26px; padding:3px; }
+ .function-controls .comparison-disclosure .expression-field input { min-height:32px; padding:5px 6px; }
+ .function-controls .comparison-disclosure .expression-row>.error { grid-column:1 / -1; margin:0; }
+ .function-controls .comparison-disclosure .expression-row>.error:empty { display:none; }
+}
