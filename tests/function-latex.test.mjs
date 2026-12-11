@@ -7,3 +7,6 @@ test('LaTeX fractions, nested roots, powers and delimiters use the safe parser',
  assert.equal(latexExpression('x^2+1'),'x^2+1');
  assert.throws(()=>compileExpression(latexExpression(String.raw`\unknown{x}`)));
 });
+test('trigonometry, logarithm, modulus and pi shortcuts evaluate correctly',()=>{
+ for(const [source,x,y]of [[String.raw`\sin(x)`,0,0],[String.raw`\cos(x)`,0,1],[String.raw`\tan(x)`,0,0],[String.raw`\log(x)`,10,1],[String.raw`\left|x\right|`,-2,2],[String.raw`\pi`,0,Math.PI]])assert.ok(Math.abs(compileExpression(latexExpression(source))(x)-y)<1e-10);
+});

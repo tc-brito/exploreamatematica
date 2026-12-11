@@ -3583,3 +3583,11 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-experiments .exploration-legend { justify-content:center; text-align:center; flex-wrap:wrap; gap:6px 14px; }
  .function-controls .function-expression-preview { margin:0; }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ .latex-entry-tools { flex-wrap:wrap; gap:5px; }
+ .function-controls .exploration-legend .exploration-color { display:inline-flex; align-items:center; gap:6px; margin:0; width:auto; cursor:pointer; }
+ .function-controls .exploration-color input[type=color] { width:25px; height:25px; min-height:25px; padding:2px; border:1px solid var(--line); border-radius:5px; cursor:pointer; background:transparent; }
+ .exploration-color input::-webkit-color-swatch-wrapper { padding:0; }
+ .exploration-color input::-webkit-color-swatch { border:0; border-radius:2px; }
+}

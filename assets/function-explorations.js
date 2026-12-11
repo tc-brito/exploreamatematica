@@ -37,8 +37,9 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const fields=panel.querySelector('.exploration-fields'),result=panel.querySelector('.exploration-result'),source=panel.querySelector('#exploration-source');
  const config=explorationState(settings);
  let mode=config.mode,selected=config.selected,bases=[],current=null,start=null,drag=null,selectedByUser=selected!==null;
+ const colors=config.colors;
  const values=config.values;let parts=config.parts;
- const persist=()=>onSettings?.({mode,selected,values:{...values},parts:parts.map(p=>({...p}))});
+ const persist=()=>onSettings?.({mode,selected,colors:{...colors},values:{...values},parts:parts.map(p=>({...p}))});
  panel.querySelector('#exploration-mode').value=mode;
  const numeric=(key,label,min,max,step='any')=>`<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min!==undefined?`min="${min}" max="${max}"`:''}></label>`;
  const slider=(key,label,min,max,step=.1)=>`<label>${label} <output data-value="${key}">${values[key]}</output><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"></label>`;
@@ -64,6 +65,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   if(el.hasAttribute('data-derivative'))values.showDerivative=el.checked;
   persist();redraw();
  });
+ panel.addEventListener('change',e=>{const key=e.target.dataset.explorationColor;if(key&&/^#[0-9a-f]{6}$/i.test(e.target.value)){colors[key]=e.target.value;persist();redraw();}});
  panel.addEventListener('keydown',e=>{
   const el=e.target;if(e.isComposing||e.key!=='Enter'||el.tagName!=='INPUT'||['range','checkbox'].includes(el.type))return;
   e.preventDefault();
@@ -104,12 +106,14 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
     const p=piecewise(parts);for(const row of p.rows){add(x=>(x>row.lo||row.left&&x===row.lo)&&(x<row.hi||row.right&&x===row.hi)?row.fn(x):NaN,`P(x): ${row.expression}`);mark(row.lo,row.fn(row.lo),!row.left);mark(row.hi,row.fn(row.hi),!row.right);}
     result.textContent='P(x) reúne os trechos. Círculo vazio: extremidade excluída; preenchido: incluída.';
    }else if(mode==='compose'){
-    const g=compileExpression(values.expression);add(g,'g(x) auxiliar','#007fbd');if(values.order!=='gf')add(x=>fn(g(x)),'f(g(x))');if(values.order!=='fg')add(x=>g(fn(x)),'g(f(x))','#e85d04');result.innerHTML=`<span class="relation-label">Composta</span><strong>${values.order==='both'?'f(g(x)) e g(f(x))':values.order==='gf'?'g(f(x))':'f(g(x))'}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(0)}</strong>${values.order!=='gf'?`<span class="relation-label">f(g(x))</span><strong>≈ ${Number.isFinite(fn(g(0)))?fourDecimals(fn(g(0))):'indefinida'}</strong>`:''}${values.order!=='fg'?`<span class="relation-label">g(f(x))</span><strong>≈ ${Number.isFinite(g(fn(0)))?fourDecimals(g(fn(0))):'indefinida'}</strong>`:''}<span class="relation-note">f é a curva selecionada. A ordem pode alterar o domínio e o resultado.</span>`;
+    const g=compileExpression(values.expression);add(g,'g(x) auxiliar','#e40046');if(values.order!=='gf')add(x=>fn(g(x)),'f(g(x))');if(values.order!=='fg')add(x=>g(fn(x)),'g(f(x))','#e85d04');result.innerHTML=`<span class="relation-label">Composta</span><strong>${values.order==='both'?'f(g(x)) e g(f(x))':values.order==='gf'?'g(f(x))':'f(g(x))'}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(0)}</strong>${values.order!=='gf'?`<span class="relation-label">f(g(x))</span><strong>≈ ${Number.isFinite(fn(g(0)))?fourDecimals(fn(g(0))):'indefinida'}</strong>`:''}${values.order!=='fg'?`<span class="relation-label">g(f(x))</span><strong>≈ ${Number.isFinite(g(fn(0)))?fourDecimals(g(fn(0))):'indefinida'}</strong>`:''}<span class="relation-note">f é a curva selecionada. A ordem pode alterar o domínio e o resultado.</span>`;
    }else if(mode==='inverse'){
     const inv=inverseOn(fn,values.inverseLo,values.inverseHi);o.curves=o.curves.map(c=>c.sourceIndex===selected?{...c,fn:x=>x<values.inverseLo||x>values.inverseHi?NaN:fn(x)}:c);add(inv.fn,'Inversa numérica');add(x=>x,'y = x','#007fbd');result.innerHTML=`<span class="relation-label">Domínio de f</span><strong>[${fourDecimals(values.inverseLo)}; ${fourDecimals(values.inverseHi)}]</strong><span class="relation-label">Domínio de f⁻¹</span><strong>[${fourDecimals(inv.min)}; ${fourDecimals(inv.max)}]</strong><span class="relation-note">Inversa numérica aproximada. Monotonicidade verificada por amostragem.</span>`;
    }
   }catch(e){result.textContent=e.message;result.classList.add('error');}
-  panel.querySelector('.exploration-legend').innerHTML=o.curves.filter(c=>c.sourceIndex===undefined).map(c=>`<span><i style="background:${xml(c.color)}"></i>${xml(c.label)}</span>`).join('');
+  const extras=o.curves.filter(c=>c.sourceIndex===undefined);
+  extras.forEach((c,i)=>{const color=colors[`${mode}-${i}`];if(color){for(const mark of o.graphMarks||[])if(mark.color===c.color)mark.color=color;c.color=color;}});
+  panel.querySelector('.exploration-legend').innerHTML=extras.map((c,i)=>`<label class="exploration-color"><input type="color" value="${xml(c.color)}" data-exploration-color="${mode}-${i}" aria-label="Cor de ${xml(c.label)}" title="Alterar cor de ${xml(c.label)}"><span>${xml(c.label)}</span></label>`).join('');
   return o;
  }
  function point(e){const m=svg.getScreenCTM();return m?new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()):null;}

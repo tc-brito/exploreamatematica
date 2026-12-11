@@ -7,5 +7,6 @@ export function explorationState(raw={}){
  values.showDerivative=raw?.values?.showDerivative===true;
  const fallback=[{expression:'-x',lo:-5,hi:0,left:true,right:false},{expression:'x',lo:0,hi:5,left:true,right:true}];
  const parts=Array.isArray(raw?.parts)&&raw.parts.length?raw.parts.slice(0,5).map(p=>({expression:String(p.expression??'x').slice(0,240),lo:Number.isFinite(p.lo)?p.lo:0,hi:Number.isFinite(p.hi)?p.hi:5,left:p.left===true,right:p.right===true})):fallback;
- return {mode:['none','transform','tangent','integral','pieces','compose','inverse'].includes(raw?.mode)?raw.mode:'none',selected:Number.isInteger(raw?.selected)&&raw.selected>=0&&raw.selected<=5?raw.selected:null,values,parts};
+ const colors={};for(const [key,value]of Object.entries(raw?.colors||{})){if(/^(transform|tangent|integral|pieces|compose|inverse)-[0-9]$/.test(key)&&/^#[0-9a-f]{6}$/i.test(value))colors[key]=value;}
+ return {colors,mode:['none','transform','tangent','integral','pieces','compose','inverse'].includes(raw?.mode)?raw.mode:'none',selected:Number.isInteger(raw?.selected)&&raw.selected>=0&&raw.selected<=5?raw.selected:null,values,parts};
 }

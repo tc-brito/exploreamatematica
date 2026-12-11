@@ -888,7 +888,11 @@
     values.showDerivative = raw?.values?.showDerivative === true;
     const fallback = [{ expression: "-x", lo: -5, hi: 0, left: true, right: false }, { expression: "x", lo: 0, hi: 5, left: true, right: true }];
     const parts = Array.isArray(raw?.parts) && raw.parts.length ? raw.parts.slice(0, 5).map((p) => ({ expression: String(p.expression ?? "x").slice(0, 240), lo: Number.isFinite(p.lo) ? p.lo : 0, hi: Number.isFinite(p.hi) ? p.hi : 5, left: p.left === true, right: p.right === true })) : fallback;
-    return { mode: ["none", "transform", "tangent", "integral", "pieces", "compose", "inverse"].includes(raw?.mode) ? raw.mode : "none", selected: Number.isInteger(raw?.selected) && raw.selected >= 0 && raw.selected <= 5 ? raw.selected : null, values, parts };
+    const colors3 = {};
+    for (const [key, value] of Object.entries(raw?.colors || {})) {
+      if (/^(transform|tangent|integral|pieces|compose|inverse)-[0-9]$/.test(key) && /^#[0-9a-f]{6}$/i.test(value)) colors3[key] = value;
+    }
+    return { colors: colors3, mode: ["none", "transform", "tangent", "integral", "pieces", "compose", "inverse"].includes(raw?.mode) ? raw.mode : "none", selected: Number.isInteger(raw?.selected) && raw.selected >= 0 && raw.selected <= 5 ? raw.selected : null, values, parts };
   }
 
   // outputs/exploracao-matematica/assets/function-math.js
@@ -4236,13 +4240,13 @@
     tools.className = "latex-entry-tools";
     tools.setAttribute("role", "group");
     tools.setAttribute("aria-label", "Inserir express\xE3o em LaTeX");
-    for (const [label, before, after] of [["Raiz", "\\sqrt{", "}"], ["Fra\xE7\xE3o", "\\frac{", "}{2}"], ["Pot\xEAncia", "{", "}^{2}"]]) {
+    for (const [label, before, after] of [["Raiz", "\\sqrt{", "}"], ["Fra\xE7\xE3o", "\\frac{", "}{2}"], ["Pot\xEAncia", "{", "}^{2}"], ["Seno", "\\sin(", ")"], ["Cosseno", "\\cos(", ")"], ["Tangente", "\\tan(", ")"], ["Logaritmo", "\\log(", ")"], ["M\xF3dulo", "\\left|", "\\right|"], ["\u03C0", "\\pi", ""]]) {
       const button2 = document.createElement("button");
       button2.type = "button";
       button2.textContent = label;
       button2.setAttribute("aria-label", "Inserir " + label.toLowerCase() + " em LaTeX");
       button2.addEventListener("click", () => {
-        const start = input.selectionStart ?? input.value.length, end = input.selectionEnd ?? start, selected = input.value.slice(start, end) || "x";
+        const start = input.selectionStart ?? input.value.length, end = input.selectionEnd ?? start, selected = label === "\u03C0" ? "" : input.value.slice(start, end) || "x";
         input.setRangeText(before + selected + after, start, end, "end");
         input.focus();
         input.setSelectionRange(start + before.length, start + before.length + selected.length);
@@ -5034,9 +5038,10 @@
     const fields = panel.querySelector(".exploration-fields"), result = panel.querySelector(".exploration-result"), source = panel.querySelector("#exploration-source");
     const config = explorationState(settings);
     let mode = config.mode, selected = config.selected, bases = [], current2 = null, start = null, drag = null, selectedByUser = selected !== null;
+    const colors3 = config.colors;
     const values = config.values;
     let parts = config.parts;
-    const persist = () => onSettings?.({ mode, selected, values: { ...values }, parts: parts.map((p) => ({ ...p })) });
+    const persist = () => onSettings?.({ mode, selected, colors: { ...colors3 }, values: { ...values }, parts: parts.map((p) => ({ ...p })) });
     panel.querySelector("#exploration-mode").value = mode;
     const numeric2 = (key, label, min, max, step = "any") => `<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min !== void 0 ? `min="${min}" max="${max}"` : ""}></label>`;
     const slider = (key, label, min, max, step = 0.1) => `<label>${label} <output data-value="${key}">${values[key]}</output><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"></label>`;
@@ -5102,6 +5107,14 @@
       if (el.hasAttribute("data-derivative")) values.showDerivative = el.checked;
       persist();
       redraw();
+    });
+    panel.addEventListener("change", (e) => {
+      const key = e.target.dataset.explorationColor;
+      if (key && /^#[0-9a-f]{6}$/i.test(e.target.value)) {
+        colors3[key] = e.target.value;
+        persist();
+        redraw();
+      }
     });
     panel.addEventListener("keydown", (e) => {
       const el = e.target;
@@ -5214,7 +5227,7 @@
           result.textContent = "P(x) re\xFAne os trechos. C\xEDrculo vazio: extremidade exclu\xEDda; preenchido: inclu\xEDda.";
         } else if (mode === "compose") {
           const g = compileExpression(values.expression);
-          add2(g, "g(x) auxiliar", "#007fbd");
+          add2(g, "g(x) auxiliar", "#e40046");
           if (values.order !== "gf") add2((x) => fn(g(x)), "f(g(x))");
           if (values.order !== "fg") add2((x) => g(fn(x)), "g(f(x))", "#e85d04");
           result.innerHTML = `<span class="relation-label">Composta</span><strong>${values.order === "both" ? "f(g(x)) e g(f(x))" : values.order === "gf" ? "g(f(x))" : "f(g(x))"}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(0)}</strong>${values.order !== "gf" ? `<span class="relation-label">f(g(x))</span><strong>\u2248 ${Number.isFinite(fn(g(0))) ? fourDecimals(fn(g(0))) : "indefinida"}</strong>` : ""}${values.order !== "fg" ? `<span class="relation-label">g(f(x))</span><strong>\u2248 ${Number.isFinite(g(fn(0))) ? fourDecimals(g(fn(0))) : "indefinida"}</strong>` : ""}<span class="relation-note">f \xE9 a curva selecionada. A ordem pode alterar o dom\xEDnio e o resultado.</span>`;
@@ -5229,7 +5242,15 @@
         result.textContent = e.message;
         result.classList.add("error");
       }
-      panel.querySelector(".exploration-legend").innerHTML = o.curves.filter((c) => c.sourceIndex === void 0).map((c) => `<span><i style="background:${xml(c.color)}"></i>${xml(c.label)}</span>`).join("");
+      const extras = o.curves.filter((c) => c.sourceIndex === void 0);
+      extras.forEach((c, i) => {
+        const color = colors3[`${mode}-${i}`];
+        if (color) {
+          for (const mark of o.graphMarks || []) if (mark.color === c.color) mark.color = color;
+          c.color = color;
+        }
+      });
+      panel.querySelector(".exploration-legend").innerHTML = extras.map((c, i) => `<label class="exploration-color"><input type="color" value="${xml(c.color)}" data-exploration-color="${mode}-${i}" aria-label="Cor de ${xml(c.label)}" title="Alterar cor de ${xml(c.label)}"><span>${xml(c.label)}</span></label>`).join("");
       return o;
     }
     function point(e) {
