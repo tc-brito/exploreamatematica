@@ -4243,7 +4243,8 @@
     for (const [label, before, after] of [["Raiz", "\\sqrt{", "}"], ["Fra\xE7\xE3o", "\\frac{", "}{2}"], ["Pot\xEAncia", "{", "}^{2}"], ["Seno", "\\sin(", ")"], ["Cosseno", "\\cos(", ")"], ["Tangente", "\\tan(", ")"], ["Logaritmo", "\\log(", ")"], ["M\xF3dulo", "\\left|", "\\right|"], ["\u03C0", "\\pi", ""]]) {
       const button2 = document.createElement("button");
       button2.type = "button";
-      button2.textContent = label;
+      button2.textContent = { Seno: "sen", Cosseno: "cos", Tangente: "tan", Logaritmo: "log", M\u00F3dulo: "|x|", Pot\u00EAncia: "x\u207F" }[label] || label;
+      button2.title = label;
       button2.setAttribute("aria-label", "Inserir " + label.toLowerCase() + " em LaTeX");
       button2.addEventListener("click", () => {
         const start = input.selectionStart ?? input.value.length, end = input.selectionEnd ?? start, selected = label === "\u03C0" ? "" : input.value.slice(start, end) || "x";

@@ -293,3 +293,5 @@ Comparar funções, Por partes e Composta exibem prévia matemática nativa em M
 Avaliações inclui prévias matemáticas durante digitação. Campos de expressão oferecem atalhos Raiz, Fração e Potência com seleção do argumento; legendas de explorações centralizadas com azul, roxo e laranja vibrantes. Desktop somente.
 
 Atalhos LaTeX incluem seno, cosseno, tangente, logaritmo, módulo e π. Legendas das explorações oferecem seletor de cor persistido por curva. Composta diferencia curva principal azul, auxiliar rosa vibrante e resultado roxo. Desktop somente.
+
+Atalhos LaTeX em grade de cinco colunas com abreviações sen, cos, tan, log, |x| e xⁿ; títulos e nomes acessíveis completos. Prévia centralizada em caixa de borda discreta, apenas no desktop.

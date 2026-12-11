@@ -24,7 +24,7 @@ export function bindExpressionPreview(input){
  input.closest('label').after(preview);
  const tools=document.createElement('div');tools.className='latex-entry-tools';tools.setAttribute('role','group');tools.setAttribute('aria-label','Inserir expressão em LaTeX');
  for(const [label,before,after] of [['Raiz','\\sqrt{','}'],['Fração','\\frac{','}{2}'],['Potência','{','}^{2}'],['Seno','\\sin(',')'],['Cosseno','\\cos(',')'],['Tangente','\\tan(',')'],['Logaritmo','\\log(',')'],['Módulo','\\left|','\\right|'],['π','\\pi','']]){
-  const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-label','Inserir '+label.toLowerCase()+' em LaTeX');
+  const button=document.createElement('button');button.type='button';button.textContent=({Seno:'sen',Cosseno:'cos',Tangente:'tan',Logaritmo:'log',Módulo:'|x|',Potência:'xⁿ'})[label]||label;button.title=label;button.setAttribute('aria-label','Inserir '+label.toLowerCase()+' em LaTeX');
   button.addEventListener('click',()=>{const start=input.selectionStart??input.value.length,end=input.selectionEnd??start,selected=label==='π'?'':input.value.slice(start,end)||'x';input.setRangeText(before+selected+after,start,end,'end');input.focus();input.setSelectionRange(start+before.length,start+before.length+selected.length);input.dispatchEvent(new Event('input',{bubbles:true}));});tools.append(button);
  }
  preview.before(tools);
