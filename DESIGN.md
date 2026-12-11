@@ -287,3 +287,5 @@ Integral, Composição e Inversa usam uma linha por resultado, rótulos compacto
 Comparar funções, Por partes e Composição aceitam o mesmo subconjunto de LaTeX de avaliações no desktop, com confirmação por Enter. Conversão restrita aos campos de expressão; mobile preservado.
 
 Ordem dos atalhos: Só gráfico, Transformações, Composta, Inversa, Por partes, Derivada e tangente, Integral e área. Composta substitui o nome Composição na interface.
+
+Comparar funções, Por partes e Composta exibem prévia matemática nativa em MathML, derivada da mesma árvore do parser seguro. Atualiza durante digitação; expressões incompletas mostram orientação discreta. Desktop somente.

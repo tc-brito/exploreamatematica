@@ -506,10 +506,12 @@ export function compileExpression(source, parameters = {}) {
         return run(n.a, x) ** run(n.b, x);
     }
   }
-  return (x) => {
+  const evaluate = (x) => {
     const y = run(ast, x);
     return Number.isFinite(y) ? y : NaN;
   };
+  evaluate.ast = ast;
+  return evaluate;
 }
 export function finiteInput(text) {
   if (/x/i.test(String(text).replace(/exp/gi, "")))

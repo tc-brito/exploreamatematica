@@ -1072,10 +1072,10 @@
     return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow>${body}</mrow></math>`;
   }
   function trigSummaryMathML(c) {
-    const esc3 = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const esc4 = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     const numerator = c.trig === "tan" ? `<mi mathvariant="normal">\u03C0</mi>` : `<mrow><mn>2</mn><mi mathvariant="normal">\u03C0</mi></mrow>`, T = period(c);
     const body = T ? `<mspace width=".35em"/><mo>\xB7</mo><mspace width=".35em"/><mi mathvariant="normal">T</mi><mo>=</mo><mfrac>${numerator}<mrow><mo>|</mo><mi mathvariant="normal">c</mi><mo>|</mo></mrow></mfrac><mo>=</mo><mfrac>${numerator}<mrow><mo>|</mo><mn>${num(c.c)}</mn><mo>|</mo></mrow></mfrac><mo>\u2248</mo><mn>${num(T)}</mn><mspace width=".3em"/><mtext>rad</mtext>` : "<mtext> \xB7 Sem per\xEDodo fundamental positivo</mtext>";
-    return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mstyle mathvariant="normal"><mtext>f(x) = ${esc3(familyFormula(c))}</mtext>${body}${c.trig !== "tan" ? `<mtext> \xB7 Amplitude = |b| = ${num(Math.abs(c.b))}</mtext>` : ""}</mstyle></math>`;
+    return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mstyle mathvariant="normal"><mtext>f(x) = ${esc4(familyFormula(c))}</mtext>${body}${c.trig !== "tan" ? `<mtext> \xB7 Amplitude = |b| = ${num(Math.abs(c.b))}</mtext>` : ""}</mstyle></math>`;
   }
   function familyFormula(c, symbolic = false) {
     const trig = c.trig === "cos" ? "cos" : c.trig === "tan" ? "tan" : "sen";
@@ -1294,10 +1294,12 @@
           return run(n.a, x) ** run(n.b, x);
       }
     }
-    return (x) => {
+    const evaluate = (x) => {
       const y = run(ast, x);
       return Number.isFinite(y) ? y : NaN;
     };
+    evaluate.ast = ast;
+    return evaluate;
   }
   function finiteInput(text) {
     if (/x/i.test(String(text).replace(/exp/gi, "")))
@@ -4201,6 +4203,49 @@
     return out.replace(/\\(sin|cos|tan|sen|ln|log|exp|abs|pi)\b/g, "$1").replace(/\\(?:cdot|times)/g, "*").replace(/\\div/g, "/").replace(/\\(?:lvert|rvert|vert)/g, "|").replaceAll("{", "(").replaceAll("}", ")");
   }
 
+  // outputs/exploracao-matematica/assets/function-preview.js
+  var esc2 = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  function expressionPreview(source) {
+    const ast = compileExpression(latexExpression(source), { a: 1, b: 1, c: 1, d: 1 }).ast;
+    const par = (n) => `<mrow><mo>(</mo>${render2(n)}<mo>)</mo></mrow>`;
+    function render2(n) {
+      if (n.op === "num") return `<mn>${esc2(n.v)}</mn>`;
+      if (n.op === "parameter") return `<mi>${esc2(n.v)}</mi>`;
+      if (["x", "pi", "e"].includes(n.op)) return `<mi>${n.op === "pi" ? "\u03C0" : n.op}</mi>`;
+      if (n.op === "/") return `<mfrac>${render2(n.a)}${render2(n.b)}</mfrac>`;
+      if (n.op === "^") return `<msup>${["num", "x", "parameter", "pi", "e", "call"].includes(n.a.op) ? render2(n.a) : par(n.a)}${render2(n.b)}</msup>`;
+      if (n.op === "call") {
+        if (["sqrt", "raiz"].includes(n.fn)) return `<msqrt>${render2(n.a)}</msqrt>`;
+        if (n.fn === "abs") return `<mrow><mo>|</mo>${render2(n.a)}<mo>|</mo></mrow>`;
+        return `<mrow><mi mathvariant="normal">${esc2(n.fn)}</mi>${par(n.a)}</mrow>`;
+      }
+      if (["neg", "pos"].includes(n.op)) return `<mrow><mo>${n.op === "neg" ? "\u2212" : "+"}</mo>${["+", "-"].includes(n.a.op) ? par(n.a) : render2(n.a)}</mrow>`;
+      const child = (v2, right) => n.op === "*" && ["+", "-"].includes(v2.op) || right && n.op === "-" && ["+", "-"].includes(v2.op) ? par(v2) : render2(v2);
+      return `<mrow>${child(n.a, false)}<mo>${n.op === "*" ? "\xB7" : n.op === "-" ? "\u2212" : "+"}</mo>${child(n.b, true)}</mrow>`;
+    }
+    return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">${render2(ast)}</math>`;
+  }
+  function bindExpressionPreview(input) {
+    if (input.dataset.mathPreview) return;
+    input.dataset.mathPreview = "true";
+    const preview = document.createElement("div");
+    preview.className = "function-expression-preview";
+    preview.setAttribute("aria-label", "Pr\xE9via da express\xE3o");
+    input.closest("label").after(preview);
+    const update = () => {
+      const desktop = matchMedia("(min-width:901px) and (pointer:fine)").matches;
+      preview.hidden = !desktop || !input.value.trim();
+      if (preview.hidden) return;
+      try {
+        preview.innerHTML = expressionPreview(input.value);
+      } catch {
+        preview.textContent = "Complete a express\xE3o para ver a pr\xE9via.";
+      }
+    };
+    input.addEventListener("input", update);
+    update();
+  }
+
   // outputs/exploracao-matematica/assets/graph-analysis.js
   function findIntersections(curves, view) {
     const points = [], n = 600, span = view.xmax - view.xmin;
@@ -4928,6 +4973,7 @@
         origin = comparison2 = null;
         return;
       }
+      controls.querySelectorAll(".comparisons .expression-field input").forEach(bindExpressionPreview);
       if (free || origin) return;
       const end = controls.querySelector(".comparisons"), items = [];
       for (const el of Array.from(controls.children)) {
@@ -4985,6 +5031,7 @@
       panel.classList.toggle("inverse-exploration", mode === "inverse");
       nav.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
       fields.innerHTML = mode === "transform" ? `${transformControl("a", "Escala vertical", -4, 4)}${transformControl("b", "Escala horizontal", -4, 4)}${transformControl("h", "Deslocamento horizontal", -10, 10)}${transformControl("k", "Deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}<span>Arraste as linhas dos limites no gr\xE1fico.</span>` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i + 1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i + 1}" ${parts.length === 1 ? "disabled" : ""}>Remover</button></div><label class="piece-expression">Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="In\xEDcio do trecho ${i + 1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i + 1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composta<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}<span>A linha y = x relaciona a fun\xE7\xE3o \xE0 inversa num\xE9rica.</span>` : "";
+      fields.querySelectorAll("[data-part=expression],[data-key=expression]").forEach(bindExpressionPreview);
     }
     function sync() {
       panel.hidden = !desktop.matches;
@@ -6292,7 +6339,7 @@
   var $ = (s) => document.querySelector(s);
   var fmt = (n, d = 2) => n === null || !Number.isFinite(n) ? "\u2014" : n.toLocaleString("pt-BR", { maximumFractionDigits: d });
   var pct = (n) => n === null ? "indefinida" : fmt(n * 100, 1) + "%";
-  var esc2 = (s) => String(s).replace(
+  var esc3 = (s) => String(s).replace(
     /[&<>"']/g,
     (c) => ({
       "&": "&amp;",
@@ -6618,7 +6665,7 @@
     $("#main").innerHTML = shell(
       "Estat\xEDstica",
       "Encontre hist\xF3rias nos dados. Investigue o que as medidas revelam.",
-      `<div class="control-title">Seus dados <span>\u25A5</span></div><label class="field" for="data"><span>Valores do conjunto</span><textarea id="data" spellcheck="false">${esc2(s.text)}</textarea></label><p class="small">Separe com espa\xE7o ou ponto e v\xEDrgula. Use v\xEDrgula para decimais: 4; 5,5; 7. At\xE9 500 valores.</p><button id="apply-data" class="primary wide">Atualizar dados</button><p class="error" id="data-error" role="alert"></p><div class="control-section"><h2>Experimente</h2><div class="inline-actions"><button id="outlier">+ Valor extremo</button><button id="example">Outro conjunto</button></div>${select(
+      `<div class="control-title">Seus dados <span>\u25A5</span></div><label class="field" for="data"><span>Valores do conjunto</span><textarea id="data" spellcheck="false">${esc3(s.text)}</textarea></label><p class="small">Separe com espa\xE7o ou ponto e v\xEDrgula. Use v\xEDrgula para decimais: 4; 5,5; 7. At\xE9 500 valores.</p><button id="apply-data" class="primary wide">Atualizar dados</button><p class="error" id="data-error" role="alert"></p><div class="control-section"><h2>Experimente</h2><div class="inline-actions"><button id="outlier">+ Valor extremo</button><button id="example">Outro conjunto</button></div>${select(
         "variance-type",
         "C\xE1lculo da dispers\xE3o",
         [
@@ -6699,7 +6746,7 @@
       html += `<path d="M70 ${V(n)}H740" stroke="#e0e6dc"/><text x="57" y="${V(n) + 4}" text-anchor="end" class="plot-label">${fmt(n, 1)}</text>`;
     }
     bins.forEach(
-      (b, i) => html += `<rect x="${X(b.x) - width / 2}" y="${V(b.n)}" width="${width}" height="${340 - V(b.n)}" rx="4" fill="#94b57f"><title>${esc2(b.label)}: ${b.n}</title></rect><text x="${X(b.x)}" y="${V(b.n) - 9}" text-anchor="middle" class="plot-value">${b.n}</text>${bins.length <= 12 || i % 2 === 0 ? `<text x="${X(b.x)}" y="364" text-anchor="middle" class="plot-label">${fmt(b.x, 1)}</text>` : ""}`
+      (b, i) => html += `<rect x="${X(b.x) - width / 2}" y="${V(b.n)}" width="${width}" height="${340 - V(b.n)}" rx="4" fill="#94b57f"><title>${esc3(b.label)}: ${b.n}</title></rect><text x="${X(b.x)}" y="${V(b.n) - 9}" text-anchor="middle" class="plot-value">${b.n}</text>${bins.length <= 12 || i % 2 === 0 ? `<text x="${X(b.x)}" y="364" text-anchor="middle" class="plot-label">${fmt(b.x, 1)}</text>` : ""}`
     );
     html += `<path d="M${X(m.mean)} 45V341" stroke="#7557a4" stroke-width="2" stroke-dasharray="6 5"/><text x="${Math.max(90, Math.min(680, X(m.mean) + 8))}" y="48" fill="#7557a4" font-family="sans-serif" font-size="12">M\xE9dia ${fmt(m.mean)}</text><text x="400" y="400" text-anchor="middle" class="plot-label">${binned ? "Valores agrupados em 12 intervalos (r\xF3tulos nos centros)" : "Valor observado"}</text>`;
     $("#stats-plot").innerHTML = html;
@@ -6971,7 +7018,7 @@
   }
   function shareFallback(url) {
     showDialog(
-      `<h2>Compartilhar explora\xE7\xE3o</h2><p>Copie o link abaixo. Ele abre os mesmos par\xE2metros; lan\xE7amentos simulados come\xE7am do zero.</p><label class="field"><span>Link da atividade</span><textarea readonly>${esc2(url)}</textarea></label>`
+      `<h2>Compartilhar explora\xE7\xE3o</h2><p>Copie o link abaixo. Ele abre os mesmos par\xE2metros; lan\xE7amentos simulados come\xE7am do zero.</p><label class="field"><span>Link da atividade</span><textarea readonly>${esc3(url)}</textarea></label>`
     );
   }
   function restore() {

@@ -3568,3 +3568,10 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-controls :is(.integral-exploration,.composition-exploration,.inverse-exploration) .exploration-result :is(.integral-label,.integral-value,.relation-label,strong) { white-space:nowrap; overflow-wrap:normal; font-size:12px; }
  :is(.integral-exploration,.composition-exploration,.inverse-exploration) :is(.integral-note,.relation-note) { min-width:0; white-space:normal; }
 }
+
+.function-expression-preview { display:none; }
+@media(min-width:901px) and (pointer:fine) {
+ .function-expression-preview { display:block; grid-column:1 / -1; min-width:0; max-width:100%; overflow-x:auto; padding:6px 0; color:var(--ink); }
+ .function-expression-preview[hidden] { display:none; }
+ .function-controls .function-expression-preview math { font-size:18px; }
+}

@@ -1,3 +1,4 @@
+import {bindExpressionPreview} from "./function-preview.js";
 import {latexExpression} from "./function-latex.js";
 import {explorationState} from './function-exploration-state.js';
 import {compileExpression} from './function-math.js';
@@ -20,6 +21,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   const syntax=controls.querySelector('.syntax-help p');if(syntax){syntax.dataset.originalText??=syntax.textContent;syntax.textContent=desktop.matches?'Use x^2 ou LaTeX: \\frac{x}{2}, \\sqrt{x}, x^{2}, \\sin(x) e \\pi. Confirme com Enter. Domínio vazio mantém o domínio natural.':syntax.dataset.originalText;}
   if(!desktop.matches){for(const box of [origin,comparison])if(box)box.replaceWith(...Array.from(box.children).slice(1));origin=comparison=null;return;}
 
+  controls.querySelectorAll('.comparisons .expression-field input').forEach(bindExpressionPreview);
   if(free||origin)return;
   const end=controls.querySelector('.comparisons'),items=[];
   for(const el of Array.from(controls.children)){if(el===end)break;if(el!==panel)items.push(el);}
@@ -50,6 +52,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   mode==='pieces'?`${parts.map((p,i)=>`<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i+1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i+1}" ${parts.length===1?'disabled':''}>Remover</button></div><label class="piece-expression">Expressão ${i+1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">Início<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="Início do trecho ${i+1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i+1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left?'checked':''}> Fechar início</label><label class="check"><input type="checkbox" data-part="right" ${p.right?'checked':''}> Fechar fim</label></div>`).join('')}<button type="button" data-add ${parts.length>=5?'disabled':''}>Adicionar trecho</button>`:
   mode==='compose'?`<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composta<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order==='gf'?'selected':''}>g(f(x))</option><option value="both" ${values.order==='both'?'selected':''}>Comparar as duas</option></select></label>`:
   mode==='inverse'?`${numeric('inverseLo','Início do domínio original')}${numeric('inverseHi','Fim do domínio original')}<span>A linha y = x relaciona a função à inversa numérica.</span>`:'';
+  fields.querySelectorAll('[data-part=expression],[data-key=expression]').forEach(bindExpressionPreview);
  }
  function sync(){panel.hidden=!desktop.matches;place();redraw();}
  panel.querySelector('#exploration-mode').onchange=e=>{mode=e.target.value;form();persist();redraw();};
