@@ -31,3 +31,19 @@ test('graph GLB contains finite triangle geometry and self-contained aligned buf
   assert.equal(json.materials[1].pbrMetallicRoughness.baseColorFactor[0],1);
   assert.ok(json.meshes[0].primitives.every(p=>p.mode===4));
 });
+
+test('Quick Look receives standard PBR materials instead of unsupported unlit meshes',()=>{
+  const bytes=graphGLB(options),v=new DataView(bytes.buffer),length=v.getUint32(12,true);
+  const json=JSON.parse(new TextDecoder().decode(bytes.slice(20,20+length)));
+  assert.ok(!json.extensionsUsed?.includes('KHR_materials_unlit'));
+  for(const material of json.materials){assert.ok(material.pbrMetallicRoughness);assert.equal(material.extensions?.KHR_materials_unlit,undefined);}
+});
+test('tube faces point outward and agree with their vertex normals for native AR',()=>{
+  const bytes=graphGLB(options),v=new DataView(bytes.buffer),length=v.getUint32(12,true);
+  const json=JSON.parse(new TextDecoder().decode(bytes.slice(20,20+length))),bin=bytes.slice(28+length);
+  for(const primitive of json.meshes[0].primitives){
+    const read=index=>{const a=json.accessors[index],b=json.bufferViews[a.bufferView];return new Float32Array(bin.buffer,bin.byteOffset+b.byteOffset,b.byteLength/4);};
+    const p=read(primitive.attributes.POSITION),n=read(primitive.attributes.NORMAL);
+    for(let i=0;i<p.length;i+=9){const a=[0,1,2].map(k=>p[i+3+k]-p[i+k]),b=[0,1,2].map(k=>p[i+6+k]-p[i+k]),cross=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];assert.ok(cross.reduce((sum,value,k)=>sum+value*n[i+k],0)>0);}
+  }
+});

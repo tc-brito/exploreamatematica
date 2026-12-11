@@ -4813,7 +4813,7 @@
     return { name: "Gr\xE1fico de fun\xE7\xF5es", groups: groups.filter((g2) => g2.lines.length) };
   }
   function graphGLB(options) {
-    const scene = graphARScene(options), buffers = [], json = { asset: { version: "2.0", generator: "Explore a Matem\xE1tica" }, extensionsUsed: ["KHR_materials_unlit"], scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: scene.name }], meshes: [{ primitives: [] }], materials: [], buffers: [{ byteLength: 0 }], bufferViews: [], accessors: [] };
+    const scene = graphARScene(options), buffers = [], json = { asset: { version: "2.0", generator: "Explore a Matem\xE1tica" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: scene.name }], meshes: [{ primitives: [] }], materials: [], buffers: [{ byteLength: 0 }], bufferViews: [], accessors: [] };
     let offset = 0;
     for (const group of scene.groups) {
       const positions = [], normals = [], min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
@@ -4822,7 +4822,7 @@
         const radial = (i) => [u[0] * Math.cos(i * Math.PI / 3), u[1] * Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)];
         for (let i = 0; i < 6; i++) {
           const n = radial(i), m = radial(i + 1);
-          for (const [p, normal] of [[a, n], [b, n], [b, m], [a, n], [b, m], [a, m]]) {
+          for (const [p, normal] of [[a, n], [b, m], [b, n], [a, n], [a, m], [b, m]]) {
             const q = p.map((v2, k) => v2 + normal[k] * radius);
             positions.push(...q);
             normals.push(...normal);
@@ -4842,7 +4842,7 @@
       }
       json.accessors.push({ bufferView: view2, componentType: 5126, count: positions.length / 3, type: "VEC3", min, max }, { bufferView: view2 + 1, componentType: 5126, count: normals.length / 3, type: "VEC3" });
       const color = /^#[\da-f]{6}$/i.test(group.color) ? group.color : "#2463eb", linear = (v2) => v2 <= 0.04045 ? v2 / 12.92 : ((v2 + 0.055) / 1.055) ** 2.4;
-      json.materials.push({ name: group.name, doubleSided: true, extensions: { KHR_materials_unlit: {} }, pbrMetallicRoughness: { baseColorFactor: [...[1, 3, 5].map((i) => linear(parseInt(color.slice(i, i + 2), 16) / 255)), 1], metallicFactor: 0, roughnessFactor: 1 } });
+      json.materials.push({ name: group.name, doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [...[1, 3, 5].map((i) => linear(parseInt(color.slice(i, i + 2), 16) / 255)), 1], metallicFactor: 0, roughnessFactor: 1 } });
       json.meshes[0].primitives.push({ attributes: { POSITION: accessor, NORMAL: accessor + 1 }, material: json.materials.length - 1, mode: 4 });
     }
     json.buffers[0].byteLength = offset;
