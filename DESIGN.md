@@ -271,3 +271,5 @@ Derivada e tangente e Inversa também usam resultados compactos no desktop, com 
 Por partes compacta expressão e limites ao lado dos rótulos; Composição e Inversa seguem resultados em duas colunas e campos compactos. Ajustes restritos ao desktop com ponteiro preciso.
 
 Função de origem coloca coeficiente, descrição, valor e animação na mesma linha, com slider abaixo. Comparar funções aproxima expressão, visibilidade e remoção. Regras apenas no desktop com ponteiro preciso.
+
+Janela do gráfico usa limites em linhas com valor à direita; posições dos eixos mantêm rótulo e setas na mesma linha; pontos especiais alinham tipo e seleção. Divisórias e espaçamentos seguem os demais controles. Exclusivo do desktop com ponteiro preciso.

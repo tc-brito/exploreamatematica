@@ -3507,3 +3507,21 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-controls .comparison-disclosure .expression-row>.error { grid-column:1 / -1; margin:0; }
  .function-controls .comparison-disclosure .expression-row>.error:empty { display:none; }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ .function-controls details.control-section:has(>#apply-window)>.field-grid { grid-template-columns:1fr; gap:8px; margin:4px 0 10px; }
+ .function-controls details.control-section:has(>#apply-window) .compact-field { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; }
+ .function-controls details.control-section:has(>#apply-window) .compact-field input { width:96px; min-width:0; min-height:32px; padding:4px 6px; text-align:center; font-variant-numeric:tabular-nums; }
+ .function-controls>.text-positions { margin:0; padding:0; border:0; border-top:1px solid var(--line); }
+ .function-controls>.text-positions>summary { display:list-item; margin:0; padding:10px 0; font-weight:700; line-height:1.45; }
+ .function-controls>.text-positions[open] { padding-bottom:10px; }
+ .function-controls .text-positions .label-position { padding:4px 0; gap:6px; flex-wrap:nowrap; }
+ .function-controls .text-positions .label-position>span { flex:1; min-width:0; max-width:none; }
+ .function-controls .text-positions .label-position>div { flex:none; gap:2px; }
+ .function-controls .text-positions .label-position button { min-width:27px; width:27px; min-height:32px; padding:3px; }
+ .function-controls #special-panel>.field { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:4px 0 10px; }
+ .function-controls #special-panel>.field select { width:62%; min-width:0; min-height:32px; padding:4px 6px; }
+ .function-controls :is(#apply-window,#find-special) { min-height:32px; padding:5px 8px; }
+ .function-controls :is(.text-positions,#special-panel)>p.small { margin:8px 0 0; line-height:1.5; }
+ .function-controls #special-results .special-result { min-height:32px; padding:6px 8px; margin-top:6px; }
+}
