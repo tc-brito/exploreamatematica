@@ -3562,3 +3562,9 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .derivative-exploration .exploration-result { grid-template-columns:max-content minmax(max-content,1fr); gap:8px 6px; overflow-x:auto; }
  .function-controls .derivative-exploration .exploration-result :is(.derivative-label,.derivative-value,.tangent-equation) { white-space:nowrap; overflow-wrap:normal; font-size:12px; }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ :is(.integral-exploration,.composition-exploration,.inverse-exploration) .exploration-result { grid-template-columns:max-content minmax(0,1fr); gap:8px 6px; overflow-x:auto; }
+ .function-controls :is(.integral-exploration,.composition-exploration,.inverse-exploration) .exploration-result :is(.integral-label,.integral-value,.relation-label,strong) { white-space:nowrap; overflow-wrap:normal; font-size:12px; }
+ :is(.integral-exploration,.composition-exploration,.inverse-exploration) :is(.integral-note,.relation-note) { min-width:0; white-space:normal; }
+}

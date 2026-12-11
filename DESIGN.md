@@ -281,3 +281,5 @@ No desktop, avaliações usa divisória única no topo das seções, títulos co
 Avaliações confirma campos com Enter no desktop; coordenadas usam a ação Inserir ponto. Expressões aceitam o subconjunto LaTeX de frações, raízes, potências e comandos matemáticos comuns, convertido para o parser aritmético seguro. Mobile mantém entrada e eventos anteriores.
 
 Resultados da derivada usam rótulos curtos e tangente na forma T(x)=mx+b, preservando quatro casas decimais e uma linha por resultado no desktop. Valores extremos permitem rolagem horizontal sem quebra de equação.
+
+Integral, Composição e Inversa usam uma linha por resultado, rótulos compactos e quatro casas decimais. Notas explicativas podem quebrar normalmente; números extremos têm rolagem horizontal. Desktop somente.

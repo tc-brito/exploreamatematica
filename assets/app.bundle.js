@@ -5137,7 +5137,7 @@
             o.shading.push({ points: [[x, 0], [x, y], [x + dx, y], [x + dx, 0]], color: y >= 0 ? "#3e7495" : "#b76330" });
           }
           o.guides = [...o.guides || [], { axis: "x", value: lo }, { axis: "x", value: hi }];
-          result.innerHTML = `<span class="integral-label">Integral com sinal</span><strong class="integral-value">\u2248 ${fourDecimals(signed)}</strong><span class="integral-label">\xC1rea geom\xE9trica</span><strong class="integral-value">\u2248 ${fourDecimals(area)}</strong><span class="integral-label">Soma dos ${count} ret\xE2ngulos</span><strong class="integral-value">\u2248 ${fourDecimals(lo > hi ? -midpoint : midpoint)}</strong><span class="integral-note">Aproxima\xE7\xF5es num\xE9ricas \xB7 ponto m\xE9dio</span>`;
+          result.innerHTML = `<span class="integral-label">Integral com sinal</span><strong class="integral-value">\u2248 ${fourDecimals(signed)}</strong><span class="integral-label">\xC1rea geom\xE9trica</span><strong class="integral-value">\u2248 ${fourDecimals(area)}</strong><span class="integral-label">Soma (${count} ret\xE2ngulos)</span><strong class="integral-value">\u2248 ${fourDecimals(lo > hi ? -midpoint : midpoint)}</strong><span class="integral-note">Aproxima\xE7\xF5es num\xE9ricas \xB7 ponto m\xE9dio</span>`;
         } else if (mode === "pieces") {
           const p = piecewise(parts);
           for (const row of p.rows) {
@@ -5157,7 +5157,7 @@
           o.curves = o.curves.map((c) => c.sourceIndex === selected ? { ...c, fn: (x) => x < values.inverseLo || x > values.inverseHi ? NaN : fn(x) } : c);
           add2(inv.fn, "Inversa num\xE9rica");
           add2((x) => x, "y = x", "#65716b");
-          result.innerHTML = `<span class="relation-label">Dom\xEDnio original</span><strong>[${fourDecimals(values.inverseLo)}; ${fourDecimals(values.inverseHi)}]</strong><span class="relation-label">Dom\xEDnio da inversa</span><strong>[${fourDecimals(inv.min)}; ${fourDecimals(inv.max)}]</strong><span class="relation-note">Inversa num\xE9rica aproximada. Monotonicidade verificada por amostragem.</span>`;
+          result.innerHTML = `<span class="relation-label">Dom\xEDnio de f</span><strong>[${fourDecimals(values.inverseLo)}; ${fourDecimals(values.inverseHi)}]</strong><span class="relation-label">Dom\xEDnio de f\u207B\xB9</span><strong>[${fourDecimals(inv.min)}; ${fourDecimals(inv.max)}]</strong><span class="relation-note">Inversa num\xE9rica aproximada. Monotonicidade verificada por amostragem.</span>`;
         }
       } catch (e) {
         result.textContent = e.message;
