@@ -3450,3 +3450,17 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-controls .comparison-disclosure .comparisons>p { margin-top:0; }
  .function-controls>.origin-disclosure[open],.function-controls>.comparison-disclosure[open],.function-controls>details.control-section[open] { padding-bottom:10px; }
 }
+@media(min-width:901px) and (pointer:fine) {
+ .integral-exploration .exploration-result { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:baseline; text-align:left; }
+ .integral-exploration .integral-label,.integral-exploration .integral-value { margin:0; }
+ .integral-exploration .integral-value { text-align:right; white-space:nowrap; }
+ .integral-exploration .integral-note { grid-column:1 / -1; margin-top:4px; }
+ :is(.composition-exploration,.inverse-exploration) .exploration-result { text-align:center; line-height:1.65; }
+ :is(.composition-exploration,.inverse-exploration) .exploration-result strong { display:block; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+ .relation-label { display:block; color:var(--muted); margin-top:10px; }
+ .relation-note,.composition-reference { display:block; margin-top:10px; }
+ .relation-note { color:var(--muted); }
+ .inverse-exploration .exploration-fields>label { text-align:center; }
+ .inverse-exploration input[type=number] { text-align:center; font-variant-numeric:tabular-nums; }
+ .composition-exploration .exploration-fields>label { grid-column:1 / -1; max-width:none; }
+}
