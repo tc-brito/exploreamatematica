@@ -3575,3 +3575,11 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-expression-preview[hidden] { display:none; }
  .function-controls .function-expression-preview math { font-size:18px; }
 }
+
+.latex-entry-tools { display:none; }
+@media(min-width:901px) and (pointer:fine) {
+ .latex-entry-tools { display:flex; grid-column:1 / -1; gap:6px; margin:4px 0 0; }
+ .function-controls .latex-entry-tools button { min-height:28px; padding:3px 8px; font-size:12px; width:auto; background:transparent; }
+ .function-experiments .exploration-legend { justify-content:center; text-align:center; flex-wrap:wrap; gap:6px 14px; }
+ .function-controls .function-expression-preview { margin:0; }
+}

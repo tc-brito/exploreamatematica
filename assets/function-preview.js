@@ -22,6 +22,12 @@ export function bindExpressionPreview(input){
  input.dataset.mathPreview='true';
  const preview=document.createElement('div');preview.className='function-expression-preview';preview.setAttribute('aria-label','Prévia da expressão');
  input.closest('label').after(preview);
- const update=()=>{const desktop=matchMedia('(min-width:901px) and (pointer:fine)').matches;preview.hidden=!desktop||!input.value.trim();if(preview.hidden)return;try{preview.innerHTML=expressionPreview(input.value);}catch{preview.textContent='Complete a expressão para ver a prévia.';}};
+ const tools=document.createElement('div');tools.className='latex-entry-tools';tools.setAttribute('role','group');tools.setAttribute('aria-label','Inserir expressão em LaTeX');
+ for(const [label,before,after] of [['Raiz','\\sqrt{','}'],['Fração','\\frac{','}{2}'],['Potência','{','}^{2}']]){
+  const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-label','Inserir '+label.toLowerCase()+' em LaTeX');
+  button.addEventListener('click',()=>{const start=input.selectionStart??input.value.length,end=input.selectionEnd??start,selected=input.value.slice(start,end)||'x';input.setRangeText(before+selected+after,start,end,'end');input.focus();input.setSelectionRange(start+before.length,start+before.length+selected.length);input.dispatchEvent(new Event('input',{bubbles:true}));});tools.append(button);
+ }
+ preview.before(tools);
+ const update=()=>{const desktop=matchMedia('(min-width:901px) and (pointer:fine)').matches;preview.hidden=!desktop||!input.value.trim();if(preview.hidden)return;try{preview.innerHTML=expressionPreview(input.value);}catch{preview.textContent=input.value.includes('\\sqrt')?'Complete a raiz: \\sqrt{x} ou use o botão Raiz.':'Complete a expressão para ver a prévia.';}};
  input.addEventListener('input',update);update();
 }

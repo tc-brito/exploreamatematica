@@ -289,3 +289,5 @@ Comparar funções, Por partes e Composição aceitam o mesmo subconjunto de LaT
 Ordem dos atalhos: Só gráfico, Transformações, Composta, Inversa, Por partes, Derivada e tangente, Integral e área. Composta substitui o nome Composição na interface.
 
 Comparar funções, Por partes e Composta exibem prévia matemática nativa em MathML, derivada da mesma árvore do parser seguro. Atualiza durante digitação; expressões incompletas mostram orientação discreta. Desktop somente.
+
+Avaliações inclui prévias matemáticas durante digitação. Campos de expressão oferecem atalhos Raiz, Fração e Potência com seleção do argumento; legendas de explorações centralizadas com azul, roxo e laranja vibrantes. Desktop somente.

@@ -21,7 +21,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   const syntax=controls.querySelector('.syntax-help p');if(syntax){syntax.dataset.originalText??=syntax.textContent;syntax.textContent=desktop.matches?'Use x^2 ou LaTeX: \\frac{x}{2}, \\sqrt{x}, x^{2}, \\sin(x) e \\pi. Confirme com Enter. Domínio vazio mantém o domínio natural.':syntax.dataset.originalText;}
   if(!desktop.matches){for(const box of [origin,comparison])if(box)box.replaceWith(...Array.from(box.children).slice(1));origin=comparison=null;return;}
 
-  controls.querySelectorAll('.comparisons .expression-field input').forEach(bindExpressionPreview);
+  controls.querySelectorAll('.expression-field input').forEach(bindExpressionPreview);
   if(free||origin)return;
   const end=controls.querySelector('.comparisons'),items=[];
   for(const el of Array.from(controls.children)){if(el===end)break;if(el!==panel)items.push(el);}
@@ -86,27 +86,27 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   try{
    if(!selectedCurve&&mode!=='pieces')throw Error('Mostre uma função válida para iniciar a exploração.');
    const fn=x=>x<(selectedCurve?.domainMin??-Infinity)||x>(selectedCurve?.domainMax??Infinity)?NaN:selectedCurve.fn(x);
-   const add=(fn,name,color='#9554b2',extra={})=>o.curves.push({fn,name,label:name,color,...extra});
-   const mark=(x,y,open=false,color='#9554b2',label='')=>{if(Number.isFinite(y))o.graphMarks.push({x,y,open,color,label});};
+   const add=(fn,name,color='#8b2de2',extra={})=>o.curves.push({fn,name,label:name,color,...extra});
+   const mark=(x,y,open=false,color='#8b2de2',label='')=>{if(Number.isFinite(y))o.graphMarks.push({x,y,open,color,label});};
    if(mode==='transform'){
     const {a,b,h,k}=values;add(x=>a*fn(b*(x-h))+k,'Transformada');result.textContent=`T(x) = ${decimal(a)} · ${selectedCurve.name}(${decimal(b)} · (x − ${decimal(h)})) + ${decimal(k)}. A curva original permanece para comparação.`;
    }else if(mode==='tangent'){
-    const {x,delta}=values,y=fn(x),m=derivativeAt(fn,x);add(t=>y+m*(t-x),'Tangente','#b76330');mark(x,y,false,'#b76330','T');
+    const {x,delta}=values,y=fn(x),m=derivativeAt(fn,x);add(t=>y+m*(t-x),'Tangente','#e85d04');mark(x,y,false,'#e85d04','T');
     let average='Indefinida: use Δx diferente de zero e um segundo ponto no domínio.';
-    if(delta!==0&&Number.isFinite(fn(x+delta))){const sec=(fn(x+delta)-y)/delta;add(t=>y+sec*(t-x),'Secante','#65716b');mark(x+delta,fn(x+delta));average=fourDecimals(sec);}
+    if(delta!==0&&Number.isFinite(fn(x+delta))){const sec=(fn(x+delta)-y)/delta;add(t=>y+sec*(t-x),'Secante','#007fbd');mark(x+delta,fn(x+delta));average=fourDecimals(sec);}
     if(values.showDerivative)add(t=>{try{return derivativeAt(fn,t);}catch{return NaN;}},'Derivada numérica');
     result.innerHTML=`<span class="derivative-label">Derivada</span><strong class="derivative-value">f′(${fourDecimals(x)}) ≈ ${fourDecimals(m)}</strong><span class="derivative-label">Tangente</span><span class="tangent-equation">T(x) = ${fourDecimals(m)}x ${y-m*x<0?'−':'+'} ${fourDecimals(Math.abs(y-m*x))}</span><span class="derivative-label">Taxa média</span><strong class="derivative-value">${average}</strong>`;
    }else if(mode==='integral'){
     const {lo,hi,n}=values,{signed,area}=integrate(fn,lo,hi);const count=Math.max(2,Math.min(100,Math.round(n))),a=Math.min(lo,hi),b=Math.max(lo,hi),dx=(b-a)/count;
-    let midpoint=0;for(let i=0;i<count;i++){const x=a+i*dx,y=fn(x+dx/2);midpoint+=y*dx;o.shading.push({points:[[x,0],[x,y],[x+dx,y],[x+dx,0]],color:y>=0?'#3e7495':'#b76330'});}
+    let midpoint=0;for(let i=0;i<count;i++){const x=a+i*dx,y=fn(x+dx/2);midpoint+=y*dx;o.shading.push({points:[[x,0],[x,y],[x+dx,y],[x+dx,0]],color:y>=0?'#3e7495':'#e85d04'});}
     o.guides=[...(o.guides||[]),{axis:'x',value:lo},{axis:'x',value:hi}];result.innerHTML=`<span class="integral-label">Integral com sinal</span><strong class="integral-value">≈ ${fourDecimals(signed)}</strong><span class="integral-label">Área geométrica</span><strong class="integral-value">≈ ${fourDecimals(area)}</strong><span class="integral-label">Soma (${count} retângulos)</span><strong class="integral-value">≈ ${fourDecimals(lo>hi?-midpoint:midpoint)}</strong><span class="integral-note">Aproximações numéricas · ponto médio</span>`;
    }else if(mode==='pieces'){
     const p=piecewise(parts);for(const row of p.rows){add(x=>(x>row.lo||row.left&&x===row.lo)&&(x<row.hi||row.right&&x===row.hi)?row.fn(x):NaN,`P(x): ${row.expression}`);mark(row.lo,row.fn(row.lo),!row.left);mark(row.hi,row.fn(row.hi),!row.right);}
     result.textContent='P(x) reúne os trechos. Círculo vazio: extremidade excluída; preenchido: incluída.';
    }else if(mode==='compose'){
-    const g=compileExpression(values.expression);add(g,'g(x) auxiliar','#65716b');if(values.order!=='gf')add(x=>fn(g(x)),'f(g(x))');if(values.order!=='fg')add(x=>g(fn(x)),'g(f(x))','#b76330');result.innerHTML=`<span class="relation-label">Composta</span><strong>${values.order==='both'?'f(g(x)) e g(f(x))':values.order==='gf'?'g(f(x))':'f(g(x))'}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(0)}</strong>${values.order!=='gf'?`<span class="relation-label">f(g(x))</span><strong>≈ ${Number.isFinite(fn(g(0)))?fourDecimals(fn(g(0))):'indefinida'}</strong>`:''}${values.order!=='fg'?`<span class="relation-label">g(f(x))</span><strong>≈ ${Number.isFinite(g(fn(0)))?fourDecimals(g(fn(0))):'indefinida'}</strong>`:''}<span class="relation-note">f é a curva selecionada. A ordem pode alterar o domínio e o resultado.</span>`;
+    const g=compileExpression(values.expression);add(g,'g(x) auxiliar','#007fbd');if(values.order!=='gf')add(x=>fn(g(x)),'f(g(x))');if(values.order!=='fg')add(x=>g(fn(x)),'g(f(x))','#e85d04');result.innerHTML=`<span class="relation-label">Composta</span><strong>${values.order==='both'?'f(g(x)) e g(f(x))':values.order==='gf'?'g(f(x))':'f(g(x))'}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(0)}</strong>${values.order!=='gf'?`<span class="relation-label">f(g(x))</span><strong>≈ ${Number.isFinite(fn(g(0)))?fourDecimals(fn(g(0))):'indefinida'}</strong>`:''}${values.order!=='fg'?`<span class="relation-label">g(f(x))</span><strong>≈ ${Number.isFinite(g(fn(0)))?fourDecimals(g(fn(0))):'indefinida'}</strong>`:''}<span class="relation-note">f é a curva selecionada. A ordem pode alterar o domínio e o resultado.</span>`;
    }else if(mode==='inverse'){
-    const inv=inverseOn(fn,values.inverseLo,values.inverseHi);o.curves=o.curves.map(c=>c.sourceIndex===selected?{...c,fn:x=>x<values.inverseLo||x>values.inverseHi?NaN:fn(x)}:c);add(inv.fn,'Inversa numérica');add(x=>x,'y = x','#65716b');result.innerHTML=`<span class="relation-label">Domínio de f</span><strong>[${fourDecimals(values.inverseLo)}; ${fourDecimals(values.inverseHi)}]</strong><span class="relation-label">Domínio de f⁻¹</span><strong>[${fourDecimals(inv.min)}; ${fourDecimals(inv.max)}]</strong><span class="relation-note">Inversa numérica aproximada. Monotonicidade verificada por amostragem.</span>`;
+    const inv=inverseOn(fn,values.inverseLo,values.inverseHi);o.curves=o.curves.map(c=>c.sourceIndex===selected?{...c,fn:x=>x<values.inverseLo||x>values.inverseHi?NaN:fn(x)}:c);add(inv.fn,'Inversa numérica');add(x=>x,'y = x','#007fbd');result.innerHTML=`<span class="relation-label">Domínio de f</span><strong>[${fourDecimals(values.inverseLo)}; ${fourDecimals(values.inverseHi)}]</strong><span class="relation-label">Domínio de f⁻¹</span><strong>[${fourDecimals(inv.min)}; ${fourDecimals(inv.max)}]</strong><span class="relation-note">Inversa numérica aproximada. Monotonicidade verificada por amostragem.</span>`;
    }
   }catch(e){result.textContent=e.message;result.classList.add('error');}
   panel.querySelector('.exploration-legend').innerHTML=o.curves.filter(c=>c.sourceIndex===undefined).map(c=>`<span><i style="background:${xml(c.color)}"></i>${xml(c.label)}</span>`).join('');

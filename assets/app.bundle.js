@@ -4232,6 +4232,25 @@
     preview.className = "function-expression-preview";
     preview.setAttribute("aria-label", "Pr\xE9via da express\xE3o");
     input.closest("label").after(preview);
+    const tools = document.createElement("div");
+    tools.className = "latex-entry-tools";
+    tools.setAttribute("role", "group");
+    tools.setAttribute("aria-label", "Inserir express\xE3o em LaTeX");
+    for (const [label, before, after] of [["Raiz", "\\sqrt{", "}"], ["Fra\xE7\xE3o", "\\frac{", "}{2}"], ["Pot\xEAncia", "{", "}^{2}"]]) {
+      const button2 = document.createElement("button");
+      button2.type = "button";
+      button2.textContent = label;
+      button2.setAttribute("aria-label", "Inserir " + label.toLowerCase() + " em LaTeX");
+      button2.addEventListener("click", () => {
+        const start = input.selectionStart ?? input.value.length, end = input.selectionEnd ?? start, selected = input.value.slice(start, end) || "x";
+        input.setRangeText(before + selected + after, start, end, "end");
+        input.focus();
+        input.setSelectionRange(start + before.length, start + before.length + selected.length);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      tools.append(button2);
+    }
+    preview.before(tools);
     const update = () => {
       const desktop = matchMedia("(min-width:901px) and (pointer:fine)").matches;
       preview.hidden = !desktop || !input.value.trim();
@@ -4239,7 +4258,7 @@
       try {
         preview.innerHTML = expressionPreview(input.value);
       } catch {
-        preview.textContent = "Complete a express\xE3o para ver a pr\xE9via.";
+        preview.textContent = input.value.includes("\\sqrt") ? "Complete a raiz: \\sqrt{x} ou use o bot\xE3o Raiz." : "Complete a express\xE3o para ver a pr\xE9via.";
       }
     };
     input.addEventListener("input", update);
@@ -4973,7 +4992,7 @@
         origin = comparison2 = null;
         return;
       }
-      controls.querySelectorAll(".comparisons .expression-field input").forEach(bindExpressionPreview);
+      controls.querySelectorAll(".expression-field input").forEach(bindExpressionPreview);
       if (free || origin) return;
       const end = controls.querySelector(".comparisons"), items = [];
       for (const el of Array.from(controls.children)) {
@@ -5147,8 +5166,8 @@
       try {
         if (!selectedCurve && mode !== "pieces") throw Error("Mostre uma fun\xE7\xE3o v\xE1lida para iniciar a explora\xE7\xE3o.");
         const fn = (x) => x < (selectedCurve?.domainMin ?? -Infinity) || x > (selectedCurve?.domainMax ?? Infinity) ? NaN : selectedCurve.fn(x);
-        const add2 = (fn2, name, color = "#9554b2", extra = {}) => o.curves.push({ fn: fn2, name, label: name, color, ...extra });
-        const mark = (x, y, open = false, color = "#9554b2", label = "") => {
+        const add2 = (fn2, name, color = "#8b2de2", extra = {}) => o.curves.push({ fn: fn2, name, label: name, color, ...extra });
+        const mark = (x, y, open = false, color = "#8b2de2", label = "") => {
           if (Number.isFinite(y)) o.graphMarks.push({ x, y, open, color, label });
         };
         if (mode === "transform") {
@@ -5157,12 +5176,12 @@
           result.textContent = `T(x) = ${decimal(a)} \xB7 ${selectedCurve.name}(${decimal(b)} \xB7 (x \u2212 ${decimal(h)})) + ${decimal(k)}. A curva original permanece para compara\xE7\xE3o.`;
         } else if (mode === "tangent") {
           const { x, delta } = values, y = fn(x), m = derivativeAt(fn, x);
-          add2((t) => y + m * (t - x), "Tangente", "#b76330");
-          mark(x, y, false, "#b76330", "T");
+          add2((t) => y + m * (t - x), "Tangente", "#e85d04");
+          mark(x, y, false, "#e85d04", "T");
           let average = "Indefinida: use \u0394x diferente de zero e um segundo ponto no dom\xEDnio.";
           if (delta !== 0 && Number.isFinite(fn(x + delta))) {
             const sec = (fn(x + delta) - y) / delta;
-            add2((t) => y + sec * (t - x), "Secante", "#65716b");
+            add2((t) => y + sec * (t - x), "Secante", "#007fbd");
             mark(x + delta, fn(x + delta));
             average = fourDecimals(sec);
           }
@@ -5181,7 +5200,7 @@
           for (let i = 0; i < count; i++) {
             const x = a + i * dx, y = fn(x + dx / 2);
             midpoint += y * dx;
-            o.shading.push({ points: [[x, 0], [x, y], [x + dx, y], [x + dx, 0]], color: y >= 0 ? "#3e7495" : "#b76330" });
+            o.shading.push({ points: [[x, 0], [x, y], [x + dx, y], [x + dx, 0]], color: y >= 0 ? "#3e7495" : "#e85d04" });
           }
           o.guides = [...o.guides || [], { axis: "x", value: lo }, { axis: "x", value: hi }];
           result.innerHTML = `<span class="integral-label">Integral com sinal</span><strong class="integral-value">\u2248 ${fourDecimals(signed)}</strong><span class="integral-label">\xC1rea geom\xE9trica</span><strong class="integral-value">\u2248 ${fourDecimals(area)}</strong><span class="integral-label">Soma (${count} ret\xE2ngulos)</span><strong class="integral-value">\u2248 ${fourDecimals(lo > hi ? -midpoint : midpoint)}</strong><span class="integral-note">Aproxima\xE7\xF5es num\xE9ricas \xB7 ponto m\xE9dio</span>`;
@@ -5195,15 +5214,15 @@
           result.textContent = "P(x) re\xFAne os trechos. C\xEDrculo vazio: extremidade exclu\xEDda; preenchido: inclu\xEDda.";
         } else if (mode === "compose") {
           const g = compileExpression(values.expression);
-          add2(g, "g(x) auxiliar", "#65716b");
+          add2(g, "g(x) auxiliar", "#007fbd");
           if (values.order !== "gf") add2((x) => fn(g(x)), "f(g(x))");
-          if (values.order !== "fg") add2((x) => g(fn(x)), "g(f(x))", "#b76330");
+          if (values.order !== "fg") add2((x) => g(fn(x)), "g(f(x))", "#e85d04");
           result.innerHTML = `<span class="relation-label">Composta</span><strong>${values.order === "both" ? "f(g(x)) e g(f(x))" : values.order === "gf" ? "g(f(x))" : "f(g(x))"}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(0)}</strong>${values.order !== "gf" ? `<span class="relation-label">f(g(x))</span><strong>\u2248 ${Number.isFinite(fn(g(0))) ? fourDecimals(fn(g(0))) : "indefinida"}</strong>` : ""}${values.order !== "fg" ? `<span class="relation-label">g(f(x))</span><strong>\u2248 ${Number.isFinite(g(fn(0))) ? fourDecimals(g(fn(0))) : "indefinida"}</strong>` : ""}<span class="relation-note">f \xE9 a curva selecionada. A ordem pode alterar o dom\xEDnio e o resultado.</span>`;
         } else if (mode === "inverse") {
           const inv = inverseOn(fn, values.inverseLo, values.inverseHi);
           o.curves = o.curves.map((c) => c.sourceIndex === selected ? { ...c, fn: (x) => x < values.inverseLo || x > values.inverseHi ? NaN : fn(x) } : c);
           add2(inv.fn, "Inversa num\xE9rica");
-          add2((x) => x, "y = x", "#65716b");
+          add2((x) => x, "y = x", "#007fbd");
           result.innerHTML = `<span class="relation-label">Dom\xEDnio de f</span><strong>[${fourDecimals(values.inverseLo)}; ${fourDecimals(values.inverseHi)}]</strong><span class="relation-label">Dom\xEDnio de f\u207B\xB9</span><strong>[${fourDecimals(inv.min)}; ${fourDecimals(inv.max)}]</strong><span class="relation-note">Inversa num\xE9rica aproximada. Monotonicidade verificada por amostragem.</span>`;
         }
       } catch (e) {
