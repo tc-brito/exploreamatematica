@@ -361,7 +361,7 @@ export function buildGraph(o) {
   }
   for (const c of o.curves)
     if (c.fn)
-      html += `<path d="${curvePath(c.fn, o, c.breaks || [])}" fill="none" stroke="${c.color}" stroke-width="${o.professional ? c.selected ? Math.max(2.5,c.strokeWidth||1.3333) : c.strokeWidth || 1.3333 : c.selected ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"><title>${xml(c.label)}</title></path>`;
+      html += `<path d="${curvePath(c.fn, o, c.breaks || [])}" fill="none" stroke="${c.color}" stroke-width="${o.professional ? c.selected ? Math.max(2.5,c.strokeWidth||1.3333) : c.strokeWidth || 1.3333 : c.selected ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"${c.dash?` stroke-dasharray="${xml(c.dash)}"`:''}><title>${xml(c.label)}</title></path>`;
   for(const p of o.graphMarks||[])if(Number.isFinite(p.x)&&Number.isFinite(p.y))html+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${p.open?'#fff':xml(p.color)}" stroke="${xml(p.color)}" stroke-width="1.8"/>${p.label?`<text x="${X(p.x)+8}" y="${Y(p.y)-8}" fill="${xml(p.color)}">${xml(p.label)}</text>`:''}`;
   html += "</g>";
   const occupied = [];
@@ -405,7 +405,7 @@ export function buildGraph(o) {
   html += '<g id="graph-trace" aria-hidden="true"></g></g>';
   html = html.replace(
     "__LABEL_MASK__",
-    `<mask id="label-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/>${labelHoles.join("")}</mask>`,
+    `<mask id="label-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/>${o.transparentLabels?"":labelHoles.join("")}</mask>`,
   );
   return {
     inner: html,

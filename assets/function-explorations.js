@@ -30,6 +30,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  }
  function place(){
   compact();sidebar();
+  if(desktop.matches)stage.querySelector('.plot-toolbar')?.append(toggle);else nav.append(toggle);
   if(desktop.matches&&!actionRow){const toolbar=stage.querySelector('.function-view-toolbar'),exports=stage.querySelector('.export-toolbar');if(toolbar&&exports){actionRow=document.createElement('div');actionRow.className='function-view-actions';toolbar.before(actionRow);actionRow.append(toolbar,exports);}}
   if(!desktop.matches&&actionRow){actionRow.replaceWith(...actionRow.children);actionRow=null;}
   if(!desktop.matches){panel.remove();nav.remove();return;}
@@ -53,7 +54,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   mode==='tangent'?`${numeric('x','Ponto x')}${numeric('delta','Δx da secante')}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative?'checked':''}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>`:
   mode==='integral'?`${numeric('lo','Limite inicial')}${numeric('hi','Limite final')}${slider('n','Retângulos de ponto médio',2,100,1)}<span>Arraste as linhas dos limites no gráfico.</span>`:
   mode==='pieces'?`${parts.map((p,i)=>`<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i+1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i+1}" ${parts.length===1?'disabled':''}>Remover</button></div><label class="piece-expression">Expressão ${i+1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">Início<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="Início do trecho ${i+1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i+1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left?'checked':''}> Fechar início</label><label class="check"><input type="checkbox" data-part="right" ${p.right?'checked':''}> Fechar fim</label></div>`).join('')}<button type="button" data-add ${parts.length>=5?'disabled':''}>Adicionar trecho</button>`:
-  mode==='compose'?`<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composta<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order==='gf'?'selected':''}>g(f(x))</option><option value="both" ${values.order==='both'?'selected':''}>Comparar as duas</option></select></label>`:
+  mode==='compose'?`<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label>${numeric('composeX','Ponto de avaliação x')}<label>Composta<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order==='gf'?'selected':''}>g(f(x))</option><option value="both" ${values.order==='both'?'selected':''}>Comparar as duas</option></select></label>`:
   mode==='inverse'?`${numeric('inverseLo','Início do domínio original')}${numeric('inverseHi','Fim do domínio original')}`:'';
   fields.querySelectorAll('[data-part=expression],[data-key=expression]').forEach(bindExpressionPreview);
  }
@@ -72,7 +73,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   const el=e.target;if(e.isComposing||e.key!=='Enter'||el.tagName!=='INPUT'||['range','checkbox'].includes(el.type))return;
   e.preventDefault();
   if(el.type==='number'&&(el.value===''||!el.checkValidity())){el.reportValidity();return;}
-  if(el.type==='number'&&(['x','delta'].includes(el.dataset.key)||mode==='integral'&&['lo','hi'].includes(el.dataset.key)))el.value=Number(el.value).toFixed(4);
+  if(el.type==='number'&&(['x','delta','composeX'].includes(el.dataset.key)||mode==='integral'&&['lo','hi'].includes(el.dataset.key)))el.value=Number(el.value).toFixed(4);
   el.dispatchEvent(new Event('input',{bubbles:true}));
   el.blur();
  });
@@ -109,7 +110,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
     const p=piecewise(parts);for(const row of p.rows){add(x=>(x>row.lo||row.left&&x===row.lo)&&(x<row.hi||row.right&&x===row.hi)?row.fn(x):NaN,`P(x): ${row.expression}`);mark(row.lo,row.fn(row.lo),!row.left);mark(row.hi,row.fn(row.hi),!row.right);}
     result.textContent='P(x) reúne os trechos. Círculo vazio: extremidade excluída; preenchido: incluída.';
    }else if(mode==='compose'){
-    const g=compileExpression(values.expression);add(g,'g(x) auxiliar','#e40046',{visibilityKey:'compose-aux'});if(values.order!=='gf')add(x=>fn(g(x)),'f(g(x))','#8b2de2',{visibilityKey:'compose-fg'});if(values.order!=='fg')add(x=>g(fn(x)),'g(f(x))','#e85d04',{visibilityKey:'compose-gf'});result.innerHTML=`<span class="relation-label">Composta</span><strong>${values.order==='both'?'f(g(x)) e g(f(x))':values.order==='gf'?'g(f(x))':'f(g(x))'}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(0)}</strong>${values.order!=='gf'?`<span class="relation-label">f(g(x))</span><strong>≈ ${Number.isFinite(fn(g(0)))?fourDecimals(fn(g(0))):'indefinida'}</strong>`:''}${values.order!=='fg'?`<span class="relation-label">g(f(x))</span><strong>≈ ${Number.isFinite(g(fn(0)))?fourDecimals(g(fn(0))):'indefinida'}</strong>`:''}`;
+    const g=compileExpression(values.expression);add(g,'g(x) auxiliar','#e40046',{visibilityKey:'compose-aux'});if(values.order!=='gf')add(x=>fn(g(x)),'f(g(x))','#8b2de2',{visibilityKey:'compose-fg'});if(values.order!=='fg')add(x=>g(fn(x)),'g(f(x))','#e85d04',{visibilityKey:'compose-gf'});result.innerHTML=`<span class="relation-label">Composta</span><strong>${values.order==='both'?'f(g(x)) e g(f(x))':values.order==='gf'?'g(f(x))':'f(g(x))'}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(values.composeX)}</strong>${values.order!=='gf'?`<span class="relation-label">f(g(x))</span><strong>≈ ${Number.isFinite(fn(g(values.composeX)))?fourDecimals(fn(g(values.composeX))):'indefinida'}</strong>`:''}${values.order!=='fg'?`<span class="relation-label">g(f(x))</span><strong>≈ ${Number.isFinite(g(fn(values.composeX)))?fourDecimals(g(fn(values.composeX))):'indefinida'}</strong>`:''}`;
     formula.hidden=false;
     for(const order of values.order==='both'?['fg','gf']:[values.order]){
      const row=document.createElement('div'),name=document.createElement('span');name.textContent=order==='gf'?'g(f(x)) =':'f(g(x)) =';row.append(name);

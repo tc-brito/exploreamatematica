@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createHistory,fitCurves} from '../assets/function-workspace.js';
+test('undo redo restores values and discards future edits',()=>{const h=createHistory({a:1});h.record({a:2});assert.equal(h.undo().a,1);assert.equal(h.redo().a,2);h.undo();h.record({a:3});assert.equal(h.canRedo,false);assert.equal(h.undo().a,1);});
+test('fit handles finite curves, constants and empty graphs',()=>{const v=fitCurves({xmin:-2,xmax:2,curves:[{fn:x=>x*x}]});assert.ok(v.ymin<0&&v.ymax>3);assert.throws(()=>fitCurves({xmin:-2,xmax:2,curves:[]}));});

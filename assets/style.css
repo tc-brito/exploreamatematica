@@ -3653,3 +3653,14 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-controls .origin-disclosure .symbolic-formula { flex:1; min-width:0; text-align:center; }
  .function-controls .origin-disclosure .symbolic-formula math { margin-inline:auto; }
 }
+
+.function-desktop-actions { display:none; }
+@media(min-width:901px) and (pointer:fine) {
+ .function-desktop-actions { display:flex; gap:5px; flex-wrap:wrap; margin-right:auto; }
+ .function-desktop-actions button { min-height:36px; padding:5px 8px; font-size:12px; }
+ .function-lab .plot-toolbar .sidebar-toggle { margin-left:auto; min-height:32px; padding:4px 8px; }
+ .exploration-shortcuts { flex-wrap:nowrap; overflow-x:auto; }
+ .exploration-shortcuts>[data-mode] { flex:1 0 auto; padding-inline:10px; }
+ .function-lab .stage.graph-stage { flex:none; height:clamp(340px,62vh,680px); }
+ .function-controls .composition-exploration .exploration-result:not(:empty):not(.error) { padding:12px 8px; border:1px solid var(--line); border-radius:8px; background:var(--paper,#f7f8f3); }
+}

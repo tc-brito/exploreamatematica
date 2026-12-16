@@ -1,5 +1,5 @@
 export function explorationState(raw={}){
- const defaults={a:1,b:1,h:0,k:0,x:1,delta:1,lo:-1,hi:1,n:12,expression:'x+1',order:'fg',inverseLo:0,inverseHi:5,showDerivative:false};
+ const defaults={a:1,b:1,h:0,k:0,x:1,delta:1,lo:-1,hi:1,n:12,composeX:0,expression:'x+1',order:'fg',inverseLo:0,inverseHi:5,showDerivative:false};
  const values={...defaults};for(const k of Object.keys(defaults)){const v=raw?.values?.[k];if(typeof defaults[k]==='number'&&Number.isFinite(v))values[k]=Math.max(-10000,Math.min(10000,v));}
  values.n=Math.max(2,Math.min(100,Math.round(values.n)));
  if(typeof raw?.values?.expression==='string')values.expression=raw.values.expression.slice(0,240);

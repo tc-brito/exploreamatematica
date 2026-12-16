@@ -876,7 +876,7 @@
 
   // outputs/exploracao-matematica/assets/function-exploration-state.js
   function explorationState(raw = {}) {
-    const defaults2 = { a: 1, b: 1, h: 0, k: 0, x: 1, delta: 1, lo: -1, hi: 1, n: 12, expression: "x+1", order: "fg", inverseLo: 0, inverseHi: 5, showDerivative: false };
+    const defaults2 = { a: 1, b: 1, h: 0, k: 0, x: 1, delta: 1, lo: -1, hi: 1, n: 12, composeX: 0, expression: "x+1", order: "fg", inverseLo: 0, inverseHi: 5, showDerivative: false };
     const values = { ...defaults2 };
     for (const k of Object.keys(defaults2)) {
       const v2 = raw?.values?.[k];
@@ -4172,6 +4172,63 @@
     };
   }
 
+  // outputs/exploracao-matematica/assets/function-workspace.js
+  function createHistory(initial) {
+    let entries = [JSON.stringify(initial)], index = 0, last = 0;
+    return { record(value) {
+      const next = JSON.stringify(value);
+      if (next === entries[index]) return;
+      const now = Date.now();
+      entries = entries.slice(0, index + 1);
+      if (index > 0 && now - last < 400) entries[index] = next;
+      else {
+        entries.push(next);
+        index++;
+      }
+      if (entries.length > 80) {
+        entries.shift();
+        index--;
+      }
+      last = now;
+    }, undo() {
+      if (index > 0) {
+        last = 0;
+        return JSON.parse(entries[--index]);
+      }
+    }, redo() {
+      if (index < entries.length - 1) {
+        last = 0;
+        return JSON.parse(entries[++index]);
+      }
+    }, get canUndo() {
+      return index > 0;
+    }, get canRedo() {
+      return index < entries.length - 1;
+    } };
+  }
+  function fitCurves(options) {
+    const xs = [], ys = [];
+    for (const c of options.curves || []) for (let i = 0; i <= 300; i++) {
+      const x = options.xmin + (options.xmax - options.xmin) * i / 300;
+      if (x < (c.domainMin ?? -Infinity) || x > (c.domainMax ?? Infinity)) continue;
+      const y = c.fn(x);
+      if (Number.isFinite(y) && Math.abs(y) <= 1e4) {
+        xs.push(x);
+        ys.push(y);
+      }
+    }
+    for (const p of options.points || []) if (Number.isFinite(p.x) && Number.isFinite(p.y)) {
+      xs.push(p.x);
+      ys.push(p.y);
+    }
+    if (!xs.length) throw Error("Mostre uma curva v\xE1lida para ajustar a janela.");
+    ys.sort((a, b) => a - b);
+    const low = ys[Math.floor((ys.length - 1) * 0.02)], high = ys[Math.ceil((ys.length - 1) * 0.98)];
+    const xmin = Math.min(...xs), xmax = Math.max(...xs), xp = Math.max(0.5, (xmax - xmin) * 0.06), yp = Math.max(0.5, (high - low) * 0.12);
+    return { xmin: Math.max(-1e4, xmin - xp), xmax: Math.min(1e4, xmax + xp), ymin: Math.max(-1e4, low - yp), ymax: Math.min(1e4, high + yp) };
+  }
+  var histories = /* @__PURE__ */ new WeakMap();
+
   // outputs/exploracao-matematica/assets/function-latex.js
   function latexExpression(source) {
     if (source.length > 240) return source;
@@ -4274,7 +4331,7 @@
       preview.hidden = !desktop || !input.value.trim();
       if (preview.hidden) return;
       try {
-        preview.innerHTML = expressionPreview(input.value);
+        preview.innerHTML = (input.dataset.key === "expression" ? "<span>g(x) = </span>" : "") + expressionPreview(input.value);
       } catch {
         preview.textContent = input.value.includes("\\sqrt") ? "Complete a raiz: \\sqrt{x} ou use o bot\xE3o Raiz." : "Complete a express\xE3o para ver a pr\xE9via.";
       }
@@ -4648,7 +4705,7 @@
     }
     for (const c of o.curves)
       if (c.fn)
-        html += `<path d="${curvePath(c.fn, o, c.breaks || [])}" fill="none" stroke="${c.color}" stroke-width="${o.professional ? c.selected ? Math.max(2.5, c.strokeWidth || 1.3333) : c.strokeWidth || 1.3333 : c.selected ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"><title>${xml(c.label)}</title></path>`;
+        html += `<path d="${curvePath(c.fn, o, c.breaks || [])}" fill="none" stroke="${c.color}" stroke-width="${o.professional ? c.selected ? Math.max(2.5, c.strokeWidth || 1.3333) : c.strokeWidth || 1.3333 : c.selected ? 3 : 1.8}" stroke-linejoin="round" stroke-linecap="round"${c.dash ? ` stroke-dasharray="${xml(c.dash)}"` : ""}><title>${xml(c.label)}</title></path>`;
     for (const p of o.graphMarks || []) if (Number.isFinite(p.x) && Number.isFinite(p.y)) html += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${p.open ? "#fff" : xml(p.color)}" stroke="${xml(p.color)}" stroke-width="1.8"/>${p.label ? `<text x="${X(p.x) + 8}" y="${Y(p.y) - 8}" fill="${xml(p.color)}">${xml(p.label)}</text>` : ""}`;
     html += "</g>";
     const occupied = [];
@@ -4684,7 +4741,7 @@
     html += '<g id="graph-trace" aria-hidden="true"></g></g>';
     html = html.replace(
       "__LABEL_MASK__",
-      `<mask id="label-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/>${labelHoles.join("")}</mask>`
+      `<mask id="label-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/>${o.transparentLabels ? "" : labelHoles.join("")}</mask>`
     );
     return {
       inner: html,
@@ -5034,6 +5091,8 @@
     function place() {
       compact();
       sidebar();
+      if (desktop.matches) stage.querySelector(".plot-toolbar")?.append(toggle);
+      else nav.append(toggle);
       if (desktop.matches && !actionRow) {
         const toolbar = stage.querySelector(".function-view-toolbar"), exports = stage.querySelector(".export-toolbar");
         if (toolbar && exports) {
@@ -5081,7 +5140,7 @@
       panel.classList.toggle("composition-exploration", mode === "compose");
       panel.classList.toggle("inverse-exploration", mode === "inverse");
       nav.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-      fields.innerHTML = mode === "transform" ? `${transformControl("a", "Escala vertical", -4, 4)}${transformControl("b", "Escala horizontal", -4, 4)}${transformControl("h", "Deslocamento horizontal", -10, 10)}${transformControl("k", "Deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}<span>Arraste as linhas dos limites no gr\xE1fico.</span>` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i + 1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i + 1}" ${parts.length === 1 ? "disabled" : ""}>Remover</button></div><label class="piece-expression">Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="In\xEDcio do trecho ${i + 1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i + 1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label><label>Composta<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}` : "";
+      fields.innerHTML = mode === "transform" ? `${transformControl("a", "Escala vertical", -4, 4)}${transformControl("b", "Escala horizontal", -4, 4)}${transformControl("h", "Deslocamento horizontal", -10, 10)}${transformControl("k", "Deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}<span>Arraste as linhas dos limites no gr\xE1fico.</span>` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i + 1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i + 1}" ${parts.length === 1 ? "disabled" : ""}>Remover</button></div><label class="piece-expression">Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="In\xEDcio do trecho ${i + 1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i + 1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label>${numeric2("composeX", "Ponto de avalia\xE7\xE3o x")}<label>Composta<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}` : "";
       fields.querySelectorAll("[data-part=expression],[data-key=expression]").forEach(bindExpressionPreview);
     }
     function sync() {
@@ -5159,7 +5218,7 @@
         el.reportValidity();
         return;
       }
-      if (el.type === "number" && (["x", "delta"].includes(el.dataset.key) || mode === "integral" && ["lo", "hi"].includes(el.dataset.key))) el.value = Number(el.value).toFixed(4);
+      if (el.type === "number" && (["x", "delta", "composeX"].includes(el.dataset.key) || mode === "integral" && ["lo", "hi"].includes(el.dataset.key))) el.value = Number(el.value).toFixed(4);
       el.dispatchEvent(new Event("input", { bubbles: true }));
       el.blur();
     });
@@ -5271,7 +5330,7 @@
           add2(g, "g(x) auxiliar", "#e40046", { visibilityKey: "compose-aux" });
           if (values.order !== "gf") add2((x) => fn(g(x)), "f(g(x))", "#8b2de2", { visibilityKey: "compose-fg" });
           if (values.order !== "fg") add2((x) => g(fn(x)), "g(f(x))", "#e85d04", { visibilityKey: "compose-gf" });
-          result.innerHTML = `<span class="relation-label">Composta</span><strong>${values.order === "both" ? "f(g(x)) e g(f(x))" : values.order === "gf" ? "g(f(x))" : "f(g(x))"}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(0)}</strong>${values.order !== "gf" ? `<span class="relation-label">f(g(x))</span><strong>\u2248 ${Number.isFinite(fn(g(0))) ? fourDecimals(fn(g(0))) : "indefinida"}</strong>` : ""}${values.order !== "fg" ? `<span class="relation-label">g(f(x))</span><strong>\u2248 ${Number.isFinite(g(fn(0))) ? fourDecimals(g(fn(0))) : "indefinida"}</strong>` : ""}`;
+          result.innerHTML = `<span class="relation-label">Composta</span><strong>${values.order === "both" ? "f(g(x)) e g(f(x))" : values.order === "gf" ? "g(f(x))" : "f(g(x))"}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(values.composeX)}</strong>${values.order !== "gf" ? `<span class="relation-label">f(g(x))</span><strong>\u2248 ${Number.isFinite(fn(g(values.composeX))) ? fourDecimals(fn(g(values.composeX))) : "indefinida"}</strong>` : ""}${values.order !== "fg" ? `<span class="relation-label">g(f(x))</span><strong>\u2248 ${Number.isFinite(g(fn(values.composeX))) ? fourDecimals(g(fn(values.composeX))) : "indefinida"}</strong>` : ""}`;
           formula.hidden = false;
           for (const order of values.order === "both" ? ["fg", "gf"] : [values.order]) {
             const row = document.createElement("div"), name = document.createElement("span");
@@ -5746,6 +5805,9 @@
   }
   function mountFunctions(ctx) {
     const { $: $2, select: select2, check: check2, shell: shell2, common: common2, render: render2, state: state2, toast: toast2 } = ctx, s = state2.functions, free = s.mode === "free";
+    const desktopControls = () => matchMedia("(min-width:901px) and (pointer:fine)").matches;
+    if (!histories.has(state2)) histories.set(state2, createHistory(s));
+    const history = histories.get(state2);
     s.active = 0;
     const c = s.curves[0], f = s.free, rows = free ? f.equations : s.comparisons, windowState = free ? f : s, pinned = free ? f.points : s.points || (s.points = []);
     let experiments;
@@ -5997,6 +6059,17 @@
         $2("#graph-summary").innerHTML = c.type === "trigonometrica" ? trigSummaryMathML(c) : xml(summary);
       }
       if (experiments) options = experiments.decorate(options);
+      if (desktopControls()) {
+        options.transparentLabels = true;
+        options.curves = options.curves.map((curve, i) => ({ ...curve, dash: curve.dash ?? ["", "9 5", "3 4", "12 4 3 4"][i % 4] }));
+        const stage = $2(".graph-stage");
+        if (!free && stage.clientWidth > 0) options.height = Math.round((options.width || 1e3) * Math.min(1.15, Math.max(0.55, stage.clientHeight / stage.clientWidth)));
+        history.record(s);
+        if ($2("#function-undo")) {
+          $2("#function-undo").disabled = !history.canUndo;
+          $2("#function-redo").disabled = !history.canRedo;
+        }
+      }
       drawGraph($2("#function-graph"), options);
       $2("#function-graph").setAttribute(
         "aria-label",
@@ -6059,6 +6132,32 @@
     $2("#graph-plus").onclick = () => setWindow(zoomWindow(windowState, 0.8));
     $2("#graph-minus").onclick = () => setWindow(zoomWindow(windowState, 1.25));
     $2("#graph-reset").onclick = resetWindow;
+    const desktopActions = document.createElement("div");
+    desktopActions.className = "function-desktop-actions";
+    desktopActions.innerHTML = '<button id="function-undo" type="button">Desfazer</button><button id="function-redo" type="button">Refazer</button><button id="function-fit" type="button">Ajustar \xE0s curvas</button>';
+    desktopActions.querySelector("#function-undo").onclick = () => {
+      const value = history.undo();
+      if (value) {
+        state2.functions = value;
+        render2();
+      }
+    };
+    desktopActions.querySelector("#function-redo").onclick = () => {
+      const value = history.redo();
+      if (value) {
+        state2.functions = value;
+        render2();
+      }
+    };
+    desktopActions.querySelector("#function-fit").onclick = () => {
+      try {
+        setWindow(fitCurves(options));
+      } catch (e) {
+        toast2(e.message);
+      }
+    };
+    desktopActions.querySelector("#function-undo").disabled = !history.canUndo;
+    desktopActions.querySelector("#function-redo").disabled = !history.canRedo;
     rows.forEach((q, i) => {
       $2("#expression-" + i).oninput = (e) => {
         q.expression = matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
@@ -6385,6 +6484,7 @@
     experiments = mountExplorations({ svg: $2("#function-graph"), redraw: draw, free, settings: s.exploration, onSettings: (value) => {
       s.exploration = value;
     } });
+    ($2(".function-view-actions") || $2(".plot-toolbar")).prepend(desktopActions);
     draw();
     attachTrace($2("#function-graph"), () => options);
     const removeZoom = attachGraphZoom(

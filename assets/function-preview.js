@@ -39,6 +39,6 @@ export function bindExpressionPreview(input){
   button.addEventListener('click',()=>{const start=input.selectionStart??input.value.length,end=input.selectionEnd??start,selected=label==='π'?'':input.value.slice(start,end)||'x';input.setRangeText(before+selected+after,start,end,'end');input.focus();input.setSelectionRange(start+before.length,start+before.length+selected.length);input.dispatchEvent(new Event('input',{bubbles:true}));});tools.append(button);
  }
  preview.before(tools);
- const update=()=>{const desktop=matchMedia('(min-width:901px) and (pointer:fine)').matches;preview.hidden=!desktop||!input.value.trim();if(preview.hidden)return;try{preview.innerHTML=expressionPreview(input.value);}catch{preview.textContent=input.value.includes('\\sqrt')?'Complete a raiz: \\sqrt{x} ou use o botão Raiz.':'Complete a expressão para ver a prévia.';}};
+ const update=()=>{const desktop=matchMedia('(min-width:901px) and (pointer:fine)').matches;preview.hidden=!desktop||!input.value.trim();if(preview.hidden)return;try{preview.innerHTML=(input.dataset.key==='expression'?'<span>g(x) = </span>':'')+expressionPreview(input.value);}catch{preview.textContent=input.value.includes('\\sqrt')?'Complete a raiz: \\sqrt{x} ou use o botão Raiz.':'Complete a expressão para ver a prévia.';}};
  input.addEventListener('input',update);update();
 }

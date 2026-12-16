@@ -1,3 +1,4 @@
+import {createHistory,fitCurves,histories} from "./function-workspace.js";
 import { latexExpression } from "./function-latex.js";
 import { mountExplorations } from "./function-explorations.js";
 import { bindFunctionsAR } from "./functions-ar.js";
@@ -61,6 +62,9 @@ export function mountFunctions(ctx) {
   const { $, select, check, shell, common, render, state, toast } = ctx,
     s = state.functions,
     free = s.mode === "free";
+  const desktopControls=()=>matchMedia('(min-width:901px) and (pointer:fine)').matches;
+  if(!histories.has(state))histories.set(state,createHistory(s));
+  const history=histories.get(state);
   s.active = 0;
   const c = s.curves[0],
     f = s.free,
@@ -347,6 +351,13 @@ export function mountFunctions(ctx) {
         c.type === "trigonometrica" ? trigSummaryMathML(c) : xml(summary);
     }
     if (experiments) options = experiments.decorate(options);
+    if(desktopControls()){
+      options.transparentLabels=true;
+      options.curves=options.curves.map((curve,i)=>({...curve,dash:curve.dash??(['','9 5','3 4','12 4 3 4'][i%4])}));
+      const stage=$(".graph-stage");if(!free&&stage.clientWidth>0)options.height=Math.round((options.width||1000)*Math.min(1.15,Math.max(.55,stage.clientHeight/stage.clientWidth)));
+      history.record(s);
+      if($("#function-undo")){$("#function-undo").disabled=!history.canUndo;$("#function-redo").disabled=!history.canRedo;}
+    }
     drawGraph($("#function-graph"), options);
     $("#function-graph").setAttribute(
       "aria-label",
@@ -416,6 +427,13 @@ export function mountFunctions(ctx) {
   $("#graph-plus").onclick = () => setWindow(zoomWindow(windowState, 0.8));
   $("#graph-minus").onclick = () => setWindow(zoomWindow(windowState, 1.25));
   $("#graph-reset").onclick = resetWindow;
+  const desktopActions=document.createElement('div');desktopActions.className='function-desktop-actions';desktopActions.innerHTML='<button id="function-undo" type="button">Desfazer</button><button id="function-redo" type="button">Refazer</button><button id="function-fit" type="button">Ajustar às curvas</button>';
+
+  desktopActions.querySelector('#function-undo').onclick=()=>{const value=history.undo();if(value){state.functions=value;render();}};
+  desktopActions.querySelector('#function-redo').onclick=()=>{const value=history.redo();if(value){state.functions=value;render();}};
+  desktopActions.querySelector('#function-fit').onclick=()=>{try{setWindow(fitCurves(options));}catch(e){toast(e.message);}};
+  desktopActions.querySelector('#function-undo').disabled=!history.canUndo;desktopActions.querySelector('#function-redo').disabled=!history.canRedo;
+
   rows.forEach((q, i) => {
     $("#expression-" + i).oninput = (e) => {
       q.expression = matchMedia("(min-width:901px) and (pointer:fine)").matches ? latexExpression(e.target.value) : e.target.value;
@@ -723,6 +741,7 @@ export function mountFunctions(ctx) {
   };
   document.addEventListener("visibilitychange", visibility);
   experiments = mountExplorations({svg: $("#function-graph"), redraw: draw, free, settings: s.exploration, onSettings: value => {s.exploration=value;}});
+  ($(".function-view-actions")||$(".plot-toolbar")).prepend(desktopActions);
   draw();
   attachTrace($("#function-graph"), () => options);
   const removeZoom = attachGraphZoom(
