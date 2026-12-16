@@ -18,7 +18,7 @@ test('reference settings bound malformed shared inputs and escape axis names',()
  assert.equal(sanitizeStudio({axisY:'   '}).axisY,'y');
 });
 test('vertex letters follow the label toggle while construction points remain selectable',()=>{
- const s={...defaults(),mode:'build',shape:'cubo',showLabels:false};
+ const s={...defaults(),mode:'build',shape:'cubo',showLabels:false,showVertices:true};
  const hidden=renderSolid(s);assert.ok(hidden.includes('data-point='));assert.ok(!hidden.includes('data-label='));
  const visible=renderSolid({...s,showLabels:true});assert.ok(visible.includes('data-label='));
 });

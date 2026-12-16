@@ -311,3 +311,5 @@ Desktop: enquadramento por amostragem com Ajustar às curvas; desfazer/refazer a
 Seletores de traço contínuo, tracejado e pontilhado junto às cores de curvas principais e explorações, persistidos no estado compartilhado e no histórico. Recolher painel usa evento próprio após mudança de posição. Curva selecionada com fonte 15px e peso 650. Dicas de arraste e palavra auxiliar removidas do desktop.
 
 Troncos mantêm as mesmas larguras compactas dos campos dimensionais de pirâmides e cones antes/depois da seleção; campos adicionais quebram a linha sem ampliar controles anteriores. Desktop somente.
+
+Geometria inicia com Mostrar vértices desmarcado e Manter π e radicais marcado. Reiniciar retoma esses padrões; escolhas explícitas de cenas e links continuam respeitadas.

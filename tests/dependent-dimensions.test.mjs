@@ -37,7 +37,7 @@ test('driver pairs and square pyramid defaults survive scene sanitization and co
  const left=solveDimensions(s,['h','g'],{h:8,g:10}),right=solveDimensions(comparison(s),['a','g'],{a:6,g:5});near(left.a,12);near(right.h,4);
 });
 test('displayed dimensions use at most one decimal without rounding the geometry',()=>{
- const s={...defaults(),shape:'regularPyramid',a:3.9,h:8},g=slantData(s).g;
+ const s={...defaults(),exact:false,shape:'regularPyramid',a:3.9,h:8},g=slantData(s).g;
  assert.equal(formatMeasure(8,s),'8');assert.equal(formatMeasure(g,s),'8,2');assert.equal(formatMeasure(3.95,s),'4');assert.notEqual(g,8.2);
  assert.equal(formatMeasure(Math.PI,{...s,exact:true},true),'1π');
 });

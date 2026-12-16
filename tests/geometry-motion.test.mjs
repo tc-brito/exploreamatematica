@@ -24,9 +24,9 @@ test('nested AR keeps both components concentric and makes the exterior transpar
   assert.ok(json.materials.some(m=>m.pbrMetallicRoughness.baseColorFactor[3]===1));
  }
 });
-test('integer angles and decimal measures are the defaults; fixed framing preserves radius on screen',()=>{
+test('integer angles and exact measures are the defaults; fixed framing preserves radius on screen',()=>{
  const base={...defaults(),shape:'cilindro',a:5.1,h:6.9,rx:0,ry:0,revolutionAngle:180};
- assert.equal(defaults().exact,false);assert.equal(defaults().showMeasures,true);
+ assert.equal(defaults().exact,true);assert.equal(defaults().showVertices,false);assert.equal(defaults().showMeasures,true);
  assert.equal(sanitizeStudio({...base,revolutionAngle:123.75}).revolutionAngle,124);
  const span=13.26;
  const polygon=s=>renderRevolution(s,true,span).match(/<polygon points="([^"]+)"/)[1].split(' ').map(p=>p.split(',').map(Number));
