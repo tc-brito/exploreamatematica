@@ -240,6 +240,8 @@ export function mountFunctions(ctx) {
           curves.push({
             fn,
             sourceIndex: i + (free ? 0 : 1),
+            formulaExpression:q.expression,
+            formulaParameters:free?{}:{a:c.a,b:c.b,c:c.c,d:c.d},
             domainMin: q.min.trim() ? finiteInput(q.min) : -Infinity,
             domainMax: q.max.trim() ? finiteInput(q.max) : Infinity,
             color: q.color,
@@ -284,6 +286,7 @@ export function mountFunctions(ctx) {
         curves.unshift({
           fn: (x) => familyValue(c, x),
           sourceIndex: 0,
+          formulaExpression:familyFormula(c),
           domainMin: c.domain ? c.min : -Infinity,
           domainMax: c.domain ? c.max : Infinity,
           color: c.color,

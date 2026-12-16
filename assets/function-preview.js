@@ -3,6 +3,9 @@ import {latexExpression} from './function-latex.js';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function expressionPreview(source){
  const ast=compileExpression(latexExpression(source),{a:1,b:1,c:1,d:1}).ast;
+ return mathPreview(ast);
+}
+function mathPreview(ast){
  const par=n=>`<mrow><mo>(</mo>${render(n)}<mo>)</mo></mrow>`;
  function render(n){
   if(n.op==='num')return `<mn>${esc(n.v)}</mn>`;
@@ -17,6 +20,14 @@ export function expressionPreview(source){
  }
  return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">${render(ast)}</math>`;
 }
+
+export function compositionPreview(outer,inner,order='fg',parameters={}){
+ const f=compileExpression(latexExpression(outer),parameters).ast,g=compileExpression(latexExpression(inner)).ast;
+ const resolve=n=>n.op==='parameter'?{op:'num',v:Number(parameters[n.v])}:{...n,...(n.a?{a:resolve(n.a)}:{}),...(n.b?{b:resolve(n.b)}:{})};
+ const substitute=(n,replacement)=>n.op==='x'?replacement:{...n,...(n.a?{a:substitute(n.a,replacement)}:{}),...(n.b?{b:substitute(n.b,replacement)}:{})};
+ return mathPreview(order==='gf'?substitute(g,resolve(f)):substitute(resolve(f),g));
+}
+
 export function bindExpressionPreview(input){
  if(input.dataset.mathPreview)return;
  input.dataset.mathPreview='true';

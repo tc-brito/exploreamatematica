@@ -39,3 +39,10 @@ test('derivative results use four fixed decimal places and suppress negative zer
  const {fourDecimals}=await import('../assets/function-explorations-math.js');
  assert.equal(fourDecimals(0),'0,0000');assert.equal(fourDecimals(2),'2,0000');assert.equal(fourDecimals(1/3),'0,3333');assert.equal(fourDecimals(-.000001),'0,0000');assert.equal(fourDecimals(-2.34567),'-2,3457');
 });
+
+test('curve visibility survives shared state and rejects invalid keys',async()=>{
+ const {explorationState}=await import('../assets/function-exploration-state.js');
+ const state=explorationState({visibility:{'compose-fg':false,'compose-gf':true,'inverse-0':false,'bad-key':false,'tangent-0':'false'}});
+ assert.deepEqual(state.visibility,{'compose-fg':false,'compose-gf':true,'inverse-0':false});
+ assert.deepEqual(explorationState(state).visibility,state.visibility);
+});

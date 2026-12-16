@@ -299,3 +299,7 @@ Atalhos LaTeX em grade de cinco colunas com abreviações sen, cos, tan, log, |x
 Por partes mantém os atalhos LaTeX em cinco colunas e duas linhas; a regra de botões de largura total vale apenas para ações diretas do trecho, sem afetar os atalhos internos.
 
 Coeficientes de afim e quadrática aceitam frações aritméticas e LaTeX no desktop, preservando o texto digitado e avaliando pelo parser seguro. Enter confirma ou mostra validação; celular mantém campos numéricos.
+
+Revisão dos comentários no desktop: seções recolhidas com altura uniforme de 40px; domínio principal sem respiros duplicados. Transformações mostra apenas a e b para escalas e dispensa descrição textual do resultado. Campos de expressão e curva selecionada centralizados. Composta inclui fórmula resultante em caixa suave. Legendas oferecem checkboxes independentes para mostrar/ocultar curvas, preservando cor e ajustes; marcas acompanham sua curva. Quantidade dos retângulos aparece em um valor compacto ao lado do slider. Celular preservado.
+
+A barra inferior do visor reúne zoom, restaurar, expandir, AR, SVG e PNG na mesma linha no desktop, sem a dica de gestos. No celular, o agrupamento é desfeito e a estrutura anterior retorna.
