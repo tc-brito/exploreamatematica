@@ -896,7 +896,11 @@
     for (const [key, value] of Object.entries(raw?.visibility || {})) {
       if (/^(transform|tangent|integral|pieces|compose|inverse)-(?:[0-9]|aux|fg|gf)$/.test(key) && typeof value === "boolean") visibility[key] = value;
     }
-    return { visibility, colors: colors3, mode: ["none", "transform", "tangent", "integral", "pieces", "compose", "inverse"].includes(raw?.mode) ? raw.mode : "none", selected: Number.isInteger(raw?.selected) && raw.selected >= 0 && raw.selected <= 5 ? raw.selected : null, values, parts };
+    const styles = {};
+    for (const [key, value] of Object.entries(raw?.styles || {})) {
+      if (/^(base|transform|tangent|integral|pieces|compose|inverse)-(?:[0-9]|aux|fg|gf)$/.test(key) && ["solid", "dashed", "dotted"].includes(value)) styles[key] = value;
+    }
+    return { styles, visibility, colors: colors3, mode: ["none", "transform", "tangent", "integral", "pieces", "compose", "inverse"].includes(raw?.mode) ? raw.mode : "none", selected: Number.isInteger(raw?.selected) && raw.selected >= 0 && raw.selected <= 5 ? raw.selected : null, values, parts };
   }
 
   // outputs/exploracao-matematica/assets/function-math.js
@@ -5048,6 +5052,12 @@
     const lab = document.querySelector(".function-lab"), controls = document.querySelector("#lab-controls");
     let collapsed = false, origin = null, comparison2 = null, actionRow = null;
     const toggle = nav.querySelector(".sidebar-toggle");
+    toggle.onclick = (e) => {
+      e.stopPropagation();
+      collapsed = !collapsed;
+      sidebar();
+      toggle.focus();
+    };
     function sidebar() {
       lab.classList.toggle("sidebar-collapsed", desktop.matches && collapsed);
       toggle.textContent = collapsed ? "Mostrar painel" : "Recolher painel";
@@ -5068,6 +5078,20 @@
         return;
       }
       controls.querySelectorAll(".expression-field input").forEach(bindExpressionPreview);
+      stage.querySelectorAll(".plot-curve-chip").forEach((chip) => {
+        if (chip.nextElementSibling?.classList.contains("base-curve-style")) return;
+        const select2 = document.createElement("select");
+        select2.className = "base-curve-style";
+        const key = `base-${chip.dataset.color}`;
+        select2.setAttribute("aria-label", `Tra\xE7o de ${chip.textContent.trim()}`);
+        select2.innerHTML = styleOptions(styles[key] || ["solid", "dashed", "dotted"][Number(chip.dataset.color) % 3]);
+        select2.onchange = () => {
+          styles[key] = select2.value;
+          persist();
+          redraw();
+        };
+        chip.after(select2);
+      });
       if (free || origin) return;
       const end = controls.querySelector(".comparisons"), items = [];
       for (const el of Array.from(controls.children)) {
@@ -5124,14 +5148,18 @@
     const fields = panel.querySelector(".exploration-fields"), result = panel.querySelector(".exploration-result"), source = panel.querySelector("#exploration-source");
     const config = explorationState(settings);
     let mode = config.mode, selected = config.selected, bases = [], current2 = null, start = null, drag = null, selectedByUser = selected !== null;
-    const colors3 = config.colors, visibility = config.visibility;
+    const colors3 = config.colors, visibility = config.visibility, styles = config.styles;
     const values = config.values;
     let parts = config.parts;
-    const persist = () => onSettings?.({ mode, selected, colors: { ...colors3 }, visibility: { ...visibility }, values: { ...values }, parts: parts.map((p) => ({ ...p })) });
+    const persist = () => onSettings?.({ mode, selected, colors: { ...colors3 }, visibility: { ...visibility }, styles: { ...styles }, values: { ...values }, parts: parts.map((p) => ({ ...p })) });
     panel.querySelector("#exploration-mode").value = mode;
     const numeric2 = (key, label, min, max, step = "any") => `<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min !== void 0 ? `min="${min}" max="${max}"` : ""}></label>`;
     const slider = (key, label, min, max, step = 0.1) => `<label class="exploration-range"><span>${label}</span><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"><output data-value="${key}">${values[key]}</output></label>`;
     const transformControl = (key, label, min, max) => `<div class="transform-control"><div class="transform-control-heading"><label for="transform-${key}"><b>${key}</b><span${["a", "b"].includes(key) ? ' class="visually-hidden"' : ""}>${label}</span></label><input id="transform-${key}" data-key="${key}" type="number" step="any" min="${min}" max="${max}" value="${values[key]}" aria-label="Valor de ${key} \xB7 ${label}"></div><input data-key="${key}" type="range" min="${min}" max="${max}" step="0.1" value="${values[key]}" aria-label="Ajustar ${key} \xB7 ${label}"></div>`;
+    function styleOptions(value) {
+      return [["solid", "Cont\xEDnuo"], ["dashed", "Tracejado"], ["dotted", "Pontilhado"]].map(([key, label]) => `<option value="${key}" ${value === key ? "selected" : ""}>${label}</option>`).join("");
+    }
+    const dashFor = { solid: "", dashed: "9 5", dotted: "1 5" };
     function form() {
       panel.classList.toggle("derivative-exploration", mode === "tangent");
       panel.classList.toggle("transform-exploration", mode === "transform");
@@ -5140,7 +5168,7 @@
       panel.classList.toggle("composition-exploration", mode === "compose");
       panel.classList.toggle("inverse-exploration", mode === "inverse");
       nav.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-      fields.innerHTML = mode === "transform" ? `${transformControl("a", "Escala vertical", -4, 4)}${transformControl("b", "Escala horizontal", -4, 4)}${transformControl("h", "Deslocamento horizontal", -10, 10)}${transformControl("k", "Deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}<span>Arraste as linhas dos limites no gr\xE1fico.</span>` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i + 1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i + 1}" ${parts.length === 1 ? "disabled" : ""}>Remover</button></div><label class="piece-expression">Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="In\xEDcio do trecho ${i + 1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i + 1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label>${numeric2("composeX", "Ponto de avalia\xE7\xE3o x")}<label>Composta<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}` : "";
+      fields.innerHTML = mode === "transform" ? `${transformControl("a", "Escala vertical", -4, 4)}${transformControl("b", "Escala horizontal", -4, 4)}${transformControl("h", "Deslocamento horizontal", -10, 10)}${transformControl("k", "Deslocamento vertical", -10, 10)}<button type="button" data-reset>Restaurar transforma\xE7\xE3o</button>` : mode === "tangent" ? `${numeric2("x", "Ponto x")}${numeric2("delta", "\u0394x da secante")}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative ? "checked" : ""}> Mostrar curva da derivada</label>` : mode === "integral" ? `${numeric2("lo", "Limite inicial")}${numeric2("hi", "Limite final")}${slider("n", "Ret\xE2ngulos de ponto m\xE9dio", 2, 100, 1)}` : mode === "pieces" ? `${parts.map((p, i) => `<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i + 1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i + 1}" ${parts.length === 1 ? "disabled" : ""}>Remover</button></div><label class="piece-expression">Express\xE3o ${i + 1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">In\xEDcio<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="In\xEDcio do trecho ${i + 1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i + 1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left ? "checked" : ""}> Fechar in\xEDcio</label><label class="check"><input type="checkbox" data-part="right" ${p.right ? "checked" : ""}> Fechar fim</label></div>`).join("")}<button type="button" data-add ${parts.length >= 5 ? "disabled" : ""}>Adicionar trecho</button>` : mode === "compose" ? `<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label>${numeric2("composeX", "Ponto de avalia\xE7\xE3o x")}<label>Composta<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order === "gf" ? "selected" : ""}>g(f(x))</option><option value="both" ${values.order === "both" ? "selected" : ""}>Comparar as duas</option></select></label>` : mode === "inverse" ? `${numeric2("inverseLo", "In\xEDcio do dom\xEDnio original")}${numeric2("inverseHi", "Fim do dom\xEDnio original")}` : "";
       fields.querySelectorAll("[data-part=expression],[data-key=expression]").forEach(bindExpressionPreview);
     }
     function sync() {
@@ -5195,6 +5223,13 @@
       redraw();
     });
     panel.addEventListener("change", (e) => {
+      const styleKey = e.target.dataset.explorationStyle;
+      if (styleKey) {
+        styles[styleKey] = e.target.value;
+        persist();
+        redraw();
+        return;
+      }
       const visibleKey = e.target.dataset.explorationVisible;
       if (visibleKey) {
         visibility[visibleKey] = e.target.checked;
@@ -5254,6 +5289,7 @@
         panel.hidden = true;
         return o;
       }
+      o.curves = o.curves.map((c) => styles[`base-${c.sourceIndex}`] ? { ...c, dash: dashFor[styles[`base-${c.sourceIndex}`]] } : c);
       panel.hidden = false;
       const selectedCurve = bases.find((c) => c.sourceIndex === selected) || bases[0];
       selected = selectedCurve?.sourceIndex ?? null;
@@ -5272,6 +5308,10 @@
       formula.hidden = true;
       formula.replaceChildren();
       panel.querySelector(".exploration-legend").innerHTML = "";
+      stage.querySelectorAll(".base-curve-style").forEach((select2) => {
+        const key = `base-${select2.previousElementSibling.dataset.color}`;
+        if (styles[key]) select2.value = styles[key];
+      });
       if (mode === "none") return o;
       try {
         if (!selectedCurve && mode !== "pieces") throw Error("Mostre uma fun\xE7\xE3o v\xE1lida para iniciar a explora\xE7\xE3o.");
@@ -5327,7 +5367,7 @@
           result.textContent = "P(x) re\xFAne os trechos. C\xEDrculo vazio: extremidade exclu\xEDda; preenchido: inclu\xEDda.";
         } else if (mode === "compose") {
           const g = compileExpression(values.expression);
-          add2(g, "g(x) auxiliar", "#e40046", { visibilityKey: "compose-aux" });
+          add2(g, "g(x)", "#e40046", { visibilityKey: "compose-aux" });
           if (values.order !== "gf") add2((x) => fn(g(x)), "f(g(x))", "#8b2de2", { visibilityKey: "compose-fg" });
           if (values.order !== "fg") add2((x) => g(fn(x)), "g(f(x))", "#e85d04", { visibilityKey: "compose-gf" });
           result.innerHTML = `<span class="relation-label">Composta</span><strong>${values.order === "both" ? "f(g(x)) e g(f(x))" : values.order === "gf" ? "g(f(x))" : "f(g(x))"}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(values.composeX)}</strong>${values.order !== "gf" ? `<span class="relation-label">f(g(x))</span><strong>\u2248 ${Number.isFinite(fn(g(values.composeX))) ? fourDecimals(fn(g(values.composeX))) : "indefinida"}</strong>` : ""}${values.order !== "fg" ? `<span class="relation-label">g(f(x))</span><strong>\u2248 ${Number.isFinite(g(fn(values.composeX))) ? fourDecimals(g(fn(values.composeX))) : "indefinida"}</strong>` : ""}`;
@@ -5358,13 +5398,14 @@
       }
       const extras = o.curves.filter((c) => c.sourceIndex === void 0);
       extras.forEach((c, i) => {
+        if (styles[c.visibilityKey]) c.dash = dashFor[styles[c.visibilityKey]];
         const color = colors3[`${mode}-${i}`];
         if (color) {
           for (const mark of o.graphMarks || []) if (mark.color === c.color) mark.color = color;
           c.color = color;
         }
       });
-      panel.querySelector(".exploration-legend").innerHTML = extras.map((c, i) => `<div class="exploration-curve-option"><label class="exploration-visible"><input type="checkbox" data-exploration-visible="${xml(c.visibilityKey)}" ${visibility[c.visibilityKey] !== false ? "checked" : ""} aria-label="Mostrar ${xml(c.label)}"><span>${xml(c.label)}</span></label><input class="exploration-color-input" type="color" value="${xml(c.color)}" data-exploration-color="${mode}-${i}" aria-label="Cor de ${xml(c.label)}" title="Alterar cor de ${xml(c.label)}"></div>`).join("");
+      panel.querySelector(".exploration-legend").innerHTML = extras.map((c, i) => `<div class="exploration-curve-option"><label class="exploration-visible"><input type="checkbox" data-exploration-visible="${xml(c.visibilityKey)}" ${visibility[c.visibilityKey] !== false ? "checked" : ""} aria-label="Mostrar ${xml(c.label)}"><span>${xml(c.label)}</span></label><input class="exploration-color-input" type="color" value="${xml(c.color)}" data-exploration-color="${mode}-${i}" aria-label="Cor de ${xml(c.label)}" title="Alterar cor de ${xml(c.label)}"><select class="exploration-style" data-exploration-style="${xml(c.visibilityKey)}" aria-label="Tra\xE7o de ${xml(c.label)}">${styleOptions(styles[c.visibilityKey] || ["solid", "dashed", "dotted"][(bases.length + i) % 3])}</select></div>`).join("");
       o.curves = o.curves.filter((c) => visibility[c.visibilityKey] !== false);
       o.graphMarks = o.graphMarks.filter((mark) => visibility[mark.visibilityKey] !== false);
       return o;
@@ -6061,7 +6102,7 @@
       if (experiments) options = experiments.decorate(options);
       if (desktopControls()) {
         options.transparentLabels = true;
-        options.curves = options.curves.map((curve, i) => ({ ...curve, dash: curve.dash ?? ["", "9 5", "3 4", "12 4 3 4"][i % 4] }));
+        options.curves = options.curves.map((curve, i) => ({ ...curve, dash: curve.dash ?? ["", "9 5", "1 5"][i % 3] }));
         const stage = $2(".graph-stage");
         if (!free && stage.clientWidth > 0) options.height = Math.round((options.width || 1e3) * Math.min(1.15, Math.max(0.55, stage.clientHeight / stage.clientWidth)));
         history.record(s);

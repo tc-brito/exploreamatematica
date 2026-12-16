@@ -3664,3 +3664,13 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .function-lab .stage.graph-stage { flex:none; height:clamp(340px,62vh,680px); }
  .function-controls .composition-exploration .exploration-result:not(:empty):not(.error) { padding:12px 8px; border:1px solid var(--line); border-radius:8px; background:var(--paper,#f7f8f3); }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ .function-lab .function-experiments #exploration-source { font-size:15px; font-weight:650; }
+ .function-lab .plot-curves { flex-wrap:wrap; gap:4px; }
+ .function-lab .base-curve-style { width:95px; min-height:30px; padding:3px 5px; font-size:12px; margin-right:8px; }
+ .function-experiments .exploration-style { flex:0 0 95px; width:95px; min-width:0; min-height:30px; padding:3px 5px; font-size:12px; }
+}
+
+.base-curve-style { display:none; }
+@media(min-width:901px) and (pointer:fine) { .function-lab .base-curve-style { display:inline-block; } }

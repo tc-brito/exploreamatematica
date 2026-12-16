@@ -353,7 +353,7 @@ export function mountFunctions(ctx) {
     if (experiments) options = experiments.decorate(options);
     if(desktopControls()){
       options.transparentLabels=true;
-      options.curves=options.curves.map((curve,i)=>({...curve,dash:curve.dash??(['','9 5','3 4','12 4 3 4'][i%4])}));
+      options.curves=options.curves.map((curve,i)=>({...curve,dash:curve.dash??(['','9 5','1 5'][i%3])}));
       const stage=$(".graph-stage");if(!free&&stage.clientWidth>0)options.height=Math.round((options.width||1000)*Math.min(1.15,Math.max(.55,stage.clientHeight/stage.clientWidth)));
       history.record(s);
       if($("#function-undo")){$("#function-undo").disabled=!history.canUndo;$("#function-redo").disabled=!history.canRedo;}

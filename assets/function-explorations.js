@@ -15,6 +15,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const lab=document.querySelector('.function-lab'),controls=document.querySelector('#lab-controls');
  let collapsed=false,origin=null,comparison=null,actionRow=null;
  const toggle=nav.querySelector('.sidebar-toggle');
+ toggle.onclick=e=>{e.stopPropagation();collapsed=!collapsed;sidebar();toggle.focus();};
  function sidebar(){lab.classList.toggle('sidebar-collapsed',desktop.matches&&collapsed);toggle.textContent=collapsed?'Mostrar painel':'Recolher painel';toggle.setAttribute('aria-expanded',String(!collapsed));}
  function compact(){
   const familyLabel=controls.querySelector('label[for="family"]>span');if(familyLabel)familyLabel.textContent=desktop.matches?'Família':'Família da função';
@@ -22,6 +23,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   if(!desktop.matches){for(const box of [origin,comparison])if(box)box.replaceWith(...Array.from(box.children).slice(1));origin=comparison=null;return;}
 
   controls.querySelectorAll('.expression-field input').forEach(bindExpressionPreview);
+  stage.querySelectorAll('.plot-curve-chip').forEach(chip=>{if(chip.nextElementSibling?.classList.contains('base-curve-style'))return;const select=document.createElement('select');select.className='base-curve-style';const key=`base-${chip.dataset.color}`;select.setAttribute('aria-label',`Traço de ${chip.textContent.trim()}`);select.innerHTML=styleOptions(styles[key]||(['solid','dashed','dotted'][Number(chip.dataset.color)%3]));select.onchange=()=>{styles[key]=select.value;persist();redraw();};chip.after(select);});
   if(free||origin)return;
   const end=controls.querySelector('.comparisons'),items=[];
   for(const el of Array.from(controls.children)){if(el===end)break;if(el!==panel)items.push(el);}
@@ -40,19 +42,21 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  const fields=panel.querySelector('.exploration-fields'),result=panel.querySelector('.exploration-result'),source=panel.querySelector('#exploration-source');
  const config=explorationState(settings);
  let mode=config.mode,selected=config.selected,bases=[],current=null,start=null,drag=null,selectedByUser=selected!==null;
- const colors=config.colors,visibility=config.visibility;
+ const colors=config.colors,visibility=config.visibility,styles=config.styles;
  const values=config.values;let parts=config.parts;
- const persist=()=>onSettings?.({mode,selected,colors:{...colors},visibility:{...visibility},values:{...values},parts:parts.map(p=>({...p}))});
+ const persist=()=>onSettings?.({mode,selected,colors:{...colors},visibility:{...visibility},styles:{...styles},values:{...values},parts:parts.map(p=>({...p}))});
  panel.querySelector('#exploration-mode').value=mode;
  const numeric=(key,label,min,max,step='any')=>`<label>${label}<input data-key="${key}" type="number" value="${values[key]}" step="${step}" ${min!==undefined?`min="${min}" max="${max}"`:''}></label>`;
  const slider=(key,label,min,max,step=.1)=>`<label class="exploration-range"><span>${label}</span><input data-key="${key}" type="range" aria-label="${label}" value="${values[key]}" min="${min}" max="${max}" step="${step}"><output data-value="${key}">${values[key]}</output></label>`;
  const transformControl=(key,label,min,max)=>`<div class="transform-control"><div class="transform-control-heading"><label for="transform-${key}"><b>${key}</b><span${['a','b'].includes(key)?' class="visually-hidden"':''}>${label}</span></label><input id="transform-${key}" data-key="${key}" type="number" step="any" min="${min}" max="${max}" value="${values[key]}" aria-label="Valor de ${key} · ${label}"></div><input data-key="${key}" type="range" min="${min}" max="${max}" step="0.1" value="${values[key]}" aria-label="Ajustar ${key} · ${label}"></div>`;
+ function styleOptions(value){return [['solid','Contínuo'],['dashed','Tracejado'],['dotted','Pontilhado']].map(([key,label])=>`<option value="${key}" ${value===key?'selected':''}>${label}</option>`).join('');}
+ const dashFor={solid:'',dashed:'9 5',dotted:'1 5'};
  function form(){
   panel.classList.toggle('derivative-exploration',mode==='tangent');panel.classList.toggle('transform-exploration',mode==='transform');panel.classList.toggle('piecewise-exploration',mode==='pieces');panel.classList.toggle('integral-exploration',mode==='integral');panel.classList.toggle('composition-exploration',mode==='compose');panel.classList.toggle('inverse-exploration',mode==='inverse');
   nav.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   fields.innerHTML=mode==='transform'?`${transformControl('a','Escala vertical',-4,4)}${transformControl('b','Escala horizontal',-4,4)}${transformControl('h','Deslocamento horizontal',-10,10)}${transformControl('k','Deslocamento vertical',-10,10)}<button type="button" data-reset>Restaurar transformação</button>`:
-  mode==='tangent'?`${numeric('x','Ponto x')}${numeric('delta','Δx da secante')}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative?'checked':''}> Mostrar curva da derivada</label><span>Arraste o ponto T sobre a curva.</span>`:
-  mode==='integral'?`${numeric('lo','Limite inicial')}${numeric('hi','Limite final')}${slider('n','Retângulos de ponto médio',2,100,1)}<span>Arraste as linhas dos limites no gráfico.</span>`:
+  mode==='tangent'?`${numeric('x','Ponto x')}${numeric('delta','Δx da secante')}<label class="check"><input type="checkbox" data-derivative ${values.showDerivative?'checked':''}> Mostrar curva da derivada</label>`:
+  mode==='integral'?`${numeric('lo','Limite inicial')}${numeric('hi','Limite final')}${slider('n','Retângulos de ponto médio',2,100,1)}`:
   mode==='pieces'?`${parts.map((p,i)=>`<div class="piece-editor" data-piece="${i}"><div class="piece-heading"><strong>Trecho ${i+1}</strong><button type="button" data-remove="${i}" aria-label="Remover trecho ${i+1}" ${parts.length===1?'disabled':''}>Remover</button></div><label class="piece-expression">Expressão ${i+1}<input data-part="expression" value="${xml(p.expression)}" maxlength="240"></label><label class="piece-bound">Início<input type="number" data-part="lo" value="${p.lo}" step="any" aria-label="Início do trecho ${i+1}"></label><label class="piece-bound">Fim<input type="number" data-part="hi" value="${p.hi}" step="any" aria-label="Fim do trecho ${i+1}"></label><label class="check"><input type="checkbox" data-part="left" ${p.left?'checked':''}> Fechar início</label><label class="check"><input type="checkbox" data-part="right" ${p.right?'checked':''}> Fechar fim</label></div>`).join('')}<button type="button" data-add ${parts.length>=5?'disabled':''}>Adicionar trecho</button>`:
   mode==='compose'?`<label>g(x)<input data-key="expression" value="${xml(values.expression)}" maxlength="240" spellcheck="false"></label>${numeric('composeX','Ponto de avaliação x')}<label>Composta<select data-key="order"><option value="fg">f(g(x))</option><option value="gf" ${values.order==='gf'?'selected':''}>g(f(x))</option><option value="both" ${values.order==='both'?'selected':''}>Comparar as duas</option></select></label>`:
   mode==='inverse'?`${numeric('inverseLo','Início do domínio original')}${numeric('inverseHi','Fim do domínio original')}`:'';
@@ -68,7 +72,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
   if(el.hasAttribute('data-derivative'))values.showDerivative=el.checked;
   persist();redraw();
  });
- panel.addEventListener('change',e=>{const visibleKey=e.target.dataset.explorationVisible;if(visibleKey){visibility[visibleKey]=e.target.checked;persist();redraw();panel.querySelector(`[data-exploration-visible="${visibleKey}"]`)?.focus({preventScroll:true});return;}const key=e.target.dataset.explorationColor;if(key&&/^#[0-9a-f]{6}$/i.test(e.target.value)){colors[key]=e.target.value;persist();redraw();}});
+ panel.addEventListener('change',e=>{const styleKey=e.target.dataset.explorationStyle;if(styleKey){styles[styleKey]=e.target.value;persist();redraw();return;}const visibleKey=e.target.dataset.explorationVisible;if(visibleKey){visibility[visibleKey]=e.target.checked;persist();redraw();panel.querySelector(`[data-exploration-visible="${visibleKey}"]`)?.focus({preventScroll:true});return;}const key=e.target.dataset.explorationColor;if(key&&/^#[0-9a-f]{6}$/i.test(e.target.value)){colors[key]=e.target.value;persist();redraw();}});
  panel.addEventListener('keydown',e=>{
   const el=e.target;if(e.isComposing||e.key!=='Enter'||el.tagName!=='INPUT'||['range','checkbox'].includes(el.type))return;
   e.preventDefault();
@@ -81,12 +85,14 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
  function choose(id){selected=id;selectedByUser=true;persist();redraw();if(collapsed)return;if(origin&&id===0&&!free)origin.open=true;else if(comparison)comparison.open=true;const input=document.querySelector(id===0&&!free?'#value-a':`#expression-${id-(free?0:1)}`);input?.focus({preventScroll:true});input?.scrollIntoView({block:'nearest'});}
  function decorate(o){
   current=o;bases=o.curves.filter(c=>c.sourceIndex!==undefined);if(!desktop.matches){panel.hidden=true;return o;}
+  o.curves=o.curves.map(c=>styles[`base-${c.sourceIndex}`]?{...c,dash:dashFor[styles[`base-${c.sourceIndex}`]]}:c);
   panel.hidden=false;const selectedCurve=bases.find(c=>c.sourceIndex===selected)||bases[0];selected=selectedCurve?.sourceIndex??null;
   const choice=bases.map(c=>`<option value="${c.sourceIndex}" ${c===selectedCurve?'selected':''}>${xml(c.label)}</option>`).join('');if(source.innerHTML!==choice)source.innerHTML=choice;source.disabled=!bases.length;
   document.querySelectorAll('.expression-row,.main-equation').forEach(el=>el.classList.remove('selected-expression'));
   if(selectedByUser){const input=document.querySelector(selected===0&&!free?'.main-equation':`#expression-${selected-(free?0:1)}`);(input?.closest('.expression-row')||input)?.classList.add('selected-expression');}
   o={...o,curves:o.curves.map(c=>({...c,selected:selectedByUser&&c===selectedCurve})),points:[...(o.points||[])],graphMarks:[],shading:[]};
   result.classList.remove('error');result.textContent='';const formula=panel.querySelector('.composition-formula');formula.hidden=true;formula.replaceChildren();panel.querySelector('.exploration-legend').innerHTML='';
+  stage.querySelectorAll('.base-curve-style').forEach(select=>{const key=`base-${select.previousElementSibling.dataset.color}`;if(styles[key])select.value=styles[key];});
   if(mode==='none')return o;
   try{
    if(!selectedCurve&&mode!=='pieces')throw Error('Mostre uma função válida para iniciar a exploração.');
@@ -110,7 +116,7 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
     const p=piecewise(parts);for(const row of p.rows){add(x=>(x>row.lo||row.left&&x===row.lo)&&(x<row.hi||row.right&&x===row.hi)?row.fn(x):NaN,`P(x): ${row.expression}`);mark(row.lo,row.fn(row.lo),!row.left);mark(row.hi,row.fn(row.hi),!row.right);}
     result.textContent='P(x) reúne os trechos. Círculo vazio: extremidade excluída; preenchido: incluída.';
    }else if(mode==='compose'){
-    const g=compileExpression(values.expression);add(g,'g(x) auxiliar','#e40046',{visibilityKey:'compose-aux'});if(values.order!=='gf')add(x=>fn(g(x)),'f(g(x))','#8b2de2',{visibilityKey:'compose-fg'});if(values.order!=='fg')add(x=>g(fn(x)),'g(f(x))','#e85d04',{visibilityKey:'compose-gf'});result.innerHTML=`<span class="relation-label">Composta</span><strong>${values.order==='both'?'f(g(x)) e g(f(x))':values.order==='gf'?'g(f(x))':'f(g(x))'}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(values.composeX)}</strong>${values.order!=='gf'?`<span class="relation-label">f(g(x))</span><strong>≈ ${Number.isFinite(fn(g(values.composeX)))?fourDecimals(fn(g(values.composeX))):'indefinida'}</strong>`:''}${values.order!=='fg'?`<span class="relation-label">g(f(x))</span><strong>≈ ${Number.isFinite(g(fn(values.composeX)))?fourDecimals(g(fn(values.composeX))):'indefinida'}</strong>`:''}`;
+    const g=compileExpression(values.expression);add(g,'g(x)','#e40046',{visibilityKey:'compose-aux'});if(values.order!=='gf')add(x=>fn(g(x)),'f(g(x))','#8b2de2',{visibilityKey:'compose-fg'});if(values.order!=='fg')add(x=>g(fn(x)),'g(f(x))','#e85d04',{visibilityKey:'compose-gf'});result.innerHTML=`<span class="relation-label">Composta</span><strong>${values.order==='both'?'f(g(x)) e g(f(x))':values.order==='gf'?'g(f(x))':'f(g(x))'}</strong><span class="relation-label">Ponto x</span><strong>${fourDecimals(values.composeX)}</strong>${values.order!=='gf'?`<span class="relation-label">f(g(x))</span><strong>≈ ${Number.isFinite(fn(g(values.composeX)))?fourDecimals(fn(g(values.composeX))):'indefinida'}</strong>`:''}${values.order!=='fg'?`<span class="relation-label">g(f(x))</span><strong>≈ ${Number.isFinite(g(fn(values.composeX)))?fourDecimals(g(fn(values.composeX))):'indefinida'}</strong>`:''}`;
     formula.hidden=false;
     for(const order of values.order==='both'?['fg','gf']:[values.order]){
      const row=document.createElement('div'),name=document.createElement('span');name.textContent=order==='gf'?'g(f(x)) =':'f(g(x)) =';row.append(name);
@@ -122,8 +128,8 @@ export function mountExplorations({svg,redraw,free,settings,onSettings}){
    }
   }catch(e){result.textContent=e.message;result.classList.add('error');}
   const extras=o.curves.filter(c=>c.sourceIndex===undefined);
-  extras.forEach((c,i)=>{const color=colors[`${mode}-${i}`];if(color){for(const mark of o.graphMarks||[])if(mark.color===c.color)mark.color=color;c.color=color;}});
-  panel.querySelector('.exploration-legend').innerHTML=extras.map((c,i)=>`<div class="exploration-curve-option"><label class="exploration-visible"><input type="checkbox" data-exploration-visible="${xml(c.visibilityKey)}" ${visibility[c.visibilityKey]!==false?'checked':''} aria-label="Mostrar ${xml(c.label)}"><span>${xml(c.label)}</span></label><input class="exploration-color-input" type="color" value="${xml(c.color)}" data-exploration-color="${mode}-${i}" aria-label="Cor de ${xml(c.label)}" title="Alterar cor de ${xml(c.label)}"></div>`).join('');
+  extras.forEach((c,i)=>{if(styles[c.visibilityKey])c.dash=dashFor[styles[c.visibilityKey]];const color=colors[`${mode}-${i}`];if(color){for(const mark of o.graphMarks||[])if(mark.color===c.color)mark.color=color;c.color=color;}});
+  panel.querySelector('.exploration-legend').innerHTML=extras.map((c,i)=>`<div class="exploration-curve-option"><label class="exploration-visible"><input type="checkbox" data-exploration-visible="${xml(c.visibilityKey)}" ${visibility[c.visibilityKey]!==false?'checked':''} aria-label="Mostrar ${xml(c.label)}"><span>${xml(c.label)}</span></label><input class="exploration-color-input" type="color" value="${xml(c.color)}" data-exploration-color="${mode}-${i}" aria-label="Cor de ${xml(c.label)}" title="Alterar cor de ${xml(c.label)}"><select class="exploration-style" data-exploration-style="${xml(c.visibilityKey)}" aria-label="Traço de ${xml(c.label)}">${styleOptions(styles[c.visibilityKey]||['solid','dashed','dotted'][(bases.length+i)%3])}</select></div>`).join('');
   o.curves=o.curves.filter(c=>visibility[c.visibilityKey]!==false);o.graphMarks=o.graphMarks.filter(mark=>visibility[mark.visibilityKey]!==false);
   return o;
  }

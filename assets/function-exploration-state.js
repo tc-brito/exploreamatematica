@@ -9,5 +9,6 @@ export function explorationState(raw={}){
  const parts=Array.isArray(raw?.parts)&&raw.parts.length?raw.parts.slice(0,5).map(p=>({expression:String(p.expression??'x').slice(0,240),lo:Number.isFinite(p.lo)?p.lo:0,hi:Number.isFinite(p.hi)?p.hi:5,left:p.left===true,right:p.right===true})):fallback;
  const colors={};for(const [key,value]of Object.entries(raw?.colors||{})){if(/^(transform|tangent|integral|pieces|compose|inverse)-[0-9]$/.test(key)&&/^#[0-9a-f]{6}$/i.test(value))colors[key]=value;}
  const visibility={};for(const [key,value]of Object.entries(raw?.visibility||{})){if(/^(transform|tangent|integral|pieces|compose|inverse)-(?:[0-9]|aux|fg|gf)$/.test(key)&&typeof value==='boolean')visibility[key]=value;}
- return {visibility,colors,mode:['none','transform','tangent','integral','pieces','compose','inverse'].includes(raw?.mode)?raw.mode:'none',selected:Number.isInteger(raw?.selected)&&raw.selected>=0&&raw.selected<=5?raw.selected:null,values,parts};
+ const styles={};for(const [key,value]of Object.entries(raw?.styles||{})){if(/^(base|transform|tangent|integral|pieces|compose|inverse)-(?:[0-9]|aux|fg|gf)$/.test(key)&&['solid','dashed','dotted'].includes(value))styles[key]=value;}
+ return {styles,visibility,colors,mode:['none','transform','tangent','integral','pieces','compose','inverse'].includes(raw?.mode)?raw.mode:'none',selected:Number.isInteger(raw?.selected)&&raw.selected>=0&&raw.selected<=5?raw.selected:null,values,parts};
 }

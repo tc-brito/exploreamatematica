@@ -46,3 +46,4 @@ test('curve visibility survives shared state and rejects invalid keys',async()=>
  assert.deepEqual(state.visibility,{'compose-fg':false,'compose-gf':true,'inverse-0':false});
  assert.deepEqual(explorationState(state).visibility,state.visibility);
 });
+test('line styles are bounded and survive shared exploration state',async()=>{const {explorationState}=await import('../assets/function-exploration-state.js');const s=explorationState({styles:{'base-0':'solid','compose-fg':'dotted','inverse-0':'dashed','base-1':'invalid','bad':'solid'}});assert.deepEqual(s.styles,{'base-0':'solid','compose-fg':'dotted','inverse-0':'dashed'});assert.deepEqual(explorationState(s).styles,s.styles);});
