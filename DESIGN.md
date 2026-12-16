@@ -297,3 +297,5 @@ Atalhos LaTeX incluem seno, cosseno, tangente, logaritmo, módulo e π. Legendas
 Atalhos LaTeX em grade de cinco colunas com abreviações sen, cos, tan, log, |x| e xⁿ; títulos e nomes acessíveis completos. Prévia centralizada em caixa de borda discreta, apenas no desktop.
 
 Por partes mantém os atalhos LaTeX em cinco colunas e duas linhas; a regra de botões de largura total vale apenas para ações diretas do trecho, sem afetar os atalhos internos.
+
+Coeficientes de afim e quadrática aceitam frações aritméticas e LaTeX no desktop, preservando o texto digitado e avaliando pelo parser seguro. Enter confirma ou mostra validação; celular mantém campos numéricos.

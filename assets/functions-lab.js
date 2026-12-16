@@ -644,13 +644,18 @@ export function mountFunctions(ctx) {
         stop(k);
         update(+e.target.value);
       };
-      $("#value-" + k).oninput = (e) => {
-        const v = e.target.valueAsNumber;
-        if (Number.isFinite(v) && Math.abs(v) <= 1000) {
-          stop(k);
-          update(v, false);
-          e.target.setCustomValidity("");
-        } else e.target.setCustomValidity("Use um valor entre −1.000 e 1.000.");
+      const coefficientInput=$("#value-" + k);
+      const fractionEntry=()=>["afim","quadratica"].includes(c.type)&&matchMedia("(min-width:901px) and (pointer:fine)").matches;
+      if(fractionEntry()){coefficientInput.type="text";coefficientInput.removeAttribute("step");coefficientInput.maxLength=240;coefficientInput.title="Use decimal, 1/2 ou \\frac{1}{2}. Confirme com Enter.";}
+      const applyCoefficient=(el,confirm=false)=>{
+        let v;
+        try{v=fractionEntry()?finiteInput(latexExpression(el.value)):el.valueAsNumber;}catch(error){el.setCustomValidity(error.message);if(confirm)el.reportValidity();return;}
+        if(Number.isFinite(v)&&Math.abs(v)<=1000){stop(k);el.setCustomValidity("");if(fractionEntry())$("#coef-"+k).step="any";update(v,false);}
+        else{el.setCustomValidity("Use um valor entre −1.000 e 1.000, como 1/2.");if(confirm)el.reportValidity();}
+      };
+      coefficientInput.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&fractionEntry()){e.preventDefault();applyCoefficient(e.target,true);}};
+      coefficientInput.oninput = (e) => {
+        applyCoefficient(e.target);
       };
       $("#play-" + k).onclick = () => {
         if (playing.has(k)) stop(k);
