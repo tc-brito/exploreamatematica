@@ -309,3 +309,5 @@ Derivada e tangente, Integral e área e Inversa compartilham a caixa de destaque
 Desktop: enquadramento por amostragem com Ajustar às curvas; desfazer/refazer até 80 estados; recolhimento junto à legenda principal; ponto de avaliação editável na Composta; curvas diferenciadas por tracejado. Rótulos numéricos sem máscara opaca e resultados da Composta em caixa suave. Celular preservado.
 
 Seletores de traço contínuo, tracejado e pontilhado junto às cores de curvas principais e explorações, persistidos no estado compartilhado e no histórico. Recolher painel usa evento próprio após mudança de posição. Curva selecionada com fonte 15px e peso 650. Dicas de arraste e palavra auxiliar removidas do desktop.
+
+Troncos mantêm as mesmas larguras compactas dos campos dimensionais de pirâmides e cones antes/depois da seleção; campos adicionais quebram a linha sem ampliar controles anteriores. Desktop somente.

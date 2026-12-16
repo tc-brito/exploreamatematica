@@ -3674,3 +3674,24 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 
 .base-curve-style { display:none; }
 @media(min-width:901px) and (pointer:fine) { .function-lab .base-curve-style { display:inline-block; } }
+
+@media(min-width:901px) and (pointer:fine) {
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum){column-gap:7px;align-items:center}
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .dimension-field{display:grid;grid-template-columns:minmax(24px,1fr) 38px 52px;grid-template-rows:20px 32px;gap:2px 3px;width:124px;flex:0 0 124px}
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .dimension-field>span{display:contents}
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .dimension-caption{grid-column:1/-1;grid-row:1;font-size:10px}
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .dimension-field input[type=range]{grid-column:1;grid-row:2;width:100%;min-width:24px}
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .dimension-field .dimension-number{grid-column:2;grid-row:2;width:38px!important;max-width:38px}
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .dimension-field .radical-options{grid-column:3;grid-row:2;margin:0;gap:2px!important}
+/* Keep all square-pyramid adjustments in one compact teaching toolbar. */
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .field:has(#studio-netOpening),
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .field:has(#studio-transparency){display:grid;grid-template-columns:44px 40px;grid-template-rows:20px 32px;gap:2px 3px;width:87px;min-width:87px;flex:0 0 87px}
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .field:has(#studio-netOpening)>span,
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .field:has(#studio-transparency)>span{display:contents}
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .field:has(#studio-netOpening) input,
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .field:has(#studio-transparency) input{grid-column:1;grid-row:2;width:44px;min-width:0}
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .field:has(#studio-netOpening) output,
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum) .field:has(#studio-transparency) output{grid-column:2;grid-row:2;align-self:center;margin:0;font-size:10px}
+
+.geometry-workbench #fullscreen-control-content:has(#studio-frustum){flex-wrap:wrap;min-width:0;max-width:100%;}
+}
