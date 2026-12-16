@@ -3719,3 +3719,11 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(min-width:901px) and (pointer:fine) {
  .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content { min-height:120px; align-content:flex-start; }
 }
+@media(min-width:1300px) and (pointer:fine) {
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content:has(#studio-tilt) { column-gap:6px; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content:has(#studio-tilt) .dimension-field:not(:has(.radical-options)) { width:90px; min-width:90px; max-width:90px; flex-basis:90px; grid-template-columns:minmax(24px,1fr) 38px; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content:has(#studio-tilt) .field:has(select) { width:140px; min-width:140px; flex-basis:140px; }
+}
+@media(min-width:1300px) and (pointer:fine) {
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content:has(#studio-tilt) .dimension-field:not(:has(.radical-options)) .dimension-caption { white-space:normal; font-size:10px; line-height:10px; max-width:90px; }
+}
