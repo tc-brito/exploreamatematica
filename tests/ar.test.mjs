@@ -33,10 +33,6 @@ test('AR exports both inscribed and circumscribed solids in one aligned scene',(
  }
 });
 
-test('Cavalieri AR uses the first displayed solid and its actual height',()=>{
- const s={...defaults(),shape:'cubo',tool:'cavalieri',a:4,h:7,b:3};
- for(const cavalieri of ['shear','cone']){const solid=arSolid({studio:{...s,cavalieri}}),a=parse(solidGLB(solid)).json.accessors[0];assert.equal(solid.name,cavalieri==='cone'?'Cilindro':'Prisma retangular');assert.ok(Math.abs(a.max[1]-7*AR_UNIT_METERS)<1e-6);}
-});
 test('AR opacity uses native blend materials while edge tubes stay opaque',()=>{
  const solid=arSolid({studio:{...defaults(),transparency:65,palette:'blue',outlineEdges:true}}),{json}=parse(solidGLB(solid));
  const surface=json.materials.filter(m=>m.name!=='Arestas'),edge=json.materials.find(m=>m.name==='Arestas');assert.ok(surface.length);surface.forEach(m=>{assert.equal(m.alphaMode,'BLEND');assert.ok(Math.abs(m.pbrMetallicRoughness.baseColorFactor[3]-.35)<1e-7);});assert.ok(edge);assert.equal(edge.pbrMetallicRoughness.baseColorFactor[3],1);

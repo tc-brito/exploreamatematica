@@ -5,7 +5,7 @@ test('cube and sphere have fixed dimensions while adjustable experiments keep th
  for(const shape of ['cubo','esfera'])for(const a of [.5,4,20]){
   const s=sanitizeStudio({...defaults(),shape,a,capHeight:99});assert.equal(s.a,10);assert.equal(s.capHeight,20);
  }
- for(const tool of ['nested','cavalieri'])assert.equal(sanitizeStudio({...defaults(),shape:'esfera',a:4,tool}).a,4);
+ for(const tool of ['nested'])assert.equal(sanitizeStudio({...defaults(),shape:'esfera',a:4,tool}).a,4);
  assert.equal(sanitizeStudio({...defaults(),shape:'regularPrism',a:7}).a,7);
 });
 
@@ -43,7 +43,7 @@ test('solid choices follow the classroom order and revolution only accepts round
 });
 
 test('revolution stays fixed for older scenes and experiences follow the requested classroom sequence',()=>{
- assert.deepEqual(Object.keys(EXPERIENCES),['platonic','pair','compare','slice','revolution','nested','cavalieri']);
+ assert.deepEqual(Object.keys(EXPERIENCES),['platonic','pair','compare','slice','revolution','nested']);
  const s=sanitizeStudio({...defaults(),tool:'revolution',motion:'rotate',shape:'esfera',spherePart:'wedge'});assert.equal(s.motion,'revolve');assert.equal(s.spherePart,'whole');
  assert.equal(defaults().nested,'cylinderSphere');assert.equal(sanitizeStudio({nested:'invalid'}).nested,'cylinderSphere');
 });
@@ -58,3 +58,5 @@ test('slant controls respect the right triangle for cones, regular pyramids and 
  const pyramid={...defaults(),shape:'regularPyramid',n:4,a:6,h:9};assert.ok(Math.abs(heightFromSlant(pyramid,5)-4)<1e-9);
  const frustum={...defaults(),shape:'cone',a:5,top:2,frustum:true};assert.equal(heightFromSlant(frustum,5),4);
 });
+
+test('removed Cavalieri links fall back to the solid laboratory',()=>{assert.equal(sanitizeStudio({tool:'cavalieri'}).tool,'pair');});

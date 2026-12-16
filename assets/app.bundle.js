@@ -1730,7 +1730,7 @@
   var solidName = (s) => s.shape === "esfera" ? SPHERE_PARTS[s.spherePart || "whole"] : SHAPES[s.shape] + (s.tool === "platonic" && s.truncate ? " truncado" : "");
   var SHAPES = { tetraedro: "Tetraedro", octaedro: "Octaedro", dodecaedro: "Dodecaedro", icosaedro: "Icosaedro", cubo: "Cubo", prisma: "Prisma retangular", regularPrism: "Prisma regular", piramide: "Pir\xE2mide quadrangular", regularPyramid: "Pir\xE2mide regular", cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" };
   var VISIBLE_SHAPES = Object.fromEntries(["cubo", "regularPrism", "cilindro", "regularPyramid", "cone", "esfera"].map((key) => [key, SHAPES[key]]));
-  var EXPERIENCES = { platonic: "S\xF3lidos de Plat\xE3o", pair: "S\xF3lido e Planifica\xE7\xE3o", compare: "Comparar s\xF3lidos", slice: "Plano m\xF3vel e se\xE7\xE3o", revolution: "Revolu\xE7\xE3o", nested: "Inscritos e circunscritos", cavalieri: "Princ\xEDpio de Cavalieri" };
+  var EXPERIENCES = { platonic: "S\xF3lidos de Plat\xE3o", pair: "S\xF3lido e Planifica\xE7\xE3o", compare: "Comparar s\xF3lidos", slice: "Plano m\xF3vel e se\xE7\xE3o", revolution: "Revolu\xE7\xE3o", nested: "Inscritos e circunscritos" };
   var REVOLUTION_SHAPES = { cilindro: "Cilindro", cone: "Cone", esfera: "Esfera" };
   var isPlatonic = (s) => Object.hasOwn(PLATONIC_NAMES, s.shape) && (s.shape !== "cubo" || s.tool === "platonic");
   var isPyramid = (s) => ["piramide", "regularPyramid", "cone"].includes(s.shape);
@@ -1761,7 +1761,7 @@
     s.shape = choice(raw.shape, Object.keys(SHAPES), "cubo");
     s.second = choice(raw.second, Object.keys(SHAPES), "cilindro");
     s.mode = choice(raw.mode, ["explore", "build", "figure"], "explore");
-    s.tool = choice(raw.tool, ["pair", "compare", "decompose", "slice", "scale", "nested", "cavalieri", "legacy", "revolution", "platonic"], "pair");
+    s.tool = choice(raw.tool, ["pair", "compare", "decompose", "slice", "scale", "nested", "legacy", "revolution", "platonic"], "pair");
     if (!["nested", "cavalieri"].includes(s.tool) && ["cubo", "esfera"].includes(s.shape)) {
       s.a = 10;
       s.capHeight = Math.min(s.capHeight, 20);
