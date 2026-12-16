@@ -3740,3 +3740,10 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .geometry-workbench #fullscreen-control-content.nested-adjustments { padding-block:4px; align-items:end; }
  .geometry-workbench #fullscreen-control-content.nested-adjustments .field:has(select) { flex-direction:initial; }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .dimension-field:has(:is(#studio-a,#studio-h,#studio-g)) { width:144px; min-width:144px; max-width:144px; flex-basis:144px; grid-template-columns:minmax(44px,1fr) 38px 52px; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .dimension-field :is(#studio-a,#studio-h,#studio-g) { min-width:44px; }
+ .geometry-workbench #fullscreen-control-content :is(#studio-n,#studio-spherePart) { text-align:center; text-align-last:center; padding-inline:24px; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23194c40' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; background-size:12px 8px; }
+ .geometry-workbench #fullscreen-control-content .field:has(#studio-spherePart)>span { text-align:center; justify-content:center; }
+}
