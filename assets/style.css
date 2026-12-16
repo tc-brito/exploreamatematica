@@ -3647,3 +3647,9 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(min-width:901px) and (pointer:fine) {
  .function-view-actions>.export-toolbar button { min-height:44px; padding:6px 10px; }
 }
+
+@media(min-width:901px) and (pointer:fine) {
+ .function-controls :is(.derivative-exploration,.integral-exploration,.inverse-exploration) .exploration-result:not(:empty):not(.error) { box-sizing:border-box; padding:12px 8px; border:1px solid var(--line); border-radius:8px; background:var(--paper,#f7f8f3); }
+ .function-controls .origin-disclosure .symbolic-formula { flex:1; min-width:0; text-align:center; }
+ .function-controls .origin-disclosure .symbolic-formula math { margin-inline:auto; }
+}
