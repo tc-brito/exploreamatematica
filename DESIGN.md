@@ -313,3 +313,5 @@ Seletores de traço contínuo, tracejado e pontilhado junto às cores de curvas 
 Troncos mantêm as mesmas larguras compactas dos campos dimensionais de pirâmides e cones antes/depois da seleção; campos adicionais quebram a linha sem ampliar controles anteriores. Desktop somente.
 
 Geometria inicia com Mostrar vértices desmarcado e Manter π e radicais marcado. Reiniciar retoma esses padrões; escolhas explícitas de cenas e links continuam respeitadas.
+
+Geometria Explorar mantém campos dimensionais de 124×54px, entradas de 38×32px e seletores de 160px entre sólidos; abertura e transparência têm largura fixa. Faixa reserva 120px para opções condicionais, com quebra de linha previsível. Construir, Comparar sólidos e celular preservam seus layouts específicos.

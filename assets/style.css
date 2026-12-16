@@ -3695,3 +3695,27 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 
 .geometry-workbench #fullscreen-control-content:has(#studio-frustum){flex-wrap:wrap;min-width:0;max-width:100%;}
 }
+
+/* Stable desktop dimensions across solids and conditional options. */
+@media(min-width:901px) and (pointer:fine) {
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:8px; min-width:0; max-width:100%; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .dimension-field { display:grid; grid-template-columns:minmax(24px,1fr) 38px 52px; grid-template-rows:20px 32px; gap:2px 3px; width:124px; min-width:124px; max-width:124px; flex:0 0 124px; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .dimension-field>span { display:contents; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .dimension-caption { grid-column:1/-1; grid-row:1; font-size:10px; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .dimension-field input[type=range] { grid-column:1; grid-row:2; width:100%; min-width:24px; height:32px; min-height:32px; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .dimension-field .dimension-number { grid-column:2; grid-row:2; width:38px!important; max-width:38px; height:32px; min-height:32px; padding:3px; box-sizing:border-box; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .dimension-field .radical-options { grid-column:3; grid-row:2; margin:0; gap:2px!important; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .field:has(select) { flex:0 0 160px; width:160px; min-width:160px; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .field select { flex:1; width:0; min-width:0; min-height:36px; box-sizing:border-box; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .check { min-height:36px; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .field:has(#studio-netOpening),
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .field:has(#studio-transparency) { display:grid; grid-template-columns:44px 40px; grid-template-rows:20px 32px; gap:2px 3px; width:87px; min-width:87px; max-width:87px; flex:0 0 87px; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .field:has(#studio-netOpening)>span,
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .field:has(#studio-transparency)>span { display:contents; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content :is(#studio-netOpening,#studio-transparency) { grid-column:1; grid-row:2; width:44px; min-width:0; min-height:32px; margin:0; }
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .field:has(#studio-netOpening) output,
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .field:has(#studio-transparency) output { grid-column:2; grid-row:2; margin:0; font-size:10px; }
+}
+@media(min-width:901px) and (pointer:fine) {
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content { min-height:120px; align-content:flex-start; }
+}
