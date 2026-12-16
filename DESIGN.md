@@ -315,3 +315,5 @@ Troncos mantêm as mesmas larguras compactas dos campos dimensionais de pirâmid
 Geometria inicia com Mostrar vértices desmarcado e Manter π e radicais marcado. Reiniciar retoma esses padrões; escolhas explícitas de cenas e links continuam respeitadas.
 
 Geometria Explorar mantém campos dimensionais de 124×54px, entradas de 38×32px e seletores de 160px entre sólidos; abertura e transparência têm largura fixa. Faixa reserva 120px para opções condicionais, com quebra de linha previsível. Construir, Comparar sólidos e celular preservam seus layouts específicos.
+
+Faixa de ajustes de Explorar reduzida à altura do conteúdo, com rótulos acima dos campos, espaçamento regular e seletores de sólidos inteiramente visíveis. Removida a faixa promocional do guia do professor da página inicial conforme solicitado.
