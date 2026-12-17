@@ -3747,3 +3747,36 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
  .geometry-workbench #fullscreen-control-content :is(#studio-n,#studio-spherePart) { text-align:center; text-align-last:center; padding-inline:24px; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23194c40' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; background-size:12px 8px; }
  .geometry-workbench #fullscreen-control-content .field:has(#studio-spherePart)>span { text-align:center; justify-content:center; }
 }
+
+/* Comparison uses the same compact caption/control rhythm on both solids. */
+@media(min-width:901px) and (pointer:fine) {
+ .geometry-workbench.comparison-study .solid-adjustments,
+ .geometry-workbench.comparison-study .solid-adjustments:has(.radical-options) { grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:56px; align-items:end; gap:8px 12px; min-height:calc(var(--comparison-rows,2)*56px + (var(--comparison-rows,2) - 1)*8px + 8px); padding:4px 12px; }
+ .geometry-workbench.comparison-study .solid-adjustments .field { min-height:56px; text-align:center; }
+ .geometry-workbench.comparison-study .solid-adjustments .field:has(input[type=range]),
+ .geometry-workbench.comparison-study .solid-adjustments .field:has(.radical-options) { display:grid; grid-template-columns:minmax(24px,1fr) 38px; grid-template-rows:20px 32px; gap:4px; }
+ .geometry-workbench.comparison-study .solid-adjustments .field:has(.radical-options) { grid-template-columns:minmax(24px,1fr) 38px 52px; }
+ .geometry-workbench.comparison-study .solid-adjustments .field>span { display:contents; }
+ .geometry-workbench.comparison-study .solid-adjustments .dimension-caption { grid-column:1/-1; grid-row:1; text-align:center; font-size:10px; line-height:20px; }
+ .geometry-workbench.comparison-study .solid-adjustments .field input[type=range] { display:block; grid-column:1; grid-row:2; width:100%; min-width:24px; height:32px; min-height:32px; margin:0; }
+ .geometry-workbench.comparison-study .solid-adjustments .field .dimension-number { grid-column:2; grid-row:2; width:38px!important; max-width:38px; min-height:32px; height:32px; margin:0; text-align:center; font-size:12px; }
+ .geometry-workbench.comparison-study .solid-adjustments .field output { grid-column:2; grid-row:2; text-align:center; margin:0; font-size:11px; }
+ .geometry-workbench.comparison-study .solid-adjustments .radical-options { grid-column:3; grid-row:2; align-self:center; }
+ .geometry-workbench.comparison-study .solid-adjustments .field:has(select) { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:20px 32px; gap:4px; align-items:stretch; }
+ .geometry-workbench.comparison-study .solid-adjustments .field:has(select)>span { display:block; text-align:center; font-size:10px; line-height:20px; }
+ .geometry-workbench.comparison-study .solid-adjustments .field select { width:100%; height:32px; min-height:32px; font-size:12px; }
+ .geometry-workbench.comparison-study .solid-adjustments .check { justify-content:center; align-self:end; min-height:32px; font-size:11px; }
+ .geometry-workbench #fullscreen-control-content :is(#studio-n,#studio-spherePart),
+ .geometry-workbench.comparison-study .solid-adjustments select { text-align:center; text-align-last:center; padding-left:8px; padding-right:30px; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23194c40' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; background-size:12px 8px; }
+}
+@media(min-width:901px) and (pointer:fine) {
+ .geometry-workbench.comparison-study .solid-adjustments .field.transparency-control>span { display:grid; grid-column:1/-1; grid-row:1/3; grid-template-columns:minmax(24px,1fr) 38px; grid-template-rows:20px 32px; gap:4px; text-align:center; font-size:10px; line-height:20px; }
+ .geometry-workbench.comparison-study .solid-adjustments .transparency-control output { align-self:center; }
+}
+@media(min-width:901px) and (pointer:fine) {
+ .geometry-workbench.comparison-study .solid-adjustments .field.transparency-control:has(input[type=range])>span { display:grid; grid-column:1/-1; grid-row:1/3; grid-template-columns:minmax(24px,1fr) 38px; grid-template-rows:20px 32px; gap:4px; }
+ .geometry-workbench.comparison-study .solid-adjustments .dimension-caption { width:100%; white-space:normal; overflow:visible; line-height:10px; align-self:center; }
+}
+@media(min-width:901px) and (pointer:fine) {
+ .geometry-workbench.comparison-study .solid-adjustments .field.transparency-control output { grid-column:2; grid-row:2; }
+}
