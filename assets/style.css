@@ -3827,3 +3827,9 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(min-width:601px) and (pointer:fine) {
  .geometry-workbench #platonic-play { width:66px; min-width:66px; min-height:32px; height:32px; padding:4px 10px; font-size:12px; font-weight:600; line-height:1; border-radius:8px; }
 }
+
+@media(min-width:601px) and (pointer:fine) {
+ .geometry-workbench:not(.build-workbench):not(.comparison-study) #fullscreen-control-content .field.animation-speed:has(select) { width:80px; min-width:80px; max-width:80px; flex:0 0 80px; }
+ .geometry-workbench #fullscreen-control-content .animation-speed>span { text-align:center; justify-content:center; }
+ .geometry-workbench #fullscreen-control-content .animation-speed select { width:80px; text-align:center; text-align-last:center; padding:3px 20px 3px 6px; font-size:12px; }
+}
