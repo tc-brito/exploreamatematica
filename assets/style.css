@@ -3800,3 +3800,15 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(min-width:901px) and (pointer:fine) {
  .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .check { align-self:center; }
 }
+
+/* Keep comparison adjustments in a single compact row. */
+.geometry-workbench #compare-primary-controls,.geometry-workbench #compare-secondary-controls{display:flex!important;flex-wrap:nowrap!important;align-items:end;gap:8px}
+.geometry-workbench .solid-adjustments .comparison-options-row{display:contents!important}
+.geometry-workbench .solid-adjustments .field{min-width:0!important;flex:1 1 0;width:auto!important}
+.geometry-workbench .solid-adjustments .dimension-field{min-width:105px!important}
+.geometry-workbench .solid-adjustments .field:has(select){min-width:92px!important}
+.geometry-workbench .solid-adjustments .dimension-caption{white-space:nowrap;font-size:10px}
+.geometry-workbench .solid-adjustments .transparency-control{max-width:100px}
+.geometry-workbench #fullscreen-control-content .field:has(#studio-offset){min-width:128px!important;flex-basis:128px}
+.geometry-workbench #fullscreen-control-content .field:has(#studio-transparency){min-width:100px}
+@media(max-width:700px){.geometry-workbench #compare-primary-controls,.geometry-workbench #compare-secondary-controls{flex-wrap:wrap!important}}
