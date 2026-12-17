@@ -3821,3 +3821,9 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(min-width:851px) {
  .function-lab .lab-title p { font-size:15px; }
 }
+
+/* Stable animation controls: percentage changes never move the action. */
+.geometry-workbench #studio-platonicOpening-out { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:48px; min-width:48px; max-width:48px; flex:0 0 48px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+@media(min-width:601px) and (pointer:fine) {
+ .geometry-workbench #platonic-play { width:66px; min-width:66px; min-height:32px; height:32px; padding:4px 10px; font-size:12px; font-weight:600; line-height:1; border-radius:8px; }
+}
