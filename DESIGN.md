@@ -319,3 +319,5 @@ Geometria Explorar mantém campos dimensionais de 124×54px, entradas de 38×32p
 Faixa de ajustes de Explorar reduzida à altura do conteúdo, com rótulos acima dos campos, espaçamento regular e seletores de sólidos inteiramente visíveis. Removida a faixa promocional do guia do professor da página inicial conforme solicitado.
 
 Comparar sólidos (desktop com ponteiro fino): ambos os painéis usam três colunas com legendas centralizadas, campos de 32px e intervalos de 8/12px. Os textos dos seletores são centralizados na área útil anterior à seta. As regras móveis permanecem preservadas.
+
+Comparação no desktop: Base e seu seletor ficam lado a lado; tronco, triângulos e transparência compartilham uma única linha abaixo das dimensões. Seletores de eixo de revolução e dos sólidos inscritos usam o mesmo alinhamento central na área anterior à seta. Estrutura móvel preservada.

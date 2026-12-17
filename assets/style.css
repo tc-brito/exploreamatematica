@@ -3780,3 +3780,23 @@ dialog.geometry-ar-dialog{position:fixed;inset:0;width:min(680px,calc(100% - 24p
 @media(min-width:901px) and (pointer:fine) {
  .geometry-workbench.comparison-study .solid-adjustments .field.transparency-control output { grid-column:2; grid-row:2; }
 }
+
+/* Keep base, visibility options and transparency together below dimensions. */
+@media(min-width:901px) and (pointer:fine) {
+ .geometry-workbench.comparison-study .solid-adjustments,
+ .geometry-workbench.comparison-study .solid-adjustments:has(.radical-options) { min-height:108px; grid-template-rows:56px 40px; grid-auto-rows:40px; }
+ .geometry-workbench.comparison-study .comparison-options-row { grid-column:1/-1; grid-row:2; display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:6px; min-width:0; }
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .field:has(select) { display:flex; flex-direction:row; align-items:center; gap:4px; width:132px; min-width:112px; min-height:32px; flex:0 1 132px; }
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .field:has(select)>span { flex:none; font-size:10px; line-height:32px; }
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .field select { flex:1; width:0; min-width:0; padding-left:4px; padding-right:22px; font-size:10px; background-position:right 6px center; }
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .check { flex:0 0 auto; gap:3px; font-size:10px; white-space:nowrap; min-height:32px; margin:0; }
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .check input { width:14px; height:14px; min-width:14px; margin:0; }
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .transparency-control { flex:0 1 82px; min-width:68px; min-height:40px; grid-template-rows:14px 24px; gap:2px; }
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .field.transparency-control:has(input[type=range])>span { grid-template-rows:14px 24px; grid-template-columns:minmax(20px,1fr) 30px; gap:2px; font-size:9px; line-height:14px; }
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .field.transparency-control input[type=range] { width:100%; min-width:20px; min-height:24px; height:24px; }
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .field.transparency-control output { font-size:10px; padding:2px; }
+ .geometry-workbench #fullscreen-control-content :is(#studio-revolutionAxis,#nested-outer,#nested-inner) { text-align:center; text-align-last:center; padding-left:8px; padding-right:30px; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23194c40' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; background-size:12px 8px; }
+}
+@media(min-width:901px) and (pointer:fine) {
+ .geometry-workbench.comparison-study .solid-adjustments .comparison-options-row .check { align-self:center; }
+}

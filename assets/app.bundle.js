@@ -4021,6 +4021,14 @@
       const rows = Math.ceil(Math.max(...["#compare-primary-controls", "#compare-secondary-controls"].map((id) => $2(id).querySelectorAll(".field,.check").length)) / 3);
       $2("#studio-canvases").style.setProperty("--comparison-rows", rows);
     }
+    if (comparing && matchMedia("(min-width:901px) and (pointer:fine)").matches) {
+      for (const id of ["#compare-primary-controls", "#compare-secondary-controls"]) {
+        const panel = $2(id), row = document.createElement("div");
+        row.className = "comparison-options-row";
+        for (const control of panel.querySelectorAll(".field:has(select),.check,.transparency-control")) row.append(control);
+        if (row.children.length) panel.append(row);
+      }
+    }
     if (!comparing) $2("#experience-control").after($2("#panel-layout-label"));
     if (s.tool === "platonic" && $2(".platonic-info")) $2(".viewport-controls").append($2(".platonic-info"));
     if (transfer) {

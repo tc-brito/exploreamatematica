@@ -263,6 +263,13 @@ export function mountWorkbench(ctx){
   }
   if(nestedTool){fullContainer.classList.add('nested-adjustments');for(const id of ['nested-inner','nested-outer'])fullContainer.prepend($('#'+id).closest('label'));}
   if(comparing){for(const id of ['#compare-primary-controls','#compare-secondary-controls']){$(id).style.setProperty('--comparison-columns',$(id).querySelectorAll('.field,.check').length);for(const label of $(id).querySelectorAll('.field>span')){const text=label.childNodes[0];if(text?.nodeType===3)text.textContent=text.textContent.replace('Lado da base','Lado').replace('Base regular','Base');}}for(const panel of ['#compare-primary-controls','#compare-secondary-controls']){const parent=$(panel),trans=parent.querySelector('.transparency-control'),slant=parent.querySelector('.slant-control');if(trans&&!slant){const height=parent.querySelector('[data-dimension="h"],[data-dimension="secondH"]');if(height)height.after(trans);}}$('#experience-control').after($('#panel-layout-label'));const rows=Math.ceil(Math.max(...['#compare-primary-controls','#compare-secondary-controls'].map(id=>$(id).querySelectorAll('.field,.check').length))/3);$('#studio-canvases').style.setProperty('--comparison-rows',rows);}
+  if(comparing&&matchMedia('(min-width:901px) and (pointer:fine)').matches){
+    for(const id of ['#compare-primary-controls','#compare-secondary-controls']){
+      const panel=$(id),row=document.createElement('div');row.className='comparison-options-row';
+      for(const control of panel.querySelectorAll('.field:has(select),.check,.transparency-control'))row.append(control);
+      if(row.children.length)panel.append(row);
+    }
+  }
   if(!comparing)$('#experience-control').after($('#panel-layout-label'));
   if(s.tool==='platonic'&&$('.platonic-info'))$('.viewport-controls').append($('.platonic-info'));
   if(transfer){layout=transfer.layout||'equal';$('#panel-layout').value=layout;}
