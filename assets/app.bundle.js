@@ -7377,7 +7377,7 @@
     const brand = $(".brand");
     brand.setAttribute("aria-label", "Explore a Matem\xE1tica, in\xEDcio");
     brand.lastElementChild.innerHTML = "explore a <strong>matem\xE1tica</strong>";
-    $(".header nav").innerHTML = '<a href="#inicio">In\xEDcio</a><a href="#funcoes">Fun\xE7\xF5es</a><a href="#geometria">Geo. Espacial</a>';
+    $(".header nav").innerHTML = '<a href="#inicio">In\xEDcio</a><a href="#funcoes">Fun\xE7\xF5es</a><a href="#geometria">Geo. Espacial</a><a href="./vistas.html">Vistas Geográficas</a>';
   }
   function render() {
     refreshBranding();
