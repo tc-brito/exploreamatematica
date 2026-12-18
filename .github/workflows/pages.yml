@@ -30,7 +30,7 @@ jobs:
       - name: Preparar arquivos públicos
         run: |
           mkdir -p _site
-          cp index.html .nojekyll _site/
+          cp index.html vistas.html .nojekyll _site/
           cp -R assets _site/
       - name: Configurar Pages
         uses: actions/configure-pages@v5
