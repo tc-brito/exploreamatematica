@@ -20,7 +20,7 @@ body,button,select,input,textarea{font-family:"DM Sans",sans-serif}html{backgrou
 <div class=controls id=controls><button onclick="orbit(-.38)" aria-label="Girar câmera para a esquerda">←</button><button onclick="orbit(.38)" aria-label="Girar câmera para a direita">→</button><button onclick="turn(0)">Girar sólido 90°</button><button onclick="turn(1)">Tombar 90°</button><button id=nextEdge onclick="cycle()">Outra aresta</button></div></article>
 <div id=views></div><aside id=quiz hidden></aside></div>
 <div class=note id=hint aria-live=polite></div></main>
-<section id=summary hidden></section><footer id=bloom></footer>
+<section id=summary hidden></section><footer id=bloom hidden></footer>
 <script>
 const $=id=>document.getElementById(id),svg=$('scene'),sel=$('model'),models=[
 ['Escada',[[3,2,1],[2,1,0]]],['Quatro cubos',[[2,1],[0,0]]],['Ponte',[[3,0,3]]],['Canto',[[1,1,1],[2,0,0],[3,0,0]]],['Pirâmide',[[1,1,1],[1,2,1],[1,1,1]]],['Torre em L',[[3,1],[0,1]]],['Zigue-zague',[[0,1,1],[2,2,0]]],['Arquibancada',[[1,1,1],[2,2,2],[3,3,3]]],['Degrau duplo',[[1,2,2],[1,2,3]]],['Arco',[[2,0,2],[2,0,2]]]]
