@@ -104,8 +104,22 @@ function viewLabels(P,vertices,faces){return '<g class="view-labels" fill="#194c
 function viewFrame(P,vertices,faces){let left=0,right=540,top=0,bottom=360;for(const {name,x,y,anchor} of viewLabelPositions(P,vertices,faces)){const w=name.length*9;left=Math.min(left,x-(anchor==='end'?w:anchor==='middle'?w/2:0)-12);right=Math.max(right,x+(anchor==='start'?w:anchor==='middle'?w/2:0)+12);top=Math.min(top,y-25);bottom=Math.max(bottom,y+12)}return [left,top,right-left,bottom-top].join(' ')}
 function solidProjection(d,angle=.62){let C=Math.cos(angle),S=Math.sin(angle),T=Math.sin(.48),U=Math.cos(.48),k=294/Math.hypot(...d);return ([x,y,z])=>{x-=d[0]/2;y-=d[1]/2;z-=d[2]/2;return [270+k*(C*x+S*y),176+k*((S*x-C*y)*T-z*U)]}}
 function solidFloor(P){let s='';for(let i=-1;i<=4;i++)s+=line(P([i,-2,0]),P([i,5,0]),'#dce2d9',1)+line(P([-2,i,0]),P([5,i,0]),'#dce2d9',1);return s}
+function trajectoryLabelPositions(P){
+const points=corners.map(P),cross=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),sorted=points.slice().sort((p,q)=>p[0]-q[0]||p[1]-q[1]),lower=[],upper=[];
+for(const p of sorted){while(lower.length>1&&cross(lower.at(-2),lower.at(-1),p)<=0)lower.pop();lower.push(p)}
+for(const p of sorted.slice().reverse()){while(upper.length>1&&cross(upper.at(-2),upper.at(-1),p)<=0)upper.pop();upper.push(p)}
+const hull=lower.slice(0,-1).concat(upper.slice(0,-1)),center=P([1.5,1,0]),placed=[];
+for(const [name,i,j] of [['FRENTE',0,1],['DIREITA',1,2]]){const p=points[i],q=points[j],mid=[(p[0]+q[0])/2,(p[1]+q[1])/2],edge=[q[0]-p[0],q[1]-p[1]],length=Math.hypot(...edge)||1;let ux=-edge[1]/length,uy=edge[0]/length;
+if(ux*(mid[0]-center[0])+uy*(mid[1]-center[1])<0){ux=-ux;uy=-uy}
+let candidate;
+for(let distance=28;distance<800;distance+=2){const x=mid[0]+ux*distance,y=mid[1]+uy*distance,w=name.length*8,rect=[[x-w/2,y-9],[x+w/2,y-9],[x+w/2,y+9],[x-w/2,y+9]],outside=hull.some((a,k)=>{const b=hull[(k+1)%hull.length],gap=12*Math.hypot(b[0]-a[0],b[1]-a[1]);return rect.every(r=>cross(a,b,r)<-gap)}),clear=points.every(v=>Math.abs(v[0]-x)>w/2+21||Math.abs(v[1]-y)>30)&&placed.every(l=>Math.abs(l.x-x)>(l.name.length*8+w)/2+12||Math.abs(l.y-y)>28);
+candidate={name,x,y:y+4,anchor:'middle'};if(outside&&clear)break}
+placed.push(candidate)}
+return placed}
+function trajectoryLabels(P){return '<g class="view-labels" fill="#194c40" font-size="11" font-weight="750" letter-spacing="1.5">'+trajectoryLabelPositions(P).map(({name,x,y})=>'<text x="'+x+'" y="'+y+'" text-anchor="middle">'+name+'</text>').join('')+'</g>'}
+function trajectoryFrame(P){let left=0,right=540,top=0,bottom=360;for(const {name,x,y} of trajectoryLabelPositions(P)){const w=name.length*8;left=Math.min(left,x-w/2-12);right=Math.max(right,x+w/2+12);top=Math.min(top,y-24);bottom=Math.max(bottom,y+12)}return [left,top,right-left,bottom-top].join(' ')}
 function pathDraw(){let P=([x,y,z])=>[270+86*((x-1.5)*Math.cos(a)+(y-1)*Math.sin(a)),180+86*((Math.sin(a)*(x-1.5)-Math.cos(a)*(y-1))*Math.sin(b)-(z-1)*Math.cos(b))]
-let s='';corners.forEach((p,i)=>corners.forEach((q,j)=>{if(j>i&&p.filter((x,k)=>x!=q[k]).length==1)s+=line(P(p),P(q),'#85c4a5',2)}));s+=trace(P,6);corners.forEach((p,i)=>s+=dot(P(p),abc[i],route.includes(i)?'#b74808':'#194c40',15));const labels=[['FRONTAL',[1.5,0,1]],['DIREITA',[3,1,1]]];s+=viewLabels(P,corners,labels);svg.setAttribute('viewBox',viewFrame(P,corners,labels));svg.innerHTML=s;svg.project=P}
+let s='';corners.forEach((p,i)=>corners.forEach((q,j)=>{if(j>i&&p.filter((x,k)=>x!=q[k]).length==1)s+=line(P(p),P(q),'#85c4a5',2)}));s+=trace(P,6);corners.forEach((p,i)=>s+=dot(P(p),abc[i],route.includes(i)?'#b74808':'#194c40',15));s+=trajectoryLabels(P);svg.setAttribute('viewBox',trajectoryFrame(P));svg.innerHTML=s;svg.project=P}
 function pick(e){let {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),n=corners.findIndex(c=>{let [u,v]=svg.project(c);return Math.hypot(u-x,v-y)<22});if(n>=0)pushPoint(n)}
 function pushPoint(n){let last=route.at(-1);if(last===n)return;if(last!==undefined&&corners[n].every((x,i)=>x!=corners[last][i])){hint.textContent='Esses vértices são opostos. Selecione um ponto na mesma face para manter o percurso na superfície.';return}route.push(n);pathStart()}
 function pathStart(){
