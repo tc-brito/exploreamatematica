@@ -935,7 +935,7 @@ function refreshBranding() {
   brand.setAttribute("aria-label", "Explore a Matemática, início");
   brand.lastElementChild.innerHTML = "explore a <strong>matemática</strong>";
   $(".header nav").innerHTML =
-    '<a href="#inicio">Início</a><a href="#funcoes">Funções</a><a href="#geometria">Geo. Espacial</a>';
+    '<a href="#inicio">Início</a><a href="#funcoes">Funções</a><a href="#geometria">Geo. Espacial</a><a href="./vistas.html">Vistas Geográficas</a>';
 
 }
 function render() {
