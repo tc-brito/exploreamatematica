@@ -30,7 +30,7 @@ const names=['Frontal','Lateral direita','Superior'],axes=[[0,2],[1,2],[0,1]],co
 function loadModel(){a=.62;b=.48;cubes=[];models[sel.value][1].forEach((r,y)=>r.forEach((h,x)=>{for(let z=0;z<h;z++)cubes.push([x,y,z])}));if(sel.value==1)cubes.push([0,1,1]);if(sel.value==2)cubes.push([1,0,2]);if(sel.value==9)cubes.push([1,0,1],[1,1,1]);}
 function prepare(){dim=[0,1,2].map(i=>1+Math.max(...cubes.map(c=>c[i])));let h=Math.max(...cubes.filter(c=>!c[0]&&!c[1]).map(c=>c[2]+1),0);let [x,y,z]=cubes.find(c=>!c[0]&&!c[1]&&c[2]==h-1)||cubes[0];edge=[[x,y,z+1],[x+1,y,z+1]];$('count').textContent=models[sel.value][0]+' · '+cubes.length+' cubos';draw();if(!m)views()}
 function turn(i){let saved=edge.map(([x,y,z])=>i?[x,dim[2]-z,y]:[dim[1]-y,x,z]);cubes=cubes.map(([x,y,z])=>i?[x,dim[2]-1-z,y]:[dim[1]-1-y,x,z]);prepare();if(!m){edge=saved;draw();views()}}
-function orbit(d){a+=d;draw()}
+function orbit(d){a-=d;draw()}
 const line=(p,q,c,w)=>'<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'
 function mark([p,q]){let t=line(p,q,'white',10)+line(p,q,'#f46916',6);for(let [x,y] of [p,q])t+='<circle cx="'+x+'" cy="'+y+'" r="5.6" fill="#f46916" stroke="white" stroke-width="1.7"/>';return t}
 function draw(){if(m===4)return pathDraw();if(m===5)return foldDraw();
@@ -48,7 +48,7 @@ for(let [x,y,l] of [[dim[0]/2,-.52,'FRENTE'],[dim[0]+.58,dim[1]/2,'DIREITA']]){l
 svg.innerHTML=s;svg.project=P}
 function cycle(){let i=edges.findIndex(e=>String(e)==String(edge));edge=edges[(i+1)%edges.length];draw();views()}
 svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,a,b];svg.setPointerCapture(e.pointerId)}
-svg.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.hypot(dx,dy)>4){a=drag[2]+dx*.012;b=Math.max(.05,Math.min(1.5,drag[3]+dy*.01));draw()}}
+svg.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.hypot(dx,dy)>4){a=drag[2]-dx*.012;b=Math.max(.05,Math.min(1.5,drag[3]+dy*.01));draw()}}
 svg.onpointercancel=()=>drag=null
 svg.onpointerup=e=>{if(!drag)return;let click=Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6;drag=null;if(m===4&&click)return pick(e);if(m||!click)return;let {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),best=16
 for(let E of edges.slice().reverse()){let [[u,w],[r,t]]=E.map(svg.project),dx=r-u,dy=t-w,h=Math.min(1,Math.max(0,((x-u)*dx+(y-w)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-u-h*dx,y-w-h*dy);if(d<best){best=d;edge=E}}draw();views()}
@@ -141,7 +141,7 @@ function trip(arr,labels=names){return '<div class=mini>'+arr.map((g,i)=>'<div><
 function layers(c){return trip(seq(3).map(j=>proj(c.filter(p=>p[2]==j),2)),['Base','Camada 2','Camada 3'])}
 function net(k){let r=randomFrom('net'+k),labels=shuffled([...abc.slice(0,6)],r),t=k%6,p=[1,0,3,2,5,4][t],pos=[[1,1],[3,1],[0,1],[2,1],[1,0],[1,2]]
 return {fig:'<svg viewBox="0 0 310 238">'+pos.map(([x,y],i)=>'<rect x="'+(11+x*72)+'" y="'+(10+y*72)+'" width="72" height="72" fill="'+(i==t?'#ffc991':'#e4f3bc')+'" stroke="#203831"/><text x="'+(47+x*72)+'" y="'+(55+y*72)+'" text-anchor="middle" font-size="25">'+labels[i]+'</text>').join('')+'</svg>',t:labels[t],a:labels[p],other:labels.filter((l,i)=>i!=p&&i!=t)}}
-function pathKey(path,v){let [x,y]=axes[v],p=path.map(i=>corners[i][x]/3+2*corners[i][y]/2);return [...new Set(p.slice(1).map((n,i)=>[n,p[i]].sort().join('')).filter(s=>s[0]!=s[1]))].sort().join('-')}
+function pathKey(path,v){let [x,y]=axes[v],p=path.map(i=>corners[i][x]/corners[6][x]+2*corners[i][y]/corners[6][y]);return [...new Set(p.slice(1).map((n,i)=>[n,p[i]].sort().join('')).filter(s=>s[0]!=s[1]))].sort().join('-')}
 function pathPic(s){let pt=n=>[18+84*(n%2),87-70*Math.floor(n/2)];return '<svg viewBox="0 0 120 105"><rect x="18" y="17" width="84" height="70" fill="#f7f8f3" stroke="#dce2d9" stroke-dasharray="3 3"/>'+s.split('-').map(([a,b])=>line(pt(+a),pt(+b),'#194c40',5)).join('')+'</svg>'}
 function prism(path){let pp=([x,y,z])=>[45+51*x+34*y,200-58*z-25*y];let s='';corners.forEach((p,i)=>corners.forEach((q,j)=>{if(j>i&&p.filter((x,k)=>x!=q[k]).length==1)s+=line(pp(p),pp(q),'#85c4a5',2)}));path.slice(1).forEach((n,i)=>s+=line(pp(corners[n]),pp(corners[path[i]]),'#e96522',5));return '<svg viewBox="0 0 310 238">'+s+corners.map((c,i)=>dot(pp(c),abc[i])).join('')+'</svg>'}
 function alternatives(ans,r){let pool=[]
@@ -233,7 +233,7 @@ function practice(n){playing=false;practiceId=n||1;openItem(practiceId)}
 function openItem(n){let o=itemBy(n);practiceId=n;angleQ=.62;locked=false;response=o.vals?null:[[],[],[]];order=permutation(playing?exam:{id:uid(),mix:false},pupil,o)
 S.innerHTML='<div class="row box">'+(playing?'<b>Questão '+(index+1)+' de '+exam.n+' · '+esc(pupil)+'</b><b id=clock>'+(deadline?'Tempo limitado':'Tempo livre')+'</b>':'<select class=wide aria-label="Questão" onchange="practice(+this.value)">'+items.map(t=>'<option value="'+t.id+'" '+(t.id==n?'selected':'')+'>'+pad(t.id)+' · '+skills[t.h]+' · '+levels[t.d]+'</option>').join('')+'</select>'+btn('Sortear outra','practice((practiceId+Math.floor(Math.random()*149))%150+1)'))+'</div><div class=layout><article><div id=fig>'+picture(o)+'</div>'+(o.c&&(!playing||exam.spin)?'<div class=controls>'+btn('← Girar','spinQ(-.35)')+btn('Restaurar','spinQ(0)')+btn('Girar →','spinQ(.35)')+'</div>':'')+'</article><aside><div class=tag>'+skills[o.h]+' · '+levels[o.d]+'</div><h2>'+o.q+'</h2><div id=entry></div><div id=reply role=status></div><div id=actions class=line>'+btn(playing?(index+1==exam.n?'Finalizar':'Confirmar e avançar'):'Conferir','submitItem()','primary')+(playing?btn('Deixar em branco','skipItem()'):'')+'</div></aside></div><div class=note>'+((o.c||o.h==2)?orientation:o.h==3?'A base é ABCD e a frente é ABFE. Na vista superior, AB fica embaixo. Na lateral direita, a frente fica à esquerda.':tips[o.h])+'</div>'
 $('bloom').textContent='Taxonomia de Bloom · '+blooms[o.h];entry()}
-function spinQ(d){angleQ=d?angleQ+d:.62;$('fig').innerHTML=picture(itemBy(practiceId),angleQ)}
+function spinQ(d){angleQ=d?angleQ-d:.62;$('fig').innerHTML=picture(itemBy(practiceId),angleQ)}
 function entry(){let o=itemBy(practiceId);$('entry').innerHTML=o.vals?'<div class=choices>'+order.map((k,i)=>btn(letters[i]+' '+o.vals[k],'selectItem('+k+')',response===k?'on':'')).join('')+'</div>':'<div class=mini>'+(o.h==1?names:['Base','Camada 2','Camada 3']).map((n,i)=>'<div><b>'+n+'</b>'+mat(response[i],'editItem('+i+',')+'</div>').join('')+'</div>'+(o.h==2?'<div class=draw>'+iso(unpack(response))+'</div>':'')}
 function editItem(i,n){if(!locked){toggle(response[i],n);entry()}}
 function selectItem(k){if(!locked){response=k;entry()}}
